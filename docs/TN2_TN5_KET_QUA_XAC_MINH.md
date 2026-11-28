@@ -46,6 +46,20 @@ Lệnh: `gradlew.bat :app:dependencies --configuration debugRuntimeClasspath` (t
 - Mở app sau khi thêm 3 thư viện: mở được, không crash.
 - Phiên bản thay thế: Không có.
 
+## CXM-12. Kiểu `Theme_Plix_DatePicker` áp dụng cho `TimePickerDialog`
+
+**Ngày chạy:** 28/11/2026
+**Thiết bị:** Pixel 4 (AVD `emulator-5554`), Android 10
+
+Cách làm: Cài đặt, bật "Nhắc ghi chép hằng ngày", chạm giờ để mở `TimePickerDialog` (`is24HourView = true`, kiểu `R.style.Theme_Plix_DatePicker`).
+
+- Hộp thoại mở được, không văng: Có.
+- Dạng 24 giờ (không có AM/PM): Có (hiển thị `20:00` / `07:30`, vòng ngoài `1–12` và vòng trong `13–23, 00`, không có AM/PM).
+- Màu vòng chọn giờ và kim đồng hồ: Màu xanh lục primary `#0C7968` đúng theo `@color/primary` (nền phần tiêu đề giờ, vòng tròn chọn số và kim đồng hồ đều dùng `#0C7968`, chữ số đang chọn màu trắng).
+- Nút xác nhận và huỷ (nhãn nguyên văn: `Cancel` và `OK`): Chữ màu xanh lục primary `#0C7968`, kiểu chữ đậm và giữ nguyên chữ thường/hoa không ép viết hoa toàn bộ (`Cancel`, `OK`), khớp với `Widget.Plix.DatePicker.Button` (`TextAppearance.Plix.Button`).
+- Chọn giờ xong hiện đúng `HH:mm`: Có (chọn `07:30` và bấm `OK` hiển thị đúng `07:30` ở `textReminderDailyTime`).
+- Kết luận theo quan sát: Hiển thị đúng token màu.
+
 ## CXM-13. Xếp lượt kế tiếp bằng REPLACE từ bên trong chính Worker đang chạy
 
 **Ngày chạy:** 27/11/2026
