@@ -12,6 +12,7 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.core.content.FileProvider;
@@ -26,6 +27,7 @@ import com.longvuong.plix.presentation.common.UiState;
 
 import javax.inject.Inject;
 import java.io.File;
+import java.util.function.Consumer;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -35,6 +37,7 @@ public class SettingsFragment extends Fragment {
     NotificationHelper notificationHelper;
 
     private SettingsViewModel viewModel;
+    private ReminderSettingsViewModel reminderViewModel;
     private SwitchMaterial switchQuickAdd;
     private SwitchMaterial switchGeminiFallback;
     private View groupNotificationPermission;
@@ -94,6 +97,8 @@ public class SettingsFragment extends Fragment {
         rowRetrainAi.setOnClickListener(v -> viewModel.retrain());
         viewModel.getRetrainState().observe(getViewLifecycleOwner(), this::renderRetrainState);
 
+        setupReminderGroup(view);
+
         exportViewModel = new ViewModelProvider(this).get(ExportViewModel.class);
         rowExportCsv = view.findViewById(R.id.rowExportCsv);
         imageExportChevron = view.findViewById(R.id.imageExportChevron);
@@ -109,6 +114,32 @@ public class SettingsFragment extends Fragment {
 
         TextView textAppVersion = view.findViewById(R.id.textAppVersion);
         textAppVersion.setText("Plix v" + BuildConfig.VERSION_NAME);
+    }
+
+    //Nhóm Nhắc nhở (FIN-10, FIN-11, FIN-12, FIN-13): Fragment chỉ gắn view với ReminderSettingsViewModel; lưu cấu hình và xếp lịch do ViewModel làm
+    private void setupReminderGroup(View view) {
+        reminderViewModel = new ViewModelProvider(this).get(ReminderSettingsViewModel.class);
+        bindReminderSwitch(view.findViewById(R.id.rowReminderDaily), view.findViewById(R.id.switchReminderDaily),
+                reminderViewModel.getDailyEnabled(), reminderViewModel::setDailyEnabled);
+        bindReminderSwitch(view.findViewById(R.id.rowReminderRecurring), view.findViewById(R.id.switchReminderRecurring),
+                reminderViewModel.getRecurringEnabled(), reminderViewModel::setRecurringEnabled);
+        bindReminderSwitch(view.findViewById(R.id.rowReminderGoal), view.findViewById(R.id.switchReminderGoal),
+                reminderViewModel.getGoalEnabled(), reminderViewModel::setGoalEnabled);
+    }
+
+    //Chạm hàng thì đảo công tắc (cùng kiểu các hàng khác). Bật mà app thiếu quyền thông báo thì xin quyền; banner groupNotificationPermission có sẵn tự hiện ở onResume
+    private void bindReminderSwitch(View row, SwitchMaterial toggle, LiveData<Boolean> state, Consumer<Boolean> onUserChange) {
+        row.setOnClickListener(v -> toggle.toggle());
+        toggle.setOnCheckedChangeListener((button, isChecked) -> {
+            if (isChecked == Boolean.TRUE.equals(state.getValue())) {
+                return; //giá trị do ViewModel đẩy xuống (ví dụ sau khi xoay màn hình), không phải người dùng vừa chạm
+            }
+            onUserChange.accept(isChecked);
+            if (isChecked && Boolean.TRUE.equals(reminderViewModel.getPermissionBannerNeeded().getValue())) {
+                notificationHelper.requestPermissionIfNeeded();
+            }
+        });
+        state.observe(getViewLifecycleOwner(), toggle::setChecked);
     }
 
     @Override
