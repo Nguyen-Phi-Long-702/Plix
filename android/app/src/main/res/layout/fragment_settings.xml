@@ -341,6 +341,213 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- Nhóm Nhắc nhở (FIN-10, FIN-11, FIN-12, FIN-13) -->
+        <LinearLayout
+            android:id="@+id/groupReminders"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/spacing_16"
+                android:paddingTop="@dimen/spacing_16"
+                android:paddingBottom="@dimen/spacing_4"
+                android:text="Nhắc nhở"
+                android:textAllCaps="true"
+                android:textAppearance="@style/TextAppearance.Plix.Label"
+                android:textColor="@color/text_tertiary" />
+
+            <LinearLayout
+                android:id="@+id/rowReminderDaily"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/surface"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/spacing_16"
+                android:paddingVertical="@dimen/spacing_12">
+
+                <FrameLayout
+                    android:layout_width="@dimen/sheet_option_icon_box_size"
+                    android:layout_height="@dimen/sheet_option_icon_box_size"
+                    android:background="@drawable/bg_sheet_option_icon">
+
+                    <ImageView
+                        android:layout_width="@dimen/sheet_option_icon_size"
+                        android:layout_height="@dimen/sheet_option_icon_size"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_bell"
+                        app:tint="@color/text_secondary" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_12"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Nhắc ghi chép hằng ngày"
+                        android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
+
+                    <TextView
+                        android:id="@+id/textReminderDailyTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:paddingVertical="@dimen/spacing_4"
+                        android:textAppearance="@style/TextAppearance.Plix.Caption"
+                        android:textColor="@color/primary"
+                        android:visibility="gone"
+                        tools:text="20:00"
+                        tools:visibility="visible" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchReminderDaily"
+                    style="@style/Widget.Plix.Switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_12"
+                    android:contentDescription="Nhắc ghi chép hằng ngày" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rowReminderRecurring"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/surface"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/spacing_16"
+                android:paddingVertical="@dimen/spacing_12">
+
+                <FrameLayout
+                    android:layout_width="@dimen/sheet_option_icon_box_size"
+                    android:layout_height="@dimen/sheet_option_icon_box_size"
+                    android:background="@drawable/bg_sheet_option_icon">
+
+                    <ImageView
+                        android:layout_width="@dimen/sheet_option_icon_size"
+                        android:layout_height="@dimen/sheet_option_icon_size"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_repeat"
+                        app:tint="@color/text_secondary" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_12"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Nhắc giao dịch định kỳ sắp đến hạn"
+                        android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Nhắc 1 ngày trước ngày đến hạn"
+                        android:textAppearance="@style/TextAppearance.Plix.Caption" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchReminderRecurring"
+                    style="@style/Widget.Plix.Switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_12"
+                    android:contentDescription="Nhắc giao dịch định kỳ sắp đến hạn" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rowReminderGoal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/surface"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/spacing_16"
+                android:paddingVertical="@dimen/spacing_12">
+
+                <FrameLayout
+                    android:layout_width="@dimen/sheet_option_icon_box_size"
+                    android:layout_height="@dimen/sheet_option_icon_box_size"
+                    android:background="@drawable/bg_sheet_option_icon">
+
+                    <ImageView
+                        android:layout_width="@dimen/sheet_option_icon_size"
+                        android:layout_height="@dimen/sheet_option_icon_size"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_target"
+                        app:tint="@color/text_secondary" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_12"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Nhắc mục tiêu sắp đến hạn"
+                        android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Nhắc khi còn 7 ngày và 1 ngày"
+                        android:textAppearance="@style/TextAppearance.Plix.Caption" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchReminderGoal"
+                    style="@style/Widget.Plix.Switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_12"
+                    android:contentDescription="Nhắc mục tiêu sắp đến hạn" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/textReminderHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/spacing_16"
+                android:paddingVertical="@dimen/spacing_8"
+                android:text="Giờ nhắc có thể trễ vài phút tuỳ hệ thống."
+                android:textAppearance="@style/TextAppearance.Plix.Caption" />
+        </LinearLayout>
+
         <!-- Nhóm Thông báo: chỉ hiện khi chưa được cấp quyền hiển thị thông báo -->
         <LinearLayout
             android:id="@+id/groupNotificationPermission"
