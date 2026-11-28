@@ -1,5 +1,6 @@
 package com.longvuong.plix.presentation.settings;
 
+import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -27,12 +28,15 @@ import com.longvuong.plix.presentation.common.UiState;
 
 import javax.inject.Inject;
 import java.io.File;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
 public class SettingsFragment extends Fragment {
+    private static final int MINUTES_PER_HOUR = 60;
+
     @Inject
     NotificationHelper notificationHelper;
 
@@ -125,6 +129,14 @@ public class SettingsFragment extends Fragment {
                 reminderViewModel.getRecurringEnabled(), reminderViewModel::setRecurringEnabled);
         bindReminderSwitch(view.findViewById(R.id.rowReminderGoal), view.findViewById(R.id.switchReminderGoal),
                 reminderViewModel.getGoalEnabled(), reminderViewModel::setGoalEnabled);
+
+        TextView textReminderDailyTime = view.findViewById(R.id.textReminderDailyTime);
+        textReminderDailyTime.setOnClickListener(v -> showDailyTimePicker());
+        reminderViewModel.getDailyMinutes().observe(getViewLifecycleOwner(),
+                minutes -> textReminderDailyTime.setText(formatMinutes(minutes)));
+        //Giờ nhắc chỉ hiện khi công tắc nhắc hằng ngày bật
+        reminderViewModel.getDailyEnabled().observe(getViewLifecycleOwner(),
+                enabled -> textReminderDailyTime.setVisibility(enabled ? View.VISIBLE : View.GONE));
     }
 
     //Chạm hàng thì đảo công tắc (cùng kiểu các hàng khác). Bật mà app thiếu quyền thông báo thì xin quyền; banner groupNotificationPermission có sẵn tự hiện ở onResume
@@ -140,6 +152,22 @@ public class SettingsFragment extends Fragment {
             }
         });
         state.observe(getViewLifecycleOwner(), toggle::setChecked);
+    }
+
+    //Hộp thoại chọn giờ 24 giờ, mở ở giờ đang lưu; chọn xong ViewModel lưu và xếp lại lịch, giờ hiển thị cập nhật qua LiveData
+    private void showDailyTimePicker() {
+        Integer minutes = reminderViewModel.getDailyMinutes().getValue();
+        if (minutes == null) {
+            return;
+        }
+        TimePickerDialog dialog = new TimePickerDialog(requireContext(), R.style.Theme_Plix_DatePicker,
+                (picker, hourOfDay, minute) -> reminderViewModel.setDailyTime(hourOfDay, minute),
+                minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR, true);
+        dialog.show();
+    }
+
+    private static String formatMinutes(int minutesOfDay) {
+        return String.format(Locale.ROOT, "%02d:%02d", minutesOfDay / MINUTES_PER_HOUR, minutesOfDay % MINUTES_PER_HOUR);
     }
 
     @Override
