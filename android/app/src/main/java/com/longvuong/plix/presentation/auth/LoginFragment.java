@@ -44,6 +44,7 @@ public class LoginFragment extends Fragment {
         Button buttonLogin = view.findViewById(R.id.buttonLogin);
         CircularProgressIndicator progressLogin = view.findViewById(R.id.progressLogin);
         TextView textGoRegister = view.findViewById(R.id.textGoRegister);
+        TextView textForgotPassword = view.findViewById(R.id.textForgotPassword);
         CharSequence loginLabel = buttonLogin.getText();
 
         buttonLogin.setOnClickListener(v -> {
@@ -54,6 +55,8 @@ public class LoginFragment extends Fragment {
 
         textGoRegister.setOnClickListener(v ->
                 Navigation.findNavController(view).navigate(R.id.action_login_to_register));
+        textForgotPassword.setOnClickListener(v ->
+                Navigation.findNavController(view).navigate(R.id.action_login_to_forgotPassword));
 
         viewModel.getAuthState().observe(getViewLifecycleOwner(), state -> {
             boolean loading = state instanceof UiState.Loading;
