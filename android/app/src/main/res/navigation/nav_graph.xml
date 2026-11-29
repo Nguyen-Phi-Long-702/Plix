@@ -17,6 +17,9 @@
             <action
                 android:id="@+id/action_login_to_register"
                 app:destination="@id/registerFragment" />
+            <action
+                android:id="@+id/action_login_to_forgotPassword"
+                app:destination="@id/forgotPasswordFragment" />
         </fragment>
 
         <fragment
@@ -27,6 +30,17 @@
             <action
                 android:id="@+id/action_register_to_login"
                 app:destination="@id/loginFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/forgotPasswordFragment"
+            android:name="com.longvuong.plix.presentation.auth.ForgotPasswordFragment"
+            android:label="Quên mật khẩu"
+            tools:layout="@layout/fragment_forgot_password">
+            <action
+                android:id="@+id/action_forgotPassword_to_login"
+                app:destination="@id/loginFragment"
+                app:popUpTo="@id/loginFragment"
+                app:popUpToInclusive="true" />
         </fragment>
 
     </navigation>
@@ -197,6 +211,9 @@
                 <action
                     android:id="@+id/action_settingsFragment_to_aboutFragment"
                     app:destination="@id/aboutFragment" />
+                <action
+                    android:id="@+id/action_settingsFragment_to_changePasswordFragment"
+                    app:destination="@id/changePasswordFragment" />
             </fragment>
             <fragment
                 android:id="@+id/categoryManagementFragment"
@@ -208,6 +225,11 @@
                 android:name="com.longvuong.plix.presentation.settings.AboutFragment"
                 android:label="Giới thiệu"
                 tools:layout="@layout/fragment_about" />
+            <fragment
+                android:id="@+id/changePasswordFragment"
+                android:name="com.longvuong.plix.presentation.auth.ChangePasswordFragment"
+                android:label="Đổi mật khẩu"
+                tools:layout="@layout/fragment_change_password" />
         </navigation>
     </navigation>
 </navigation>
