@@ -68,3 +68,26 @@
 | Giới hạn gửi email | 429 | `over_email_send_rate_limit` | 429 | Có |
 
 Tên trường thông điệp lỗi của Supabase: `msg`. `ErrorResponseDto` hiện đọc `error_code` và `message`, nên `extractServerMessage` không đọc được câu thông báo của Supabase Auth (tên trường khác nhau).
+
+## 8. Kiểm thử thủ công TN-1 (TN1-M01 đến TN1-M08) — Ngày DP-16
+
+- Ngày chạy: 26/11/2026
+- Người thực hiện: Nguyễn Đại Vương
+- Thiết bị: Pixel, Android 14
+- Bản ứng dụng: build debug, nhánh dp/vuong
+- Tài khoản thử: tài khoản Supabase thử của nhóm (không ghi mật khẩu, mã xác nhận hay token vào tài liệu)
+
+| Mã test | Kết quả | Ghi chú |
+|---|---|---|
+| TN1-M01 | Không đạt | Email chỉ chứa liên kết, không có mã 6 chữ số (khớp CXM-01). Các phần khác đạt: app sang bước 2, nút gửi lại bị khoá 60 giây. Thời gian nhận email: 10 giây. |
+| TN1-M02 | Đạt | App sang bước 2 giống M01 (không lộ email nào đã đăng ký); hộp thư địa chỉ chưa đăng ký không có thư. |
+| TN1-M03 | Không đạt | Không có mã 6 chữ số thật để nhập (CXM-01). |
+| TN1-M04 | Không đạt | Phần 1 (mã sai) đạt: hiện "Mã xác nhận không đúng hoặc đã hết hạn", mật khẩu không đổi. Phần 2 (mã cũ sau khi gửi lại) không chạy được vì không có mã 6 chữ số thật (CXM-01). |
+| TN1-M05 | Đạt | Xoay màn hình và process death ở bước 2: giữ bước, email đã nhập và thời điểm gửi lại; không văng app. |
+| TN1-M06 | Đạt | Gửi mã, Đặt lại, Đổi mật khẩu khi mất mạng đều hiện "Không có kết nối mạng"; các ô nhập giữ nguyên. |
+| TN1-M07 | Đạt | Sai mật khẩu hiện tại hiện "Email hoặc mật khẩu không đúng"; đúng thì hiện Snackbar "Đã đổi mật khẩu", vẫn đăng nhập; kéo để làm mới đồng bộ được. |
+| TN1-M08 | Đạt | Dùng Select-String với các mẫu password, token, otp, 123456; không có dòng nào chứa mật khẩu, mã hay access token thật. |
+
+### Lỗi ghi nhận cho khối dự phòng
+
+- TN1-M01, TN1-M03, TN1-M04 (phần 2): email đặt lại mật khẩu chỉ chứa liên kết, không có mã 6 chữ số (khớp CXM-01, rủi ro R4 trong DP_01). Không sửa trong DP-16.
