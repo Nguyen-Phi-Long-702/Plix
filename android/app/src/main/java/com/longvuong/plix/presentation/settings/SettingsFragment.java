@@ -111,6 +111,7 @@ public class SettingsFragment extends Fragment {
         exportViewModel.getExportState().observe(getViewLifecycleOwner(), this::renderExportState);
 
         view.findViewById(R.id.rowAbout).setOnClickListener(v -> Navigation.findNavController(view).navigate(R.id.action_settingsFragment_to_aboutFragment));
+        view.findViewById(R.id.rowChangePassword).setOnClickListener(v -> Navigation.findNavController(view).navigate(R.id.action_settingsFragment_to_changePasswordFragment));
         rowLogout = view.findViewById(R.id.rowLogout);
         progressLogout = view.findViewById(R.id.progressLogout);
         rowLogout.setOnClickListener(v -> viewModel.logout());
