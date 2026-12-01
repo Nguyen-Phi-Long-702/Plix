@@ -152,3 +152,6 @@ Cách làm: Cài đặt, bật "Nhắc ghi chép hằng ngày", chạm giờ đ�
 |---|---|---|
 | TN3-M01 | Đạt | giờ đặt 11:35:00, thông báo 11:35:00 (11:35:00.465, độ trễ 0 giây); tiêu đề `Nhắc ghi chép`, nội dung `Hôm nay bạn đã ghi chi tiêu chưa?`; chạm thông báo mở được Plix: Có |
 | TN3-M02 | Đạt | `force-idle` trả về `Now forced in to deep idle mode`, `get deep` trả về `IDLE`, giờ đặt 11:53:00, thông báo hiện trong lúc idle lúc 11:53:00 (`11:53:00.633`), sau `unforce` mở lại Plix; không văng: Có |
+| TN3-M03 | Đạt | tắt thông báo của Plix trong cài đặt hệ thống: banner `Plix chưa được cấp quyền hiển thị thông báo...` hiện ở Cài đặt: Có; bật nhắc, đặt giờ 12:00:00, chờ qua giờ: không có thông báo: Có (`DailyReminderWorker` chạy lúc `12:00:00.697` nhưng không phát thông báo); không văng: Có; hộp thoại xin quyền hiện ra (nếu có): không có (Android 10); sau khi bật lại quyền, banner biến mất: Có |
+| TN3-M04 | Đạt | bật, đặt giờ 12:04:00 rồi tắt ngay; chờ qua giờ: không có thông báo: Có; logcat không có dòng `DailyReminderWorker` mới: Có |
+| TN3-M05 | Đạt | A bật 3 công tắc (nhắc hằng ngày 12:10:00) rồi đăng xuất; B: 3 công tắc tắt Có; chờ qua 12:10:00: không có thông báo Có; đăng nhập lại A: 3 công tắc tắt Có |
