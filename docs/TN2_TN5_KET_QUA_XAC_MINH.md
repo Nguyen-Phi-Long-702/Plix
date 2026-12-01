@@ -46,6 +46,18 @@ Lệnh: `gradlew.bat :app:dependencies --configuration debugRuntimeClasspath` (t
 - Mở app sau khi thêm 3 thư viện: mở được, không crash.
 - Phiên bản thay thế: Không có.
 
+## CXM-11. Nhắc nhở bằng WorkManager trễ bao nhiêu trong điều kiện thường và trong Doze
+
+**Ngày chạy:** 01/12/2026
+**Thiết bị:** Pixel 4 (AVD `emulator-5554`), Android 10 (emulator)
+
+Cách làm: bật "Nhắc ghi chép hằng ngày", đặt giờ bằng giờ máy cộng 2 phút, ra màn hình chính và chờ; giờ thông báo lấy từ dòng `Worker result SUCCESS` của `DailyReminderWorker` trong logcat (`adb logcat -v time WM-WorkerWrapper:I *:S`). Doze: `adb shell dumpsys deviceidle force-idle`, đặt giờ nhắc trong lúc idle, rồi `adb shell dumpsys deviceidle unforce`.
+
+- Điều kiện thường (TN3-M01): giờ đặt 11:35:00; thông báo xuất hiện lúc 11:35:00 (`11:35:00.465`); độ trễ đo được: 0 giây (0,465 giây).
+- Lệnh `force-idle` trả về (nguyên văn): `Now forced in to deep idle mode`.
+- Doze (TN3-M02): giờ đặt 11:53:00; `dumpsys deviceidle get deep` trả về: `IDLE`; trong lúc idle, thông báo: hiện lúc 11:53:00 (`11:53:00.633`); sau `unforce`: thông báo đã hiện trước đó trong lúc `IDLE` (lệnh `unforce` trả về `Light state: ACTIVE, deep state: ACTIVE`); app không văng: Có.
+- Kết luận theo quan sát: trên Pixel 4 AVD Android 10, điều kiện thường trễ 0 giây (0,465 giây); trong trạng thái ép Doze (`IDLE`) trên emulator này thông báo vẫn chạy đúng lúc 11:53:00 (trễ 0,633 giây).
+
 ## CXM-12. Kiểu `Theme_Plix_DatePicker` áp dụng cho `TimePickerDialog`
 
 **Ngày chạy:** 28/11/2026
@@ -128,3 +140,15 @@ Cách làm: Cài đặt, bật "Nhắc ghi chép hằng ngày", chạm giờ đ�
 ### Lỗi tìm thấy (DP-13-L2)
 
 - Không có lỗi mới.
+
+
+## Kết quả test thủ công TN-3 (DP-20-L1)
+
+**Ngày chạy:** 01/12/2026
+**Thiết bị:** Pixel 4 (AVD `emulator-5554`), Android 10
+**Bản build:** debug, nhánh dp/long
+
+| Mã | Kết quả | Ghi chú |
+|---|---|---|
+| TN3-M01 | Đạt | giờ đặt 11:35:00, thông báo 11:35:00 (11:35:00.465, độ trễ 0 giây); tiêu đề `Nhắc ghi chép`, nội dung `Hôm nay bạn đã ghi chi tiêu chưa?`; chạm thông báo mở được Plix: Có |
+| TN3-M02 | Đạt | `force-idle` trả về `Now forced in to deep idle mode`, `get deep` trả về `IDLE`, giờ đặt 11:53:00, thông báo hiện trong lúc idle lúc 11:53:00 (`11:53:00.633`), sau `unforce` mở lại Plix; không văng: Có |
