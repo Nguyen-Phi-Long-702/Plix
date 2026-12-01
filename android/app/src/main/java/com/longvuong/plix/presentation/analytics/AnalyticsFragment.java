@@ -2,6 +2,8 @@ package com.longvuong.plix.presentation.analytics;
 
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -32,14 +34,18 @@ import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.google.android.material.chip.ChipGroup;
 import com.longvuong.plix.R;
+import com.longvuong.plix.domain.usecase.analytics.CategoryComparison;
+import com.longvuong.plix.domain.usecase.analytics.MonthComparison;
 import com.longvuong.plix.presentation.common.EmptyStateView;
 import com.longvuong.plix.presentation.common.UiState;
 
 import java.text.NumberFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -48,6 +54,11 @@ public class AnalyticsFragment extends Fragment {
     private static final String FORECAST_INSUFFICIENT_TITLE = "Chưa đủ dữ liệu để dự báo.";
     private static final String FORECAST_INSUFFICIENT_HINT = "Cần tối thiểu 3–4 tuần có cả thu lẫn chi. Cứ tiếp tục ghi chép nhé!";
     private static final float SPARKLINE_PADDING_DP = 4f;
+    private static final String COMPARISON_EMPTY_MESSAGE = "Chưa đủ dữ liệu để so sánh";
+    private static final String COMPARISON_NEW_CATEGORY = "mới";
+    private static final int MAX_COMPARISON_ROWS = 5;
+    private static final DateTimeFormatter COMPARISON_DAY_FORMATTER = DateTimeFormatter.ofPattern("dd");
+    private static final DateTimeFormatter COMPARISON_DAY_MONTH_FORMATTER = DateTimeFormatter.ofPattern("dd/MM");
     private static final float PIE_HOLE_RADIUS_PERCENT = 67f;
     private static final int MIN_BAR_SLOTS = 5; //ít tháng thì vẫn chia đủ 5 ô để cột không bị phình to
     private static final float BAR_WIDTH = 0.4f;
@@ -61,6 +72,7 @@ public class AnalyticsFragment extends Fragment {
 
     private AnalyticsViewModel viewModel;
     private ForecastViewModel forecastViewModel;
+    private MonthComparisonViewModel comparisonViewModel;
 
     private ChipGroup chipGroupRange;
     private TextView textRangeLabel;
@@ -72,6 +84,12 @@ public class AnalyticsFragment extends Fragment {
     private View layoutForecastContent;
     private TextView textForecastAmount;
     private LineChart lineChartForecast;
+
+    private View cardMonthComparison;
+    private TextView textComparisonRange;
+    private TextView textComparisonTotal;
+    private LinearLayout layoutComparisonRows;
+    private TextView textComparisonDisclaimer;
 
     private View layoutAnalyticsLoading;
     private EmptyStateView emptyAnalytics;
@@ -95,6 +113,7 @@ public class AnalyticsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(AnalyticsViewModel.class);
         forecastViewModel = new ViewModelProvider(this).get(ForecastViewModel.class);
+        comparisonViewModel = new ViewModelProvider(this).get(MonthComparisonViewModel.class);
 
         bindViews(view);
         setupCharts();
@@ -105,6 +124,8 @@ public class AnalyticsFragment extends Fragment {
         forecastViewModel.getForecastVisible().observe(getViewLifecycleOwner(), visible -> cardForecast.setVisibility(visible ? View.VISIBLE : View.GONE));
         forecastViewModel.getForecastState().observe(getViewLifecycleOwner(), this::renderForecastState);
         forecastViewModel.loadForecast();
+        comparisonViewModel.getComparisonState().observe(getViewLifecycleOwner(), state -> renderComparison());
+        comparisonViewModel.getCategoryNamesById().observe(getViewLifecycleOwner(), names -> renderComparison());
     }
 
     private void bindViews(View view) {
@@ -117,6 +138,11 @@ public class AnalyticsFragment extends Fragment {
         layoutForecastContent = view.findViewById(R.id.layoutForecastContent);
         textForecastAmount = view.findViewById(R.id.textForecastAmount);
         lineChartForecast = view.findViewById(R.id.lineChartForecast);
+        cardMonthComparison = view.findViewById(R.id.cardMonthComparison);
+        textComparisonRange = view.findViewById(R.id.textComparisonRange);
+        textComparisonTotal = view.findViewById(R.id.textComparisonTotal);
+        layoutComparisonRows = view.findViewById(R.id.layoutComparisonRows);
+        textComparisonDisclaimer = view.findViewById(R.id.textComparisonDisclaimer);
         layoutAnalyticsLoading = view.findViewById(R.id.layoutAnalyticsLoading);
         emptyAnalytics = view.findViewById(R.id.emptyAnalytics);
         contentContainer = view.findViewById(R.id.contentContainer);
@@ -343,7 +369,100 @@ public class AnalyticsFragment extends Fragment {
             dataSet.enableDashedLine(12f, 8f, 0f);
         }
     }
+    //Thẻ so sánh với tháng trước (FIN-14): Success hiện số liệu, Empty hiện thông báo, Loading và Error ẩn thẻ.
+    //Chờ có cả tên danh mục để hàng không nháy "Chưa phân loại"
+    private void renderComparison() {
+        UiState<MonthComparison> state = comparisonViewModel.getComparisonState().getValue();
+        Map<String, String> names = comparisonViewModel.getCategoryNamesById().getValue();
+        boolean showEmpty = state instanceof UiState.Empty;
+        boolean showContent = state instanceof UiState.Success && names != null;
+        cardMonthComparison.setVisibility(showEmpty || showContent ? View.VISIBLE : View.GONE);
 
+        if (showEmpty) {
+            textComparisonRange.setText(COMPARISON_EMPTY_MESSAGE);
+            textComparisonTotal.setVisibility(View.GONE);
+            layoutComparisonRows.setVisibility(View.GONE);
+            textComparisonDisclaimer.setVisibility(View.GONE);
+        } else if (showContent) {
+            MonthComparison comparison = ((UiState.Success<MonthComparison>) state).data;
+            textComparisonRange.setText(formatComparisonRange(comparison));
+            textComparisonTotal.setText(formatComparisonTotal(comparison));
+            renderComparisonRows(comparison, names);
+            textComparisonTotal.setVisibility(View.VISIBLE);
+            layoutComparisonRows.setVisibility(View.VISIBLE);
+            textComparisonDisclaimer.setVisibility(View.VISIBLE);
+        }
+    }
+
+    //Mỗi hàng: tên danh mục bên trái, chênh lệch bên phải; tối đa 5 hàng đầu (use case đã sắp theo |chênh lệch| giảm dần)
+    private void renderComparisonRows(MonthComparison comparison, Map<String, String> names) {
+        layoutComparisonRows.removeAllViews();
+        int rowPadding = getResources().getDimensionPixelSize(R.dimen.spacing_4);
+        int valueMargin = getResources().getDimensionPixelSize(R.dimen.spacing_8);
+        int rowCount = Math.min(comparison.categories.size(), MAX_COMPARISON_ROWS);
+        for (int i = 0; i < rowCount; i++) {
+            CategoryComparison item = comparison.categories.get(i);
+            String name = item.categoryId != null ? names.get(item.categoryId) : null;
+
+            LinearLayout row = new LinearLayout(requireContext());
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, rowPadding, 0, rowPadding);
+
+            TextView textName = new TextView(requireContext());
+            textName.setTextAppearance(R.style.TextAppearance_Plix_BodySmall);
+            textName.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+            textName.setEllipsize(TextUtils.TruncateAt.END);
+            textName.setMaxLines(1);
+            textName.setText(name != null ? name : AnalyticsViewModel.UNCATEGORIZED_LABEL);
+            row.addView(textName, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView textDelta = new TextView(requireContext());
+            textDelta.setTextAppearance(R.style.TextAppearance_Plix_Label);
+            textDelta.setText(formatComparisonRow(item));
+            LinearLayout.LayoutParams deltaParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            deltaParams.setMarginStart(valueMargin);
+            row.addView(textDelta, deltaParams);
+
+            layoutComparisonRows.addView(row);
+        }
+    }
+
+    //Dựng từ hai cửa sổ thật, vd "Từ 01 đến 08/11 so với 01 đến 08/10"
+    private String formatComparisonRange(MonthComparison comparison) {
+        return "Từ " + COMPARISON_DAY_FORMATTER.format(comparison.currentFrom)
+                + " đến " + COMPARISON_DAY_MONTH_FORMATTER.format(comparison.currentTo)
+                + " so với " + COMPARISON_DAY_FORMATTER.format(comparison.previousFrom)
+                + " đến " + COMPARISON_DAY_MONTH_FORMATTER.format(comparison.previousTo);
+    }
+
+    //vd "+50.000đ (+9%)"; tháng trước không có chi (percentTotal = null) thì chỉ hiện số tiền chênh lệch
+    private String formatComparisonTotal(MonthComparison comparison) {
+        String amountText = formatSignedAmount(comparison.deltaTotal);
+        if (comparison.percentTotal == null) {
+            return amountText;
+        }
+        return amountText + " (" + formatSignedPercent(comparison.percentTotal) + ")";
+    }
+
+    //vd "+100.000đ (+25%)" hoặc "-50.000đ (-33%)"; danh mục chưa có chi tháng trước (percent = null) hiện "mới"
+    private String formatComparisonRow(CategoryComparison item) {
+        if (item.percent == null) {
+            return COMPARISON_NEW_CATEGORY;
+        }
+        return formatSignedAmount(item.deltaAmount) + " (" + formatSignedPercent(item.percent) + ")";
+    }
+
+    //Dấu +/- viết tay (số 0 không có dấu) để không phụ thuộc ký tự dấu trừ của locale
+    private String formatSignedAmount(long amount) {
+        String sign = amount > 0 ? "+" : (amount < 0 ? "-" : "");
+        return sign + formatCurrency(Math.abs(amount));
+    }
+
+    private String formatSignedPercent(int percent) {
+        return (percent > 0 ? "+" : "") + percent + "%";
+    }
     private String formatCurrency(long amount) {
         NumberFormat formatter = NumberFormat.getInstance(new Locale("vi", "VN"));
         return formatter.format(amount) + "đ";
