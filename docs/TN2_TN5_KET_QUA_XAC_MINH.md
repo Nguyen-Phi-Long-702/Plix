@@ -155,3 +155,10 @@ Cách làm: Cài đặt, bật "Nhắc ghi chép hằng ngày", chạm giờ đ�
 | TN3-M03 | Đạt | tắt thông báo của Plix trong cài đặt hệ thống: banner `Plix chưa được cấp quyền hiển thị thông báo...` hiện ở Cài đặt: Có; bật nhắc, đặt giờ 12:00:00, chờ qua giờ: không có thông báo: Có (`DailyReminderWorker` chạy lúc `12:00:00.697` nhưng không phát thông báo); không văng: Có; hộp thoại xin quyền hiện ra (nếu có): không có (Android 10); sau khi bật lại quyền, banner biến mất: Có |
 | TN3-M04 | Đạt | bật, đặt giờ 12:04:00 rồi tắt ngay; chờ qua giờ: không có thông báo: Có; logcat không có dòng `DailyReminderWorker` mới: Có |
 | TN3-M05 | Đạt | A bật 3 công tắc (nhắc hằng ngày 12:10:00) rồi đăng xuất; B: 3 công tắc tắt Có; chờ qua 12:10:00: không có thông báo Có; đăng nhập lại A: 3 công tắc tắt Có |
+| TN3-M06 | Đạt | mẫu `MONTHLY:2` (nhập trên máy 450.009đ), ghi chú `Tien net thu nhac`; ép chạy `DueReminderWorker` bằng `adb shell cmd jobscheduler run -f com.longvuong.plix 144` (`Running job [FORCED]`); thông báo nguyên văn: `Nhắc giao dịch định kỳ` / `Ngày mai đến hạn giao dịch định kỳ: Tien net thu nhac 450.009đ` |
+| TN3-M07 | Đạt | mục tiêu hạn sau 7 ngày (`08/12/2026`), ép chạy `jobId` 147: thông báo nguyên văn `Mục tiêu "Thu nhac muc tieu" còn 7 ngày đến hạn`; sau khi sửa số tiền đã tiết kiệm bằng số tiền mục tiêu (`10.000.000đ`) và ép chạy lại (`jobId` 148, 152): không có thông báo mới: Có |
+| TN3-M08 | Đạt | Cài đặt, nhóm Nhắc nhở hiện dòng nguyên văn: `Giờ nhắc có thể trễ vài phút tuỳ hệ thống.` |
+
+### Lỗi tìm thấy (DP-20-L1)
+
+- Không có lỗi mới.
