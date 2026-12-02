@@ -108,6 +108,17 @@
                 tools:text="Hạn mức 1.000.000đ" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/textProjection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:textAppearance="@style/TextAppearance.Plix.Caption"
+            android:textColor="@color/warn_strong"
+            android:visibility="gone"
+            tools:text="Dự kiến chạm hạn mức vào ngày 15/11\nƯớc tính theo thống kê, không phải AI"
+            tools:visibility="visible" />
+
         <LinearLayout
             android:id="@+id/layoutThresholdWarning"
             android:layout_width="match_parent"

@@ -17,9 +17,11 @@ import com.longvuong.plix.R;
 import com.longvuong.plix.data.local.entity.BudgetEntity;
 import com.longvuong.plix.data.local.entity.CategoryEntity;
 import com.longvuong.plix.domain.usecase.budget.BudgetProgress;
+import com.longvuong.plix.domain.usecase.budget.BudgetProjection;
 import com.longvuong.plix.presentation.common.CategoryIconMapper;
 
 import java.text.NumberFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -37,6 +39,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
     private List<BudgetEntity> budgets = new ArrayList<>();
     private Map<String, String> categoryNamesById = new HashMap<>();
     private Map<String, BudgetProgress> progressByBudgetId = new HashMap<>();
+    private Map<String, BudgetProjection> projectionByBudgetId = new HashMap<>();
 
     public BudgetAdapter(OnBudgetActionListener actionListener) {
         this.actionListener = actionListener;
@@ -63,6 +66,11 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
         notifyDataSetChanged();
     }
 
+    public void submitProjection(Map<String, BudgetProjection> newProjectionByBudgetId) {
+        this.projectionByBudgetId = newProjectionByBudgetId != null ? newProjectionByBudgetId : new HashMap<>();
+        notifyDataSetChanged();
+    }
+
     @NonNull
     @Override
     public BudgetViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -72,7 +80,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
 
     @Override
     public void onBindViewHolder(@NonNull BudgetViewHolder holder, int position) {
-        holder.bind(budgets.get(position), categoryNamesById, progressByBudgetId, actionListener);
+        holder.bind(budgets.get(position), categoryNamesById, progressByBudgetId, projectionByBudgetId, actionListener);
     }
 
     @Override
@@ -81,6 +89,8 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
     }
 
     static class BudgetViewHolder extends RecyclerView.ViewHolder {
+        private static final DateTimeFormatter PROJECTION_DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM");
+
         private final ImageView imageBudgetIcon;
         private final TextView textBudgetName;
         private final TextView textThreshold;
@@ -90,6 +100,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
         private final TextView textSpent;
         private final TextView textLimit;
         private final View layoutThresholdWarning;
+        private final TextView textProjection;
 
         BudgetViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -102,9 +113,11 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
             textSpent = itemView.findViewById(R.id.textSpent);
             textLimit = itemView.findViewById(R.id.textLimit);
             layoutThresholdWarning = itemView.findViewById(R.id.layoutThresholdWarning);
+            textProjection = itemView.findViewById(R.id.textProjection);
         }
 
-        void bind(BudgetEntity budget, Map<String, String> categoryNamesById, Map<String, BudgetProgress> progressByBudgetId, OnBudgetActionListener actionListener) {
+        void bind(BudgetEntity budget, Map<String, String> categoryNamesById, Map<String, BudgetProgress> progressByBudgetId,
+                  Map<String, BudgetProjection> projectionByBudgetId, OnBudgetActionListener actionListener) {
             String name = BudgetDisplayName.of(budget, categoryNamesById);
             imageBudgetIcon.setImageResource(budget.categoryId == null
                     ? R.drawable.ic_wallet : CategoryIconMapper.iconFor(budget.categoryId));
@@ -121,6 +134,14 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
             textSpent.setText("Đã chi " + formatCurrency(spentAmount));
             textLimit.setText("Hạn mức " + formatCurrency(budget.limitAmount));
             layoutThresholdWarning.setVisibility(level == BudgetProgressLevel.NORMAL ? View.GONE : View.VISIBLE);
+            BudgetProjection projection = projectionByBudgetId.get(budget.id);
+            if (projection != null) {
+                textProjection.setText("Dự kiến chạm hạn mức vào ngày " + projection.exhaustionDate.format(PROJECTION_DATE_FORMAT)
+                        + "\nƯớc tính theo thống kê, không phải AI");
+                textProjection.setVisibility(View.VISIBLE);
+            } else {
+                textProjection.setVisibility(View.GONE);
+            }
             itemView.setOnClickListener(v -> actionListener.onBudgetClick(budget));
             buttonDeleteBudget.setOnClickListener(v -> actionListener.onDeleteBudget(budget, name));
         }

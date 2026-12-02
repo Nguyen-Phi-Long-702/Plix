@@ -23,14 +23,19 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.longvuong.plix.R;
 import com.longvuong.plix.data.local.entity.BudgetEntity;
+import com.longvuong.plix.domain.usecase.budget.BudgetProgress;
 import com.longvuong.plix.presentation.common.EmptyStateView;
 import com.longvuong.plix.presentation.common.UiState;
 import com.longvuong.plix.presentation.sync.SyncRefreshViewModel;
 
 import java.text.NumberFormat;
+import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -40,6 +45,7 @@ public class BudgetListFragment extends Fragment {
     private SwipeRefreshLayout swipeRefresh;
     private Runnable refreshTimeoutRunnable;
     private BudgetListViewModel viewModel;
+    private BudgetProjectionViewModel projectionViewModel;
     private BudgetAdapter adapter;
     private RecyclerView recyclerBudgets;
     private View layoutStateLoading;
@@ -59,6 +65,7 @@ public class BudgetListFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(BudgetListViewModel.class);
+        projectionViewModel = new ViewModelProvider(this).get(BudgetProjectionViewModel.class);
         bindViews(view);
         setupTabToggle();
         setupRecyclerView();
@@ -68,6 +75,8 @@ public class BudgetListFragment extends Fragment {
         textBudgetPeriod.setText(viewModel.getPeriodLabel());
         viewModel.getBudgetListState().observe(getViewLifecycleOwner(), this::renderState);
         viewModel.getProgressByBudgetId().observe(getViewLifecycleOwner(), adapter::submitProgress);
+        viewModel.getProgressByBudgetId().observe(getViewLifecycleOwner(), progress -> refreshProjection());
+        projectionViewModel.getProjectionByBudgetId().observe(getViewLifecycleOwner(), adapter::submitProjection);
         viewModel.getActiveCategories().observe(getViewLifecycleOwner(), adapter::submitCategories);
         viewModel.getDeleteState().observe(getViewLifecycleOwner(), this::renderDeleteState);
     }
@@ -187,5 +196,16 @@ public class BudgetListFragment extends Fragment {
         if (hasData) {
             adapter.submitList(((UiState.Success<List<BudgetEntity>>) state).data);
         }
+        refreshProjection();
+    }
+
+    //Nối hai ViewModel: dự báo cần cả danh sách ngân sách lẫn tiến độ chi tiêu, mà BudgetListViewModel phát hai thứ này ở hai LiveData riêng
+    //(tiến độ được phát trước danh sách) nên phải tính lại khi một trong hai đổi
+    private void refreshProjection() {
+        UiState<List<BudgetEntity>> state = viewModel.getBudgetListState().getValue();
+        List<BudgetEntity> budgets = state instanceof UiState.Success
+                ? ((UiState.Success<List<BudgetEntity>>) state).data : new ArrayList<>();
+        Map<String, BudgetProgress> progress = viewModel.getProgressByBudgetId().getValue();
+        projectionViewModel.project(budgets, progress != null ? progress : new HashMap<>(), LocalDate.now());
     }
 }
