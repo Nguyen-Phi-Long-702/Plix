@@ -83,8 +83,15 @@ Plix theo kiến trúc local-first: dữ liệu được ghi vào cơ sở dữ 
 | [docs/PHU_LUC_DANH_SACH_TEST.md](docs/PHU_LUC_DANH_SACH_TEST.md) | Danh sách toàn bộ test case |
 | [docs/KICH_BAN_DEMO.md](docs/KICH_BAN_DEMO.md) | Kịch bản demo |
 | [docs/NGAY57_KET_QUA_BAN_RELEASE_CUOI.md](docs/NGAY57_KET_QUA_BAN_RELEASE_CUOI.md) | Kết quả build và kiểm thử bản release cuối (Ngày 57) |
-| [docs/MA_TRAN_TRUY_VET.md](docs/MA_TRAN_TRUY_VET.md) | Ma trận truy vết yêu cầu (75 mã) tới mã nguồn, kiểm thử và tài liệu |
+| [docs/MA_TRAN_TRUY_VET.md](docs/MA_TRAN_TRUY_VET.md) | Ma trận truy vết yêu cầu (96 mã) tới mã nguồn, kiểm thử và tài liệu |
 | [docs/NGAY58_KET_QUA_KIEM_TRA_CUOI.md](docs/NGAY58_KET_QUA_KIEM_TRA_CUOI.md) | Kết quả diễn tập lần 2, danh sách kiểm tra cuối và phiên bản nộp (Ngày 58) |
+| [docs/DP_01_DAC_TA_YEU_CAU.md](docs/DP_01_DAC_TA_YEU_CAU.md) | Đặc tả yêu cầu cho 6 tính năng bổ sung (TN-1 đến TN-6) |
+| [docs/DP_02_THIET_KE_CHI_TIET.md](docs/DP_02_THIET_KE_CHI_TIET.md) | Thiết kế chi tiết cho 6 tính năng bổ sung |
+| [docs/DP_03_KE_HOACH_KIEM_THU.md](docs/DP_03_KE_HOACH_KIEM_THU.md) | Kế hoạch kiểm thử cho 6 tính năng bổ sung |
+| [docs/DP_04_KE_HOACH_THEO_NGAY.md](docs/DP_04_KE_HOACH_THEO_NGAY.md) | Kế hoạch công việc 30 ngày (DP-1 đến DP-30) cho 6 tính năng bổ sung |
+| [docs/TN1_KET_QUA_XAC_MINH_SUPABASE.md](docs/TN1_KET_QUA_XAC_MINH_SUPABASE.md) | Kết quả xác minh Supabase Auth và kiểm thử thủ công quên, đổi mật khẩu (TN-1) |
+| [docs/TN2_TN5_KET_QUA_XAC_MINH.md](docs/TN2_TN5_KET_QUA_XAC_MINH.md) | Kết quả xác minh kỹ thuật và kiểm thử thủ công quét hoá đơn, nhắc nhở, kéo để làm mới (TN-2, TN-3, TN-5) |
+| [docs/TN2_KET_QUA_DO_OCR.md](docs/TN2_KET_QUA_DO_OCR.md) | Kết quả đo OCR trên hoá đơn thật (TN2-Q01, CXM-07) |
 
 ## Giới hạn đã biết của hệ thống
 
