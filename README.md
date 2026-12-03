@@ -12,7 +12,7 @@ Plix theo kiến trúc local-first: dữ liệu được ghi vào cơ sở dữ 
 
 ## Chức năng
 
-- Tài khoản: đăng ký, đăng nhập bằng Supabase Auth; token đăng nhập được lưu mã hoá trên máy.
+- Tài khoản: đăng ký, đăng nhập bằng Supabase Auth; quên mật khẩu bằng mã 6 chữ số nhập trong ứng dụng (cần mẫu email của Supabase có mã, xem giới hạn 15) và đổi mật khẩu trong Cài đặt; token đăng nhập được lưu mã hoá trên máy.
 - Giao dịch thu/chi: thêm, sửa, xoá mềm; lọc theo danh mục và khoảng thời gian; tìm theo ghi chú.
 - Danh mục: 12 danh mục hệ thống và danh mục do người dùng tự tạo.
 - Giao dịch định kỳ hằng tháng.
@@ -21,6 +21,11 @@ Plix theo kiến trúc local-first: dữ liệu được ghi vào cơ sở dữ 
 - Xuất danh sách giao dịch ra file CSV (tối đa 1 lần/phút) và chia sẻ qua ứng dụng khác.
 - Màn Giới thiệu: phiên bản, nhóm thực hiện, liên kết kho mã nguồn.
 - Đồng bộ hai chiều cho 5 bảng: giao dịch, danh mục, ngân sách, mục tiêu tiết kiệm, dữ liệu sửa gợi ý AI. Xung đột xử lý theo nguyên tắc ghi đè lần cuối cùng thắng (dựa trên thời gian cập nhật); dữ liệu bị xoá chỉ được đánh dấu xoá, không xoá vật lý.
+- Quét hoá đơn (OCR trên thiết bị): chụp hoặc chọn ảnh hoá đơn, đọc chữ bằng ML Kit Text Recognition ngay trên máy, điền sẵn số tiền, ngày và tên cửa hàng vào form Thêm giao dịch để người dùng kiểm tra rồi mới lưu. Ảnh hoá đơn không rời thiết bị.
+- Nhắc nhở (thông báo cục bộ): nhắc ghi chép hằng ngày vào giờ tự chọn, nhắc giao dịch định kỳ trước 1 ngày, nhắc mục tiêu tiết kiệm còn 7 ngày và còn 1 ngày. Mỗi loại bật hoặc tắt riêng, cấu hình lưu theo từng người dùng.
+- So sánh chi tiêu và gợi ý ngân sách (thống kê thuần, không phải AI): so sánh chi tiêu theo danh mục của tháng này với cùng kỳ tháng trước, cảnh báo dự kiến chạm hạn mức ngân sách, gợi ý hạn mức từ trung bình tối đa 3 tháng liền trước.
+- Kéo để làm mới: kéo xuống ở Home, Giao dịch, Ngân sách, Mục tiêu để đồng bộ ngay; tự đồng bộ khi ứng dụng quay lại foreground (cách nhau tối thiểu 60 giây); hộp thoại Trạng thái đồng bộ hiện thời điểm đồng bộ thành công lần cuối.
+- Gợi ý giao dịch định kỳ: phát hiện giao dịch lặp hằng tháng từ lịch sử và hỏi “Tạo giao dịch định kỳ?” ở Home. Chấp nhận thì mở form Thêm giao dịch điền sẵn và chỉ tạo khi bấm Lưu; “Bỏ qua” được nhớ theo từng người dùng.
 - Tính năng AI: xem bảng bên dưới.
 
 ## Công nghệ
@@ -43,6 +48,7 @@ Plix theo kiến trúc local-first: dữ liệu được ghi vào cơ sở dữ 
 
 - `confidence` của gợi ý danh mục là điểm tin cậy tương đối (normalized score) để so sánh giữa các danh mục, không phải xác suất đã hiệu chỉnh. Giao diện hiển thị dưới dạng phần trăm chỉ là cách định dạng, không có nghĩa "đúng chừng đó phần trăm".
 - Gemini mặc định tắt; người dùng bật bằng công tắc "Cho phép dùng Gemini dự phòng" trong Cài đặt. Gói miễn phí của Google có thể dùng dữ liệu prompt để cải thiện sản phẩm. Khi bật, backend gửi câu người dùng nhập và tên các danh mục của họ cho Gemini, không gửi lịch sử giao dịch.
+- Quét hoá đơn (AI-08) không dùng mô hình của backend: việc đọc chữ do ML Kit Text Recognition chạy ngay trên thiết bị (mô hình tải qua Google Play services); tổng tiền, ngày và tên cửa hàng do quy tắc viết tay `ReceiptTextParser` trích từ văn bản đọc được. Ảnh hoá đơn không được gửi lên backend; chỉ tên cửa hàng đi qua `/categorize` như một ghi chú bình thường. Đây không phải mô hình dự đoán danh mục của Plix (AI-09).
 - Chi tiết công thức và kết quả đo độ chính xác: [docs/AI_METHODOLOGY.md](docs/AI_METHODOLOGY.md).
 
 ## Cài đặt và triển khai
