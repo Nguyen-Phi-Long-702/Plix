@@ -162,3 +162,24 @@ Cách làm: Cài đặt, bật "Nhắc ghi chép hằng ngày", chạm giờ đ�
 ### Lỗi tìm thấy (DP-20-L1)
 
 - Không có lỗi mới.
+
+
+## Kết quả build release R8 lần 1 (DP-23-L1, TNX-R04)
+
+**Ngày chạy:** 03/12/2026
+**Thiết bị:** Pixel 4 (AVD `emulator-5554`), Android 10
+**Bản build:** release (`assembleRelease`, `isMinifyEnabled = true`), nhánh dp/long, commit `01a1901`
+
+| Mã | Kết quả | Ghi chú |
+|---|---|---|
+| assembleRelease | Đạt | `BUILD SUCCESSFUL`; đã thêm 3 dòng `-keep` cho `<init>()` của `CommonComponentRegistrar`, `TextRegistrar`, `VisionCommonRegistrar` trong `android/app/proguard-rules.pro` sau khi lần chạy đầu gặp `NoSuchMethodException` ở `ComponentDiscovery` khi mở Quét hoá đơn |
+| Quét hoá đơn (như TN2-M04, ML Kit) | Đạt | Chọn từ thư viện (`hd1.png`): điền sẵn `135.000`, `08/11/2026`, `HIGHLANDS COFFEE`, loại Chi tiêu, hiện gợi ý danh mục (`Độ tin cậy thấp · 20%`), không lưu; bấm Chụp ảnh: mở `com.android.camera2/com.android.camera.CaptureActivity` (app Camera2 của emulator tự văng `NullPointerException`, Plix không văng) |
+| Nhắc hằng ngày (như TN3-M01, `DailyReminderWorker`) | Đạt | Đặt `08:07`, `DailyReminderWorker` chạy và hiện thông báo `Nhắc ghi chép` / `Hôm nay bạn đã ghi chi tiêu chưa?` lúc `08:07:01`; chạm thông báo mở được Plix |
+| Nhắc định kỳ (như TN3-M06, `DueReminderWorker`) | Đạt | Giao dịch `Test nhac R8` (`45.000`, lặp ngày 4), ép chạy `jobId 13`: thông báo `Nhắc giao dịch định kỳ` / `Ngày mai đến hạn giao dịch định kỳ: Test nhac R8 45.000đ` |
+| Kéo để làm mới (như TN5-M01, `SwipeRefreshLayout`) | Đạt | Trang chủ: kéo xuống kích hoạt `SyncWorker` (`Worker result SUCCESS`), cập nhật mốc đồng bộ `08:12 03/12/2026` |
+| Về foreground (như lần 1 TN5-M03, `ForegroundSyncObserver`) | Đạt | Đưa app xuống nền 95 giây rồi mở lại: mốc `Đồng bộ lần cuối` đổi từ `08:12 03/12/2026` sang `08:14 03/12/2026` |
+| Quét logcat | Đạt | Không có `FATAL EXCEPTION`, `ClassNotFoundException`, `NoSuchMethodException` hay `GlobalExceptionHandler` của `com.longvuong.plix` sau khi thêm rule R8 |
+
+### Lỗi tìm thấy (DP-23-L1)
+
+- Lỗi R8 ở lần chạy đầu: `ComponentDiscovery` báo `NoSuchMethodException` cho `CommonComponentRegistrar.<init>()`, `TextRegistrar.<init>()`, `VisionCommonRegistrar.<init>()`, gây `NullPointerException` trong `MlKitReceiptOcrEngine.<init>` khi mở Quét hoá đơn. Đã xử lý bằng cách thêm 3 dòng `-keep` tối thiểu vào `android/app/proguard-rules.pro` (`01a1901`), build lại và chạy đạt toàn bộ các ca trên.
