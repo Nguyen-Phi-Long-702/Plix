@@ -431,3 +431,58 @@ sequenceDiagram
 ```
 
 Nguồn code: `SyncWorker`, `SyncPusher`, `DeletedCategoryNotice`, `MainActivity`, `backend/app/services/sync_service.py` (`_can_write_category`).
+
+## 5. Quét hoá đơn
+
+### 5.1 Quét hoá đơn và điền sẵn form Thêm giao dịch
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng
+    participant SF as ReceiptScanFragment
+    participant VM as ReceiptScanViewModel
+    participant RR as ReceiptRepositoryImpl
+    participant OE as MlKitReceiptOcrEngine
+    participant TP as ReceiptTextParser
+    participant AF as AddEditTransactionFragment
+    participant AV as AddEditTransactionViewModel
+    participant AI as AiRepositoryImpl (/categorize)
+
+    alt Chụp ảnh
+        U->>SF: Chạm Quét hoá đơn, chọn Chụp ảnh
+        SF->>VM: onCaptureRequested()
+        VM->>RR: createCapture()
+        RR-->>VM: uri + token (tệp trong cache/receipts)
+        SF->>SF: TakePicture(uri) mở camera hệ thống
+        SF->>VM: onImageCaptured(token, uri)
+    else Chọn từ thư viện
+        U->>SF: Chạm Quét hoá đơn, chọn Chọn từ thư viện
+        SF->>VM: onImagePicked(uri)
+    end
+    VM-->>SF: UiState.Loading
+    VM->>RR: recognize(uri)
+    RR->>OE: recognize(uri) trên diskIO
+    OE-->>RR: danh sách dòng chữ (không rời thiết bị)
+    RR-->>VM: lines
+    opt Ảnh vừa chụp (có token)
+        VM->>RR: deleteCapture(token)
+    end
+    VM->>TP: parse(lines, today)
+    TP-->>VM: ReceiptParseResult
+    alt Có tổng tiền
+        VM-->>SF: UiState.Success(ReceiptPrefill)
+        SF->>AF: điều hướng kèm prefillAmount, prefillType, prefillOccurredAt, prefillNote
+        AF->>AV: đọc prefill, setNote(tên cửa hàng)
+        opt Đang online
+            AV->>AI: categorize(note) sau 500 ms
+            AI-->>AV: gợi ý danh mục
+        end
+        U->>AF: Kiểm tra, sửa, bấm Lưu giao dịch
+        Note right of AF: Chỉ lúc này mới ghi Room (AI-11)
+    else Không có tổng tiền hoặc lỗi engine
+        VM-->>SF: UiState.Error (Nhập tay)
+    end
+```
+
+Nguồn code: `ReceiptScanFragment`, `ReceiptScanViewModel`, `ReceiptRepositoryImpl`, `MlKitReceiptOcrEngine`, `ReceiptTextParser`, `AddEditTransactionFragment`, `AddEditTransactionViewModel`, `AiRepositoryImpl` (phần `/categorize` xem mục 3.1).
