@@ -11,9 +11,9 @@ Chú thích ưu tiên: MH = Must Have; SH = Should Have; CH = Could Have; OOS = 
 
 | Trạng thái | Số yêu cầu |
 |---|---|
-| Đã làm | 65 |
+| Đã làm | 67 |
 | Đã ghi nhận | 2 |
-| Không làm | 6 |
+| Không làm | 4 |
 | Ngoài phạm vi | 2 |
 | **Tổng** | **75** |
 
@@ -36,7 +36,7 @@ Không có yêu cầu nào thiếu trạng thái. Yêu cầu “Không làm” �
 | AUTH-11 | Đăng xuất: thử đồng bộ lần cuối, xác nhận nếu còn dữ liệu chờ | MH | Đã làm | `LogoutUseCase`, `LogoutRepositoryImpl`, `LogoutConfirmationDialog` | `LogoutUseCaseTest`; `ngay37-demo-noi-bo-dong-bo.md` (D1–D6) |
 | AUTH-12 | Đăng nhập lại (kể cả máy khác) kéo dữ liệu về | MH | Đã làm | `SyncPuller` | `SyncPullerTest`, `SyncPullerRoomTest`; `ngay36-ket-qua-test-phuc-tap.md` |
 | AUTH-13 | Chỉ 1 phương thức đăng nhập (email/mật khẩu) | OOS | Ngoài phạm vi (đúng thiết kế) | — | — |
-| AUTH-14 | Quên mật khẩu qua email | CH | Không làm (Could Have) | — | Nằm trong danh sách hạng mục thời gian dự phòng |
+| AUTH-14 | Quên mật khẩu qua email | CH | Đã làm (chưa xác nhận được bước nhận mã qua email, xem cột cuối) | `AuthApiService`, `AuthManager`, `ErrorMapper`, `FormValidator`, `ForgotPasswordViewModel`, `ForgotPasswordFragment`, `LoginFragment` | `ForgotPasswordViewModelTest`, `ErrorMapperTest`, `FormValidatorTest`; `TN1_KET_QUA_XAC_MINH_SUPABASE.md` (TN1-M02, M05, M06 đạt; TN1-M01, M03, M04 chưa đạt vì mẫu email “Reset password” chưa sửa được sang mã 6 chữ số, CXM-01) |
 | FIN-01 | Ghi giao dịch thu/chi đủ trường | MH | Đã làm | `AddEditTransactionFragment`, `AddEditTransactionViewModel`, `AddTransactionUseCase`, `TransactionEntity` | `AddTransactionUseCaseTest`, `AddEditTransactionViewModelTest`, `FormValidatorTest` |
 | FIN-02 | Giao dịch lặp lại hằng tháng | MH | Đã làm | `RecurringTransactionWorker` | `RecurringTransactionWorkerTest`, `RecurringTransactionWorkerRoomTest` |
 | FIN-03 | Sửa / xoá (mềm) giao dịch | MH | Đã làm | `UpdateTransactionUseCase`, `DeleteTransactionUseCase` | `UpdateTransactionUseCaseTest`, `DeleteTransactionUseCaseTest` |
@@ -53,8 +53,8 @@ Không có yêu cầu nào thiếu trạng thái. Yêu cầu “Không làm” �
 | AI-05 | Dự báo net thu − chi cuối tháng (làm mượt cấp số mũ) | SH | Đã làm | `forecast.py`, `ForecastViewModel` | `test_forecast.py`, `test_forecast_endpoint.py`, `ForecastViewModelTest` |
 | AI-06 | Nhập nhanh tiếng Việt (rule-based) | SH | Đã làm | `nl_parser.py`, `parse_nl.py`, `QuickAddNlViewModel`, `QuickAddNlFragment` | `test_nl_parser.py`, `test_parse_nl_endpoint.py`, `QuickAddNlViewModelTest` |
 | AI-07 | Gemini dự phòng cho nhập nhanh | CH | Đã làm | `gemini_fallback.py` | `test_gemini_fallback.py` |
-| AI-08 | OCR hoá đơn | CH | Không làm (Could Have) | — | Nằm trong danh sách hạng mục thời gian dự phòng |
-| AI-09 | Mọi dự đoán là API call có JWT, không chạy model trên máy | MH | Đã làm | `AiApiService`, `AiRepositoryImpl` | `test_security_jwt_all_endpoints.py` |
+| AI-08 | OCR hoá đơn | CH | Đã làm | `ReceiptScanFragment`, `ReceiptScanViewModel`, `ReceiptRepositoryImpl`, `MlKitReceiptOcrEngine`, `ReceiptTextParser`, `ExpandableFabView` | `ReceiptScanViewModelTest`, `ReceiptTextParserTest`; `TN2_TN5_KET_QUA_XAC_MINH.md` (TN2-M01, TN2-M02, TN2-M03, TN2-M07, TN2-M08); `TN2_KET_QUA_DO_OCR.md` |
+| AI-09 | Mọi dự đoán là API call có JWT, không chạy model trên máy | MH | Đã làm | `AiApiService`, `AiRepositoryImpl` | `test_security_jwt_all_endpoints.py`; ghi chú: AI-09 nói về mô hình dự đoán danh mục của Plix (chạy trên backend); quét hoá đơn (AI-08) chỉ đọc chữ bằng ML Kit trên thiết bị, không phải mô hình dự đoán của Plix |
 | AI-10 | Mất mạng: ẩn gợi ý AI, nhập tay, core không ảnh hưởng | MH | Đã làm | `NetworkObserver`, `AddEditTransactionViewModel`, `QuickAddNlViewModel` | `QuickAddNlViewModelTest`, `ForecastViewModelTest`; `ngay46-demo-noi-bo-sprint4.md` (O1, O2) |
 | AI-11 | Kết quả AI là đề xuất kèm confidence, người dùng xác nhận trước khi ghi | MH | Đã làm | `validation_service.py`, `SuggestedTransactionAdapter`, `AddSuggestedTransactionsUseCase` | `test_validation_service.py`, `AddSuggestedTransactionsUseCaseTest` |
 | AI-12 | Phân biệt rõ thống kê / ML / LLM trong tài liệu | MH | Đã làm | — | `README.md` (bảng Tính năng AI), `AI_METHODOLOGY.md` |
