@@ -1,7 +1,7 @@
 # Ma trận truy vết yêu cầu — Ngày 58
 
 **Người thực hiện:** Nguyễn Phi Long, Nguyễn Đại Vương
-**Nguồn yêu cầu:** Master Plan Mục 5 (5.1 đến 5.8) và NF-07 đến NF-10 (Mục 6). Tổng cộng 75 mã yêu cầu.
+**Nguồn yêu cầu:** Master Plan Mục 5 (5.1 đến 5.8) và NF-07 đến NF-10 (Mục 6); 21 yêu cầu của 6 tính năng bổ sung TN-1 đến TN-6 (DP_01 mục 3.1). Tổng cộng 96 mã yêu cầu.
 
 Mỗi dòng nối một mã yêu cầu với nơi cài đặt (mã nguồn) và nơi chứng minh (kiểm thử hoặc tài liệu). Tên lớp, tên file test và tên tài liệu đều có thật trong kho mã nguồn; tên test đầy đủ nằm ở `PHU_LUC_DANH_SACH_TEST.md`.
 
@@ -11,11 +11,11 @@ Chú thích ưu tiên: MH = Must Have; SH = Should Have; CH = Could Have; OOS = 
 
 | Trạng thái | Số yêu cầu |
 |---|---|
-| Đã làm | 67 |
+| Đã làm | 88 |
 | Đã ghi nhận | 2 |
 | Không làm | 4 |
 | Ngoài phạm vi | 2 |
-| **Tổng** | **75** |
+| **Tổng** | **96** |
 
 Không có yêu cầu nào thiếu trạng thái. Yêu cầu “Không làm” đều là Could Have hoặc ngoài MVP và đã ghi trong `README.md` (Giới hạn đã biết) hoặc trong danh sách hạng mục thời gian dự phòng của kế hoạch.
 
@@ -98,3 +98,24 @@ Không có yêu cầu nào thiếu trạng thái. Yêu cầu “Không làm” �
 | NF-08 | MVP chỉ có giao diện sáng | MH | Đã làm | `themes.xml` (`Theme.MaterialComponents.Light`, không có thư mục `values-night`) | Kế hoạch Sprint giao diện, Ngày UI-1 (tài liệu ngoài kho mã) |
 | NF-09 | Trợ năng tối thiểu: `contentDescription`, vùng chạm ≥ 48dp | MH | Đã làm (rà soát bằng mắt, chưa có biên bản riêng) | `res/layout/*.xml` (`contentDescription` trên các nút chỉ có icon) | Kế hoạch Sprint giao diện, Ngày UI-6 (tài liệu ngoài kho mã) |
 | NF-10 | Mọi endpoint có tiền tố `/api/v1/` | MH | Đã làm | `main.py` (`API_PREFIX`) | `test_security_jwt_all_endpoints.py` |
+| AUTH-15 | Đổi mật khẩu cho người dùng đã đăng nhập (hàng “Đổi mật khẩu” trong Cài đặt) | SH | Đã làm | `SettingsFragment`, `ChangePasswordViewModel`, `ChangePasswordFragment`, `AuthManager`, `AuthApiService` | `ChangePasswordViewModelTest`, `ErrorMapperTest`, `FormValidatorTest`; `TN1_KET_QUA_XAC_MINH_SUPABASE.md` (TN1-M06, TN1-M07) |
+| AUTH-16 | Luồng quên/đổi mật khẩu không lưu phiên ngoài ý muốn, không ghi log mật khẩu hoặc mã, lỗi đi qua ErrorMapper | MH | Đã làm | `AuthManager`, `ErrorMapper`, `ForgotPasswordViewModel`, `ChangePasswordViewModel` | `ForgotPasswordViewModelTest`, `ChangePasswordViewModelTest`, `ErrorMapperTest`; `TN1_KET_QUA_XAC_MINH_SUPABASE.md` (TN1-M08) |
+| AI-13 | Trích tổng tiền, ngày, tên cửa hàng từ văn bản hoá đơn bằng quy tắc theo chữ số và từ khoá, không phụ thuộc dấu tiếng Việt | MH | Đã làm | `ReceiptTextParser`, `ReceiptParseResult` | `ReceiptTextParserTest`; `TN2_TN5_KET_QUA_XAC_MINH.md` (TN2-M07); `TN2_KET_QUA_DO_OCR.md` |
+| AI-14 | Tên cửa hàng điền vào ghi chú; gợi ý danh mục qua `/categorize` hiện có, ẩn khi offline | SH | Đã làm | `ReceiptScanViewModel`, `AddEditTransactionViewModel`, `AiRepositoryImpl` | `AddEditTransactionViewModelTest`; `TN2_TN5_KET_QUA_XAC_MINH.md` (TN2-M03, TN2-M04) |
+| SEC-10 | Ảnh hoá đơn không rời thiết bị, ảnh tạm được xoá sau khi dùng, nội dung hoá đơn không bị ghi log | MH | Đã làm | `ReceiptImageStore`, `file_paths.xml`, `ReceiptScanViewModel`, `PlixApplication` | `ReceiptScanViewModelTest`, `ReceiptImageStoreInstrumentedTest`; `TN2_TN5_KET_QUA_XAC_MINH.md` (TN2-M05, TN2-M06, TN2-M08) |
+| FIN-10 | Nhắc ghi chép hằng ngày vào giờ người dùng chọn | SH | Đã làm | `ReminderScheduler`, `ReminderSchedulerImpl`, `DailyReminderWorker`, `ComputeNextTriggerUseCase`, `NotificationHelper`, `SettingsFragment` | `ComputeNextTriggerUseCaseTest`, `ReminderSettingsViewModelTest`; `TN2_TN5_KET_QUA_XAC_MINH.md` (TN3-M01, TN3-M02, TN3-M08) |
+| FIN-11 | Nhắc giao dịch định kỳ sắp đến hạn (trước 1 ngày) | SH | Đã làm | `DueReminderWorker`, `FindUpcomingRecurringDueUseCase`, `UpcomingRecurringDue` | `FindUpcomingRecurringDueUseCaseTest`; `TN2_TN5_KET_QUA_XAC_MINH.md` (TN3-M06) |
+| FIN-12 | Nhắc mục tiêu tiết kiệm sắp đến hạn (còn 7 ngày và còn 1 ngày) | SH | Đã làm | `DueReminderWorker`, `FindGoalsNearDeadlineUseCase`, `GoalDeadlineReminder`, `GoalStatusUseCase` | `FindGoalsNearDeadlineUseCaseTest`; `TN2_TN5_KET_QUA_XAC_MINH.md` (TN3-M07) |
+| FIN-13 | Cấu hình nhắc nhở theo người dùng: công tắc, quyền thông báo, xoá khi đăng xuất | MH | Đã làm | `ReminderPreferences`, `ReminderSettingsViewModel`, `SettingsFragment`, `NotificationPermissionChecker`, `ReminderModule` | `ReminderSettingsViewModelTest`, `ReminderPreferencesInstrumentedTest`; `TN2_TN5_KET_QUA_XAC_MINH.md` (TN3-M03, TN3-M04, TN3-M05, TN3-M08) |
+| FIN-14 | So sánh chi tiêu theo danh mục: tháng này so với cùng kỳ tháng trước | SH | Đã làm | `CompareMonthlyExpenseUseCase`, `MonthComparison`, `CategoryComparison`, `MonthComparisonViewModel`, `AnalyticsFragment` | `CompareMonthlyExpenseUseCaseTest`, `MonthComparisonViewModelTest` |
+| FIN-15 | Cảnh báo “dự kiến chạm hạn mức vào ngày X” cho ngân sách tháng này | SH | Đã làm | `ProjectBudgetExhaustionUseCase`, `BudgetProjection`, `BudgetProjectionViewModel`, `BudgetAdapter`, `BudgetListFragment` | `ProjectBudgetExhaustionUseCaseTest`, `BudgetProjectionViewModelTest` |
+| FIN-16 | Gợi ý hạn mức khi tạo ngân sách bằng trung bình chi tiêu tối đa 3 tháng liền trước | SH | Đã làm | `SuggestBudgetLimitUseCase`, `BudgetLimitSuggestion`, `BudgetLimitSuggestionViewModel`, `AddEditBudgetFragment` | `SuggestBudgetLimitUseCaseTest`, `BudgetLimitSuggestionViewModelTest` |
+| FIN-17 | Phát hiện giao dịch lặp hằng tháng từ lịch sử và hỏi “Tạo giao dịch định kỳ?” | SH | Đã làm | `DetectRecurringCandidatesUseCase`, `RecurringCandidate`, `RecurringSuggestionViewModel`, `HomeFragment` | `DetectRecurringCandidatesUseCaseTest`, `RecurringSuggestionViewModelTest` |
+| FIN-18 | Chấp nhận gợi ý mở form Thêm giao dịch với công tắc định kỳ bật sẵn (`MONTHLY:<ngày>`) | SH | Đã làm | `RecurringSuggestionViewModel`, `RecurringPrefill`, `RecurringPrefillDateCalculator`, `HomeFragment`, `TransactionPrefillArgs` | `RecurringPrefillDateCalculatorTest`, `RecurringSuggestionViewModelTest`, `AddEditTransactionViewModelTest` |
+| FIN-19 | Ghi nhớ “Bỏ qua gợi ý” theo từng người dùng | SH | Đã làm | `RecurringSuggestionPreferences`, `RecurringSuggestionViewModel`, `RecurringSuggestionModule` | `RecurringSuggestionViewModelTest`, `RecurringSuggestionPreferencesInstrumentedTest` |
+| FIN-20 | Form Thêm giao dịch nhận dữ liệu điền sẵn qua đối số điều hướng (dùng chung cho quét hoá đơn và gợi ý định kỳ) | MH | Đã làm | `TransactionPrefillArgs`, `nav_graph.xml`, `AddEditTransactionViewModel`, `AddEditTransactionFragment` | `AddEditTransactionViewModelTest`, `TransactionPrefillArgsInstrumentedTest` |
+| SYNC-10 | Kéo để làm mới ở Home, Giao dịch, Ngân sách, Mục tiêu để kích hoạt đồng bộ | SH | Đã làm | `SyncRefreshViewModel`, `SyncRefreshEvent`, `SyncScheduler`, `SyncRepositoryImpl`, `HomeFragment`, `TransactionListFragment`, `BudgetListFragment`, `GoalListFragment` | `SyncRefreshViewModelTest`; `TN2_TN5_KET_QUA_XAC_MINH.md` (TN5-M01, TN5-M02, TN5-M05) |
+| SYNC-11 | Tự đồng bộ khi app quay lại foreground, giới hạn tần suất 60 giây | SH | Đã làm | `ForegroundSyncObserver`, `PlixApplication`, `SyncScheduler` | `ForegroundSyncObserverTest`; `TN2_TN5_KET_QUA_XAC_MINH.md` (TN5-M03, TN5-M05) |
+| SYNC-12 | Hiển thị “Đồng bộ lần cuối” trong hộp thoại Trạng thái đồng bộ | SH | Đã làm | `SyncPreferences`, `SyncWorker`, `SyncRepositoryImpl`, `SyncStatusViewModel`, `SyncIndicatorMenuProvider`, `LastSyncFormatter` | `LastSyncFormatterTest`, `SyncPreferencesLastSuccessInstrumentedTest`; `TN2_TN5_KET_QUA_XAC_MINH.md` (TN5-M04, TN5-M05) |
+| NF-11 | Cấu hình mới theo người dùng bị dọn khi đăng xuất qua một điểm chung (`UserSessionCleaner`) | MH | Đã làm | `UserSessionCleaner`, `UserSessionCleaners`, `SessionCleanerModule`, `LogoutRepositoryImpl` | `UserSessionCleanersTest`, `ReminderPreferencesInstrumentedTest`, `SyncPreferencesLastSuccessInstrumentedTest`, `RecurringSuggestionPreferencesInstrumentedTest` |
+| NF-12 | Mỗi ngày app build và chạy được; có ngày riêng cho sửa lỗi, hồi quy, build release R8 và cập nhật tài liệu | MH (quy trình) | Đã làm | — | `DP_03_KE_HOACH_KIEM_THU.md` mục 7 (TNX-R01 đến TNX-R06); `DP_04_KE_HOACH_THEO_NGAY.md`; `BAO_CAO_KIEM_THU.md` |
