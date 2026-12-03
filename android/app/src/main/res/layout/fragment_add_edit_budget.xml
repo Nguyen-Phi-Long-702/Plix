@@ -148,6 +148,23 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
+            android:id="@+id/textLimitSuggestion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:textAppearance="@style/TextAppearance.Plix.Caption"
+            android:visibility="gone" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipUseLimitSuggestion"
+            style="@style/Widget.Plix.Chip.Action"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:text="Dùng số này"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/textThresholdLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

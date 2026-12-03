@@ -31,6 +31,7 @@ import com.longvuong.plix.presentation.common.CategoryIconMapper;
 import com.longvuong.plix.R;
 import com.longvuong.plix.core.error.Result;
 import com.longvuong.plix.data.local.entity.CategoryEntity;
+import com.longvuong.plix.domain.usecase.budget.BudgetLimitSuggestion;
 import com.longvuong.plix.presentation.common.SnackbarHelper;
 import com.longvuong.plix.presentation.common.UiState;
 
@@ -44,6 +45,7 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class AddEditBudgetFragment extends Fragment {
     private AddEditBudgetViewModel viewModel;
+    private BudgetLimitSuggestionViewModel suggestionViewModel;
     private MaterialButtonToggleGroup toggleScope;
     private TextInputLayout inputLayoutPeriod;
     private TextInputEditText editPeriod;
@@ -52,6 +54,8 @@ public class AddEditBudgetFragment extends Fragment {
     private TextView textCategoryError;
     private TextInputLayout inputLayoutLimitAmount;
     private TextInputEditText editLimitAmount;
+    private TextView textLimitSuggestion;
+    private Chip chipUseLimitSuggestion;
     private TextView textThresholdLabel;
     private Slider sliderThreshold;
     private MaterialButton buttonSave;
@@ -70,6 +74,7 @@ public class AddEditBudgetFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(AddEditBudgetViewModel.class);
+        suggestionViewModel = new ViewModelProvider(this).get(BudgetLimitSuggestionViewModel.class);
         String budgetId = getArguments() != null
                 ? getArguments().getString(AddEditBudgetViewModel.ARG_BUDGET_ID)
                 : null;
@@ -80,6 +85,7 @@ public class AddEditBudgetFragment extends Fragment {
         setupPeriodField();
         setupCategoryChips();
         setupLimitAmountField();
+        setupLimitSuggestion();
         setupThresholdSlider();
         setupSaveButton();
         viewModel.getFormReady().observe(getViewLifecycleOwner(), ready -> {
@@ -100,6 +106,8 @@ public class AddEditBudgetFragment extends Fragment {
         textCategoryError = view.findViewById(R.id.textCategoryError);
         inputLayoutLimitAmount = view.findViewById(R.id.inputLayoutLimitAmount);
         editLimitAmount = view.findViewById(R.id.editLimitAmount);
+        textLimitSuggestion = view.findViewById(R.id.textLimitSuggestion);
+        chipUseLimitSuggestion = view.findViewById(R.id.chipUseLimitSuggestion);
         textThresholdLabel = view.findViewById(R.id.textThresholdLabel);
         sliderThreshold = view.findViewById(R.id.sliderThreshold);
         buttonSave = view.findViewById(R.id.buttonSave);
@@ -112,6 +120,7 @@ public class AddEditBudgetFragment extends Fragment {
             }
             boolean overall = checkedId == R.id.btnScopeOverall;
             viewModel.setOverall(overall);
+            suggestionViewModel.setScope(viewModel.getCategoryId());
             layoutCategoryField.setVisibility(overall ? View.GONE : View.VISIBLE);
             if (overall) {
                 textCategoryError.setVisibility(View.GONE);
@@ -131,6 +140,7 @@ public class AddEditBudgetFragment extends Fragment {
                 (picker, year, month, dayOfMonth) -> {
                     YearMonth selected = YearMonth.of(year, month + 1);
                     viewModel.setPeriod(selected.toString());
+                    suggestionViewModel.setPeriod(selected);
                     editPeriod.setText(formatPeriod(selected));
                     inputLayoutPeriod.setError(null);
                 },
@@ -148,6 +158,7 @@ public class AddEditBudgetFragment extends Fragment {
                 return;
             }
             viewModel.setCategoryId(checkedIds.isEmpty() ? null : categoryIdByChipId.get(checkedIds.get(0)));
+            suggestionViewModel.setScope(viewModel.getCategoryId());
             textCategoryError.setVisibility(View.GONE);
         });
     }
@@ -166,6 +177,35 @@ public class AddEditBudgetFragment extends Fragment {
             inputLayoutLimitAmount.setError(validation instanceof Result.Error
                     ? ((Result.Error<Void>) validation).message : null);
         });
+    }
+
+    private void setupLimitSuggestion() {
+        suggestionViewModel.getSuggestion().observe(getViewLifecycleOwner(), this::renderLimitSuggestion);
+        chipUseLimitSuggestion.setOnClickListener(v -> {
+            BudgetLimitSuggestion suggestion = suggestionViewModel.getSuggestion().getValue();
+            if (suggestion == null) {
+                return;
+            }
+            //Chỉ điền vào ô hạn mức, chưa lưu ngân sách (người dùng vẫn phải bấm Lưu). setAmount không kích hoạt Listener của ô
+            //nên phải cập nhật hạn mức trong ViewModel và xoá lỗi cũ của ô ngay tại đây
+            limitAmountWatcher.setAmount(suggestion.suggestedAmount);
+            viewModel.setLimitAmount(suggestion.suggestedAmount);
+            inputLayoutLimitAmount.setError(null);
+        });
+    }
+
+    private void renderLimitSuggestion(@Nullable BudgetLimitSuggestion suggestion) {
+        //Chọn "Theo danh mục" mà chưa chọn danh mục nào thì chưa có phạm vi để gợi ý
+        boolean categoryNotChosen = !viewModel.isOverall() && viewModel.getCategoryId() == null;
+        if (suggestion == null || categoryNotChosen) {
+            textLimitSuggestion.setVisibility(View.GONE);
+            chipUseLimitSuggestion.setVisibility(View.GONE);
+            return;
+        }
+        textLimitSuggestion.setText("Trung bình " + suggestion.monthsUsed + " tháng gần nhất: "
+                + AmountTextWatcher.format(suggestion.suggestedAmount) + "đ (thống kê, không phải AI)");
+        textLimitSuggestion.setVisibility(View.VISIBLE);
+        chipUseLimitSuggestion.setVisibility(View.VISIBLE);
     }
 
     private void setupThresholdSlider() {
@@ -216,6 +256,8 @@ public class AddEditBudgetFragment extends Fragment {
         sliderThreshold.setValue(viewModel.getThresholdPercent());
         textThresholdLabel.setText("Ngưỡng cảnh báo — " + viewModel.getThresholdPercent() + "%");
         refreshCategoryChipSelection(); //danh mục có thể nạp xong trước khi ngân sách cần sửa được đọc ra
+        suggestionViewModel.setScope(viewModel.getCategoryId());
+        suggestionViewModel.setPeriod(YearMonth.parse(viewModel.getPeriod()));
         if (viewModel.isEditMode()) {
             for (int i = 0; i < toggleScope.getChildCount(); i++) {
                 toggleScope.getChildAt(i).setEnabled(false);
