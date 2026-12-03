@@ -68,7 +68,7 @@ Plix theo kiến trúc local-first: dữ liệu được ghi vào cơ sở dữ 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [docs/SEQUENCE_DIAGRAMS.md](docs/SEQUENCE_DIAGRAMS.md) | Sơ đồ trình tự 4 luồng chính |
+| [docs/SEQUENCE_DIAGRAMS.md](docs/SEQUENCE_DIAGRAMS.md) | Sơ đồ trình tự các luồng chính |
 | [docs/USE_CASE_DIAGRAM.md](docs/USE_CASE_DIAGRAM.md) | Sơ đồ Use Case |
 | [docs/AI_METHODOLOGY.md](docs/AI_METHODOLOGY.md) | Phương pháp AI và đánh giá độ chính xác |
 | [docs/SYNC_PAYLOAD_SCHEMA.md](docs/SYNC_PAYLOAD_SCHEMA.md) | Định dạng dữ liệu đồng bộ đã chốt |
