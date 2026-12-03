@@ -486,3 +486,37 @@ sequenceDiagram
 ```
 
 Nguồn code: `ReceiptScanFragment`, `ReceiptScanViewModel`, `ReceiptRepositoryImpl`, `MlKitReceiptOcrEngine`, `ReceiptTextParser`, `AddEditTransactionFragment`, `AddEditTransactionViewModel`, `AiRepositoryImpl` (phần `/categorize` xem mục 3.1).
+
+## 6. Nhắc nhở
+
+### 6.1 Nhắc ghi chép hằng ngày
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng
+    participant SF as SettingsFragment
+    participant VM as ReminderSettingsViewModel
+    participant RP as ReminderPreferences
+    participant RS as ReminderSchedulerImpl
+    participant WM as WorkManager
+    participant DW as DailyReminderWorker
+    participant NH as NotificationHelper
+
+    U->>SF: Bật công tắc, chọn giờ 20:00
+    SF->>VM: setDailyEnabled(true), setDailyTime(20, 0)
+    VM->>RP: lưu theo user_id
+    VM->>RS: applyForCurrentUser()
+    RS->>WM: enqueueUniqueWork(reminder_daily hoặc reminder_daily_alt, initialDelay tới 20:00 kế tiếp)
+    WM-->>DW: chạy (có thể trễ vài phút tuỳ hệ thống)
+    DW->>RP: đọc công tắc của người dùng hiện tại
+    alt Đã đăng nhập và công tắc bật
+        DW->>NH: notifyReminder(7001, Nhắc ghi chép, Hôm nay bạn đã ghi chi tiêu chưa?)
+        DW->>RS: scheduleNextDaily() (trong finally, luôn chạy sau khi phát thông báo)
+    else Chưa đăng nhập hoặc công tắc tắt
+        DW->>RS: cancelDaily()
+    end
+    Note over U,NH: Đăng xuất: ReminderPreferences.clearForUser -> ReminderScheduler.cancelAll()
+```
+
+Nguồn code: `SettingsFragment`, `ReminderSettingsViewModel`, `ReminderPreferences`, `ReminderSchedulerImpl`, `DailyReminderWorker`, `NotificationHelper`, `LogoutRepositoryImpl`.
