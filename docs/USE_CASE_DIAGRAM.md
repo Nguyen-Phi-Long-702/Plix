@@ -11,7 +11,7 @@ Tài liệu mô tả các chức năng người dùng thực hiện được tro
 | Gemini API | Hệ thống bên ngoài, chỉ được gọi khi người dùng bật Gemini dự phòng cho Nhập nhanh |
 | WorkManager | Tác vụ nền của Android, tự chạy đồng bộ và tạo giao dịch định kỳ |
 
-Quy ước: đường liền là quan hệ giữa tác nhân và use case, đường đứt «extend» là use case mở rộng thêm cho use case gốc.
+Quy ước: đường liền là quan hệ giữa tác nhân và use case, đường đứt «extend» là use case mở rộng thêm cho use case gốc, đường đứt «include» là use case gốc luôn gọi use case được bao gồm.
 
 ## 1. Tài khoản, cài đặt và đồng bộ
 
@@ -30,6 +30,11 @@ flowchart LR
         Y1(["Xem trạng thái đồng bộ"])
         Y2(["Đồng bộ dữ liệu với máy chủ"])
         Y3(["Tạo giao dịch định kỳ tự động"])
+        S1(["Cài đặt"])
+        S9(["Bật tắt nhắc nhở và chọn giờ"])
+        S10(["Nhận thông báo nhắc nhở"])
+        Y5(["Kéo để làm mới"])
+        Y6(["Xem thời điểm đồng bộ lần cuối"])
     end
 
     U --- A1
@@ -38,10 +43,17 @@ flowchart LR
     U --- S3
     U --- S4
     U --- Y1
+    U --- S9
+    U --- S10
+    U --- Y5
+    U --- Y6
     A1 --- SA
     A2 --- SA
     Y2 --- WM
     Y3 --- WM
+
+    S9 -.->|«extend»| S1
+    Y5 -.->|«include»| Y2
 
     classDef actor fill:#fff3cd,stroke:#b58900,stroke-width:2px
 ```
@@ -68,6 +80,8 @@ flowchart LR
         I4(["Cảnh báo giao dịch tương tự"])
         I5(["Cảnh báo chi tiêu bất thường"])
         B4(["Nhận thông báo ngưỡng ngân sách"])
+        T9(["Quét hoá đơn (đọc chữ trên thiết bị)"])
+        T10(["Chụp hoặc chọn ảnh hoá đơn"])
     end
 
     U --- T1
@@ -77,6 +91,7 @@ flowchart LR
     U --- T5
     U --- T6
     U --- I3
+    U --- T9
     T7 --- GM
 
     T7 -.->|«extend»| T6
@@ -86,6 +101,8 @@ flowchart LR
     I4 -.->|«extend»| T1
     I5 -.->|«extend»| T1
     B4 -.->|«extend»| T1
+    T9 -.->|«extend»| T1
+    T10 -.->|«extend»| T9
 
     classDef actor fill:#fff3cd,stroke:#b58900,stroke-width:2px
 ```
