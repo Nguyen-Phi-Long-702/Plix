@@ -57,3 +57,9 @@
 # ke them dong duoi day lam lop phong thu bo sung theo dung yeu cau ke
 # hoach (Retrofit/Room):
 -keep class com.longvuong.plix.data.local.entity.** { *; }
+
+# ---- ML Kit Text Recognition (DP-23-L1) ----
+# ComponentDiscovery bao NoSuchMethodException: CommonComponentRegistrar/TextRegistrar/VisionCommonRegistrar.<init>()
+-keep class com.google.mlkit.common.internal.CommonComponentRegistrar { <init>(); }
+-keep class com.google.mlkit.vision.text.internal.TextRegistrar { <init>(); }
+-keep class com.google.mlkit.vision.common.internal.VisionCommonRegistrar { <init>(); }
