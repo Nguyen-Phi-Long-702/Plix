@@ -1,6 +1,6 @@
 # Sơ đồ trình tự (Sequence Diagram)
 
-Tài liệu mô tả 4 luồng chính của Plix theo đúng code hiện tại: Android Java (MVVM) và Backend FastAPI. Sơ đồ viết bằng Mermaid, GitHub tự hiển thị.
+Tài liệu mô tả các luồng chính của Plix theo đúng code hiện tại: Android Java (MVVM) và Backend FastAPI. Sơ đồ viết bằng Mermaid, GitHub tự hiển thị.
 
 Quy ước chung: Fragment gọi ViewModel, ViewModel gọi UseCase, UseCase gọi Repository, Repository đọc ghi Room hoặc gọi API. Mũi tên liền là lời gọi, mũi tên đứt là kết quả trả về.
 
@@ -520,3 +520,39 @@ sequenceDiagram
 ```
 
 Nguồn code: `SettingsFragment`, `ReminderSettingsViewModel`, `ReminderPreferences`, `ReminderSchedulerImpl`, `DailyReminderWorker`, `NotificationHelper`, `LogoutRepositoryImpl`.
+
+## 7. Kéo để làm mới
+
+### 7.1 Kéo để làm mới và tự đồng bộ khi về foreground
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng
+    participant F as Fragment (Home/Giao dịch/Ngân sách/Mục tiêu)
+    participant VM as SyncRefreshViewModel
+    participant SR as SyncRepositoryImpl
+    participant SS as SyncScheduler
+    participant SW as SyncWorker
+    participant SP as SyncPreferences
+
+    U->>F: Kéo xuống
+    F->>VM: requestRefresh()
+    VM->>SR: requestSyncNow()
+    SR->>SS: requestSyncNow() (KEEP, CONNECTED, không trễ)
+    VM->>SR: isOnline()
+    alt Offline
+        VM-->>F: event OFFLINE (không quay)
+    else Online
+        SS-->>SW: chạy lượt đồng bộ
+        SR-->>VM: SyncStatus SYNCING (suy ra từ WorkInfo của WorkManager)
+        SW->>SP: setLastSuccessAt(userId, now) khi đẩy và kéo thành công
+        SR-->>VM: SyncStatus IDLE hoặc ERROR
+        VM-->>F: refreshing=false, event SUCCESS hoặc ERROR
+    end
+    F-->>U: Snackbar kết quả
+```
+
+Về foreground: `ProcessLifecycleOwner` -> `ForegroundSyncObserver.onStart` -> `onForeground(now)` -> (đã đăng nhập và cách lần trước từ 60 giây) -> `SyncRepository.requestSync()` -> `SyncScheduler.requestSync()` (debounce 3 giây).
+
+Nguồn code: `SyncRefreshViewModel`, `SyncRepositoryImpl`, `SyncScheduler`, `SyncWorker`, `SyncPreferences`, `ForegroundSyncObserver` (luồng đồng bộ đầy đủ xem mục 2.2).
