@@ -205,6 +205,12 @@ Cách 2 — chép file `app-debug.apk` sang điện thoại, mở file đó và 
 
 Điện thoại cần Android 8.0 (API 26) trở lên.
 
+Plix có quét hoá đơn và nhắc nhở, nên điện thoại cần thêm:
+
+- **Google Play services (cho quét hoá đơn):** Plix đọc chữ trên hoá đơn bằng ML Kit Text Recognition bản dùng qua Google Play services (`play-services-mlkit-text-recognition` trong `android/app/build.gradle.kts`). Máy phải có Google Play services thì mới quét hoá đơn được.
+- **Mô hình ML Kit tải lần đầu:** mô hình đọc chữ không nằm trong file APK mà do Google Play services tải về máy ở lần dùng đầu, nên lần đầu cần có mạng. Trước buổi demo hoặc nộp bài, nên quét thử một hoá đơn khi có mạng. Khi mô hình chưa sẵn sàng, Plix không điền được thông tin và người dùng nhập tay bằng nút **Nhập tay**. Chưa xác định được chính xác lúc nào mô hình sẵn sàng (CXM-08 ghi "Không rõ", xem `docs/TN2_TN5_KET_QUA_XAC_MINH.md`).
+- **Quyền thông báo (cho nhắc nhở):** các nhắc nhở ở Cài đặt, nhóm Nhắc nhở, là thông báo cục bộ nên cần quyền thông báo (`POST_NOTIFICATIONS`, khai báo trong `AndroidManifest.xml`). Android 13 trở lên hỏi quyền một lần; Android 8 đến 12 không có hộp thoại hỏi. Nếu quyền bị tắt, Plix không phát nhắc và màn Cài đặt hiện thanh hướng dẫn bật lại; muốn bật lại, vào Cài đặt hệ thống → Ứng dụng → Plix → Thông báo.
+
 ### 4.4. Bản release
 
 Bản `release` đã bật thu gọn mã bằng R8 (`isMinifyEnabled = true`) và được ký bằng khoá riêng của nhóm. Khoá không nằm trong kho mã nguồn.
