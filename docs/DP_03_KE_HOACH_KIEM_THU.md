@@ -455,10 +455,10 @@ Hiện trạng (`docs/BAO_CAO_KIEM_THU.md` mục 2): 409 unit, 29 instrumented (
 
 | Hạng mục | Hiện có | Thêm mới theo DP_03 | Kỳ vọng tổng sau khi hoàn tất | Số chạy thực tế |
 |---|---|---|---|---|
-| Unit test Android | 409 | 114 | 523 | Chưa chạy |
-| Test instrumented Android | 29 | 6 | 35 | Chưa chạy |
-| Backend (pytest) | 379 | 0 | 379 | Chưa chạy |
-| Tổng test tự động | 817 | 120 | 937 | Chưa chạy |
+| Unit test Android | 409 | 114 | 523 | 529 (0 lỗi; hơn kỳ vọng 6, xem BAO_CAO_KIEM_THU mục 2) |
+| Test instrumented Android | 29 | 6 | 35 | 35 (0 lỗi, gồm 3 test hiệu năng Room) |
+| Backend (pytest) | 379 | 0 | 379 | 393 (0 lỗi; hơn kỳ vọng 14, xem BAO_CAO_KIEM_THU mục 2) |
+| Tổng test tự động | 817 | 120 | 937 | 957 |
 
 Cách cập nhật (Long, DP-26-L2): (1) chạy ba lệnh ở mục 7.2 và chép số thực tế vào cột 'Số chạy thực tế' và vào mục 2 của `docs/BAO_CAO_KIEM_THU.md`; (2) nếu số thực tế khác 'Kỳ vọng', nêu nguyên nhân (test thiếu, test thừa, lỗi) và sửa, không sửa số cho khớp; (3) thêm vào `docs/PHU_LUC_DANH_SACH_TEST.md` các tệp test mới cùng tên hàm `@Test` theo đúng định dạng hiện có (mục theo tệp, số lượng trong ngoặc, mỗi hàm một dòng); (4) bảng thủ công (38 ca) và 1 phép đo ghi ở `docs/TN1_KET_QUA_XAC_MINH_SUPABASE.md`, `docs/TN2_TN5_KET_QUA_XAC_MINH.md`, `docs/TN2_KET_QUA_DO_OCR.md` và được tóm tắt trong `docs/BAO_CAO_KIEM_THU.md` thành một mục mới 'Kiểm thử 6 tính năng bổ sung'; (5) test thủ công không cộng vào số test tự động.
 
