@@ -315,9 +315,76 @@ Nguồn: `backend/docs/ngay51-ket-qua-regression-va-ban-release.md` (mục 2 c�
 | Hiệu năng backend | Đo 1 lần ở Ngày 50, từ máy cá nhân tới Render (gồm độ trễ mạng); không phải load test |
 | Phạm vi đo hiệu năng Room | Đo trên emulator, bản debug, chưa gồm thời gian vẽ giao diện; chưa đo trên máy thật |
 | Thời gian huấn luyện lại | Đo từ máy cá nhân tới Supabase, chưa đo trực tiếp trên Render |
+| Email đặt lại mật khẩu (TN-1) | Không đạt ngày 26/11/2026 vì email chỉ có liên kết, không có mã 6 chữ số (CXM-01, rủi ro R4); kế hoạch chạy lại TN1-M03 trên bản release ở DP-27-V1 |
+| Đo OCR (CXM-07) | Số liệu ở Mục 12.3; 8 hoá đơn của Vương chưa có trong tệp kết quả |
+| Kết quả thủ công TN-4, TN-6 | Chưa có kết quả TN4-M01..M04, TN6-M01..M05 trong kho mã tại DP-26 |
+| Hồi quy còn lại | TNX-R04 lần cuối, TNX-R05 (DP-27-L1) và TNX-R06 (DP-28) chưa chạy |
+| Phần DP-24-V1 của Vương | Chưa hợp nhất vào dev tại DP-26 (Vương chưa tới DP-24); chạy lại ở DP-27-L2 |
 
 ## 11. Kết luận
 
 Ngày 02/11/2026 trên commit `ee8d8b1`, bộ test tự động gồm 817 test chạy như sau: unit test Android 409/409 đạt, test instrumented 27/29 đạt và Backend 379/379 đạt. Các trường hợp biên của Ngày 49 và của các Sprint trước (Mục 5) đều có test hoặc bằng chứng đạt. Đồng bộ dữ liệu đạt 35/35 case chức năng và 25/25 case phức tạp trên local và Render (Mục 6), hồi quy Sprint UI và bản release R8 đạt (Mục 7).
 
 Hiệu năng Backend đạt (lần đo chậm nhất 2793.2 ms, dưới 3 giây). Hiệu năng Room ở lần đo riêng Ngày 55: ĐẠT, trung vị lớn nhất 82.9 ms, dưới 100 ms; tuy nhiên lần chạy full cùng ngày KHÔNG ĐẠT ở 2 phép đo (`getAll` 5.000 dòng 156.2 ms, lọc danh mục + khoảng ngày 161.7 ms), nên 2 test instrumented lỗi ở Mục 2. Kết quả Room dao động giữa các lần chạy (Ngày 53 vượt ngưỡng), số liệu và đánh giá ở Mục 4.
+
+Ngày 06/12/2026 (DP-26) trên commit `dbfd0c4`, bộ test tự động gồm 957 test chạy như sau: unit test Android 529/529 đạt, test instrumented 35/35 đạt (gồm 3 test hiệu năng Room) và Backend 393/393 đạt. 38 ca thủ công và phép đo OCR của 6 tính năng bổ sung ghi ở Mục 12; các hạng mục chưa chạy hoặc chưa đạt nằm ở Mục 10.
+
+## 12. Kiểm thử 6 tính năng bổ sung
+
+Nguồn: `docs/DP_03_KE_HOACH_KIEM_THU.md` (mã test) và các tệp kết quả: `docs/TN1_KET_QUA_XAC_MINH_SUPABASE.md`, `docs/TN2_TN5_KET_QUA_XAC_MINH.md`, `docs/TN2_KET_QUA_DO_OCR.md`. Test thủ công không cộng vào số test tự động ở Mục 2.
+
+### 12.1. Test tự động theo tính năng
+
+Số hàm `@Test` của 6 tính năng, đếm theo mã test trong Javadoc (`TN<số>-U`, `TN<số>-I`); lần chạy ở Mục 2.
+
+| Nhóm | Unit (kế hoạch DP_03) | Unit (thực tế) | Instrumented (kế hoạch) | Instrumented (thực tế) | Kết quả |
+|---|---|---|---|---|---|
+| TN-1 Quên và đổi mật khẩu | 15 | 16 | 0 | 0 | ĐẠT |
+| TN-2 Quét hoá đơn | 24 | 24 | 2 | 2 | ĐẠT |
+| TN-3 Nhắc nhở | 13 | 13 | 1 | 1 | ĐẠT |
+| TN-4 So sánh chi tiêu và gợi ý ngân sách | 16 | 16 | 0 | 0 | ĐẠT |
+| TN-5 Làm mới và đồng bộ | 9 | 9 | 1 | 1 | ĐẠT |
+| TN-6 Gợi ý giao dịch định kỳ | 29 | 29 | 1 | 1 | ĐẠT |
+| Dùng chung (TNX) | 8 | 8 | 1 | 1 | ĐẠT |
+| **Tổng** | **114** | **115** | **6** | **6** | |
+
+TN-1 thực tế nhiều hơn kế hoạch 1 hàm vì mã `TN1-U15` được viết thành 2 hàm (a) và (b) trong `ChangePasswordViewModelTest`.
+
+Cột "Kết quả" là `ĐẠT` khi lần chạy ở Mục 2 không có test lỗi thuộc nhóm đó.
+
+### 12.2. Kiểm thử thủ công (38 ca TN*-M)
+
+| Nhóm | Số ca | Ngày chạy, người chạy | Kết quả | Nguồn |
+|---|---|---|---|---|
+| TN-1 (TN1-M01..M08) | 8 | 26/11/2026, Vương | 5 đạt; không đạt M01, M03, M04: email đặt lại mật khẩu chỉ có liên kết, không có mã 6 chữ số (khớp CXM-01, rủi ro R4) | `TN1_KET_QUA_XAC_MINH_SUPABASE.md` mục 8 |
+| TN-2 (TN2-M01..M08) | 8 | 18/11/2026 (M01, M02, M05) và 26/11/2026 (M03, M04, M06, M07, M08), Long | 8 đạt | `TN2_TN5_KET_QUA_XAC_MINH.md` |
+| TN-3 (TN3-M01..M08) | 8 | 01/12/2026, Long | 8 đạt | `TN2_TN5_KET_QUA_XAC_MINH.md` |
+| TN-4 (TN4-M01..M04) | 4 | Chưa có | Chưa có kết quả trong kho mã tại DP-26 | `TN1_KET_QUA_XAC_MINH_SUPABASE.md` |
+| TN-5 (TN5-M01..M05) | 5 | 26/11/2026, Long | 5 đạt | `TN2_TN5_KET_QUA_XAC_MINH.md` |
+| TN-6 (TN6-M01..M05) | 5 | Chưa có | Chưa có kết quả trong kho mã tại DP-26 | `TN1_KET_QUA_XAC_MINH_SUPABASE.md` |
+
+### 12.3. Đo OCR trên hoá đơn thật (TN2-Q01, CXM-07)
+
+Nguồn: `docs/TN2_KET_QUA_DO_OCR.md` mục 3 và mục 4. Số liệu thô, không phải cam kết cho người dùng cuối và không đặt ngưỡng đạt hay không đạt. Số bên dưới là của n = 10 hoá đơn của Long (8 hoá đơn của Vương chưa có trong tệp kết quả).
+
+| Chỉ tiêu | Số hoá đơn đúng | Số hoá đơn sai | Không đọc được hoặc không có | Tổng số hoá đơn đo |
+|---|---|---|---|---|
+| Tổng tiền | 7 | 2 | 1 | 10 |
+| Ngày | 3 | 0 | 7 | 10 |
+| Tên cửa hàng (đúng) | 1 | 8 | 1 | 10 |
+| Tên cửa hàng (chấp nhận được) | 2 | 7 | 1 | 10 |
+| Dấu tiếng Việt (giữ) | 5 | 0 | 5 | 10 |
+| Có cảnh báo chưa chắc chắn | 3 | 7 | — | 10 |
+
+Thời gian từ lúc chọn ảnh đến lúc form Thêm giao dịch mở: nhỏ nhất 4.75 giây, lớn nhất 17.34 giây, trung vị 10.16 giây (10 giá trị, không gồm lần quét đầu sau khi cài). Quy ước xếp cột và lỗi điển hình theo nhóm hoá đơn ở tệp nguồn. CXM-07 còn mở.
+
+### 12.4. Hồi quy (TNX-R01..R06)
+
+| Mã | Nội dung | Kết quả | Ghi chú |
+|---|---|---|---|
+| TNX-R01 | Unit test Android | 529 test, 0 lỗi, ĐẠT (DP-26, 06/12/2026) | Mục 2 |
+| TNX-R02 | Test instrumented | 35 test, 0 lỗi, ĐẠT (gồm 3 test hiệu năng Room, DP-26, 06/12/2026) | Mục 2 và Mục 4 |
+| TNX-R03 | Backend pytest | 393 test, 0 lỗi, ĐẠT (DP-26, 06/12/2026) | Mục 2 |
+| TNX-R04 | Build release R8 và 6 tính năng | Lần 1 (DP-23-L1, 03/12/2026): ĐẠT sau khi thêm 3 dòng `-keep` cho `CommonComponentRegistrar`, `TextRegistrar`, `VisionCommonRegistrar` trong `proguard-rules.pro`. DP-25-V1: chưa có biên bản trong kho mã; DP-27-L1: chưa chạy | `TN2_TN5_KET_QUA_XAC_MINH.md` mục "Kết quả build release R8 lần 1" |
+| TNX-R05 | Hồi quy luồng cốt lõi | Chưa chạy (chạy ở DP-27-L1) | |
+| TNX-R06 | Diễn tập demo | Chưa chạy (chạy ở DP-28-L1 và DP-28-V1) | |
