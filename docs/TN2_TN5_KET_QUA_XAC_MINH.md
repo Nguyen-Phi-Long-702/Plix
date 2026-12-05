@@ -183,3 +183,48 @@ Cách làm: Cài đặt, bật "Nhắc ghi chép hằng ngày", chạm giờ đ�
 ### Lỗi tìm thấy (DP-23-L1)
 
 - Lỗi R8 ở lần chạy đầu: `ComponentDiscovery` báo `NoSuchMethodException` cho `CommonComponentRegistrar.<init>()`, `TextRegistrar.<init>()`, `VisionCommonRegistrar.<init>()`, gây `NullPointerException` trong `MlKitReceiptOcrEngine.<init>` khi mở Quét hoá đơn. Đã xử lý bằng cách thêm 3 dòng `-keep` tối thiểu vào `android/app/proguard-rules.pro` (`01a1901`), build lại và chạy đạt toàn bộ các ca trên.
+
+
+## Kết quả build release R8 lần cuối và hồi quy luồng cốt lõi (DP-27-L1, TNX-R04, TNX-R05)
+
+**Ngày chạy:** 05/12/2026
+**Thiết bị:** Pixel 4 (AVD `emulator-5554`), Android 10
+**Bản build:** release (`assembleRelease`, `isMinifyEnabled = true`), nhánh `dp/long` đã gộp `dev`, commit `f474e37`
+
+| Hạng mục | Kết quả | Ghi chú |
+|---|---|---|
+| assembleRelease | Đạt | `BUILD SUCCESSFUL`; `app-release.apk` (6.083.009 byte, đã ký) và `mapping.txt` (34.289.296 byte) có; `adb shell run-as com.longvuong.plix` báo `run-as: package not debuggable: com.longvuong.plix` |
+
+### TNX-R04: 6 tính năng trên bản release
+
+| Mã | Kết quả | Ghi chú |
+|---|---|---|
+| TN2-M04 (quét hoá đơn, ML Kit) | Đạt | Chọn `hd1.png` từ thư viện: form mở sẵn `135.000`, `08/11/2026`, `HIGHLANDS COFFEE`, loại Chi tiêu, khối gợi ý danh mục `Độ tin cậy thấp · 20%` / `Vui lòng kiểm tra lại danh mục.`; không lưu, bấm Back. Bấm Chụp ảnh: mở `com.android.camera2/com.android.camera.CaptureActivity`, Plix không văng |
+| TN3-M01 (nhắc hằng ngày) | Đạt | Giờ đặt `14:26`, `DailyReminderWorker` chạy lúc `14:26:01.181` (`Worker result SUCCESS`), thông báo `Nhắc ghi chép` / `Hôm nay bạn đã ghi chi tiêu chưa?`; chạm thông báo mở được Plix |
+| TN3-M06 (nhắc định kỳ) | Đạt | Giao dịch `Test nhac R05` (`45.000`, lặp ngày 6), ép chạy `jobId 10` (`DueReminderWorker`): thông báo nguyên văn `Nhắc giao dịch định kỳ` / `Ngày mai đến hạn giao dịch định kỳ: Test nhac R05 45.000đ` |
+| TN5-M01 (kéo để làm mới) | Đạt | Trang chủ (khi có giao dịch để `ScrollView` hiển thị): kéo từ trên xuống hiện Snackbar `Đã đồng bộ`; mốc `Đồng bộ lần cuối` đổi từ `14:33 05/12/2026` sang `14:34 05/12/2026` |
+| TN5-M03 lần 1 (về foreground) | Đạt | Đưa app xuống nền 96 giây (`14:34:52` → mở lại), hộp thoại hiện `Đang đồng bộ dữ liệu lên máy chủ...`, sau đó mốc `Đồng bộ lần cuối` đổi từ `14:34 05/12/2026` sang `14:36 05/12/2026` |
+| TN1-M07 (đổi mật khẩu) | Đạt | Nhập sai mật khẩu hiện tại báo `Email hoặc mật khẩu không đúng`; nhập đúng mật khẩu hiện tại đổi thành công, vẫn đang đăng nhập và đăng nhập lại bằng mật khẩu mới vào được Trang chủ |
+| TN1-M03 (phần R8: mã sai) | Đạt (phần R8) | Nhập email chưa đăng ký `khongco-r05@gmail.com` chuyển sang bước 2 bình thường; nhập mã `000000` báo nguyên văn `Mã xác nhận không đúng hoặc đã hết hạn`, không crash. Phần nhận mã thật: chưa chạy ở DP-27-L1, lý do cấu hình email Supabase chỉ gửi liên kết (CXM-01), Vương chạy ở DP-27-V1 |
+| TN4-M01 (thẻ so sánh) | Đạt | Trên dữ liệu thử D (tính tay 01–05/12 là `300.000`, 01–05/11 là `660.000`, chênh `-360.000`): thẻ hiện `Từ 01 đến 05/12 so với 01 đến 05/11`, `-360.000đ (-55%)`, `Giải trí -260.000đ (-100%)`, `Ăn uống -100.000đ (-25%)`, và `Thống kê từ dữ liệu của bạn, không phải AI`; bật chế độ máy bay mở lại vẫn hiển thị |
+| TN4-M03 (chip gợi ý hạn mức) | Đạt | Thêm ngân sách tổng hiện nguyên văn `Trung bình 3 tháng gần nhất: 393.000đ (thống kê, không phải AI)` (trung bình 260k + 260k + 660k) kèm chip `Dùng số này`; bấm chip điền `393.000`, bấm Back không lưu thì danh sách vẫn `Chưa có ngân sách` |
+| TN6-M01 (chấp nhận gợi ý) | Chưa chạy | Chưa có trong `dev` tại DP-27 (`RecurringSuggestionViewModel` chưa nối vào Trang chủ), chạy ở DP-27-L2 |
+| TN6-M02 (bỏ qua, đa tài khoản) | Chưa chạy | Chưa có trong `dev` tại DP-27 (`RecurringSuggestionViewModel` chưa nối vào Trang chủ), chạy ở DP-27-L2 |
+| Quét logcat | Đạt | Không có `FATAL EXCEPTION`, `ClassNotFoundException`, `NoSuchMethodException` hay `GlobalExceptionHandler` của `com.longvuong.plix` trong cả phần của Long và phần của Vương |
+
+### TNX-R05: hồi quy luồng cốt lõi
+
+| Bước | Kết quả | Ghi chú |
+|---|---|---|
+| Đăng ký (5.1) | Đạt | Đăng ký tài khoản thử A vào thẳng Trang chủ |
+| Đăng xuất không hộp thoại, đăng nhập lại (5.2) | Đạt | Đăng xuất không hiện hộp thoại, đăng nhập lại vào Trang chủ |
+| Giao dịch thêm, sửa, xoá (5.3) | Đạt | Thêm `45.000`, sửa thành `50.000` (hiển thị `-50.000đ`), xoá qua hộp thoại `Xoá giao dịch?` biến mất khỏi danh sách |
+| Ngân sách tạo, sửa, xoá (5.4) | Đạt | Tạo ngân sách tổng `5.000.000đ` (hiện thanh tiến độ `6%`), sửa thành `6.000.000đ`, xoá về `Chưa có ngân sách` |
+| Mục tiêu tạo, sửa, xoá (5.5) | Đạt | Tạo `Test R05` (`0đ / 2.000.000đ`, hạn `05/12/2027`), sửa đã tiết kiệm thành `800.000đ` (`800.000đ / 2.000.000đ`), xoá về `Chưa có mục tiêu tiết kiệm` |
+| Đồng bộ: dữ liệu còn sau đăng xuất và đăng nhập lại (5.6) | Đạt | Thêm `R05 SYNC` (`12.000đ`), `SyncWorker` chạy `SUCCESS`, đăng xuất không hộp thoại và đăng nhập lại thấy `R05 SYNC · 05/12/2026` vẫn còn |
+| Đăng xuất khi còn dữ liệu chờ, Master Plan 18.5 (5.7) | Đạt | Bật chế độ máy bay, thêm `R05 PENDING` (`13.000đ`); Đăng xuất hiện hộp thoại `Còn dữ liệu chưa đồng bộ` (`Bạn có 1 thay đổi chưa đồng bộ lên cloud...`), Back không đóng được; chọn `Huỷ, để tôi thử lại sau` giữ `R05 PENDING`; chọn `Vẫn đăng xuất (mất thay đổi chưa đồng bộ)`, tắt máy bay đăng nhập lại thì `R05 PENDING` mất, `R05 SYNC` còn |
+| Quét logcat | Đạt | Không có `FATAL EXCEPTION`, `ClassNotFoundException`, `NoSuchMethodException` hay `GlobalExceptionHandler` của `com.longvuong.plix` |
+
+### Lỗi tìm thấy (DP-27-L1)
+
+- Không có lỗi mới. Ghi nhận trạng thái: `RecurringSuggestionViewModel` (TN-6) chưa được nối vào Trang chủ trong `dev` tại commit `f474e37` (sẽ chạy ở DP-27-L2 sau khi hợp nhất).
