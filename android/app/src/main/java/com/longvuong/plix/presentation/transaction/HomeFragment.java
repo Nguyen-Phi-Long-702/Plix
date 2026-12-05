@@ -18,6 +18,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.longvuong.plix.R;
+import com.longvuong.plix.domain.usecase.transaction.RecurringCandidate;
 import com.longvuong.plix.presentation.common.EmptyStateView;
 import com.longvuong.plix.presentation.common.ExpandableFabView;
 import com.longvuong.plix.presentation.common.UiState;
@@ -46,6 +47,7 @@ public class HomeFragment extends Fragment {
 
         HomeViewModel viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         setupSwipeRefresh(view);
+        setupRecurringSuggestion(view);
 
         ExpandableFabView expandableFab = view.findViewById(R.id.expandableFab);
         expandableFab.setOnAddTransactionClickListener(v ->
@@ -112,7 +114,44 @@ public class HomeFragment extends Fragment {
             syncRefreshViewModel.onEventHandled();
         });
     }
+    //Thẻ gợi ý giao dịch định kỳ (FIN-18, FIN-19): Fragment chỉ hiển thị; việc tính ứng viên nằm ở RecurringSuggestionViewModel, không gọi mạng
+    private void setupRecurringSuggestion(View view) {
+        RecurringSuggestionViewModel suggestionViewModel =
+                new ViewModelProvider(this).get(RecurringSuggestionViewModel.class);
+        View cardRecurringSuggestion = view.findViewById(R.id.cardRecurringSuggestion);
+        TextView textDetail = view.findViewById(R.id.textRecurringSuggestionDetail);
 
+        //chỉ Success mới hiện thẻ; Loading, Empty (không có ứng viên hoặc vừa bấm Bỏ qua) và Error đều ẩn thẻ
+        suggestionViewModel.getSuggestion().observe(getViewLifecycleOwner(), state -> {
+            boolean hasCandidate = state instanceof UiState.Success;
+            cardRecurringSuggestion.setVisibility(hasCandidate ? View.VISIBLE : View.GONE);
+            if (hasCandidate) {
+                RecurringCandidate candidate = ((UiState.Success<RecurringCandidate>) state).data;
+                textDetail.setText(buildRecurringSuggestionDetail(candidate));
+            }
+        });
+
+        view.findViewById(R.id.buttonCreateRecurring).setOnClickListener(v -> {
+            RecurringPrefill prefill = suggestionViewModel.accept();
+            if (prefill == null) {
+                return;
+            }
+            //chưa tạo mẫu nào ở đây: chỉ khi người dùng bấm Lưu giao dịch trên form thì mẫu định kỳ mới được tạo
+            Navigation.findNavController(view).navigate(R.id.action_homeFragment_to_addEditTransactionFragment,
+                    TransactionPrefillArgs.toBundle(prefill.amount, prefill.type, prefill.occurredAt, prefill.note,
+                            prefill.categoryId, prefill.recurringDay));
+        });
+        view.findViewById(R.id.buttonDismissRecurring).setOnClickListener(v -> suggestionViewModel.dismiss());
+    }
+
+    //Ví dụ: "Netflix: 3 tháng liên tiếp, khoảng 260.000đ vào ngày 5"; không có ghi chú thì dùng "Khoản chi" hoặc "Khoản thu" theo loại
+    private String buildRecurringSuggestionDetail(RecurringCandidate candidate) {
+        boolean hasNote = candidate.note != null && !candidate.note.trim().isEmpty();
+        String label = hasNote ? candidate.note.trim() : ("income".equals(candidate.type) ? "Khoản thu" : "Khoản chi");
+        return label + ": " + candidate.consecutiveMonths + " tháng liên tiếp, khoảng "
+                + formatCurrency(candidate.amount) + " vào ngày " + candidate.dayOfMonth;
+    }
+    
     @Override
     public void onDestroyView() {
         swipeRefresh.removeCallbacks(refreshTimeoutRunnable);
