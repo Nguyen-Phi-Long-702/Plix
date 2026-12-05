@@ -91,3 +91,23 @@ Tên trường thông điệp lỗi của Supabase: `msg`. `ErrorResponseDto` hi
 ### Lỗi ghi nhận cho khối dự phòng
 
 - TN1-M01, TN1-M03, TN1-M04 (phần 2): email đặt lại mật khẩu chỉ chứa liên kết, không có mã 6 chữ số (khớp CXM-01, rủi ro R4 trong DP_01). Không sửa trong DP-16.
+
+## 9. Kiểm thử thủ công TN-4 (TN4-M01 đến TN4-M04) — Ngày DP-20
+
+- Ngày chạy: 5/12/2026
+- Người thực hiện: Nguyễn Đại Vương
+- Thiết bị: Pixel 5, Android 14
+- Bản ứng dụng: build debug, nhánh dp/vuong
+- Tài khoản thử: hai tài khoản Supabase thử A và B, đều chưa có dữ liệu trước khi thử 
+- Cách làm: nạp bộ T4-1 bằng tay trên A (cùng 4 giao dịch ngoài hai cửa sổ so sánh để dựng dữ liệu TN4-U10 và TN4-U05), đặt ngày máy 08/11/2026 cho TN4-M01 và 10/11/2026 cho TN4-M02, TN4-M03, TN4-M04; TN4-M04 mô phỏng hết phiên bằng xoá tệp lưu token qua adb để dữ liệu của A còn trong Room.
+
+| Mã test | Kết quả | Ghi chú |
+|---|---|---|
+| TN4-M01 | Đạt | Dòng khoảng ngày "Từ 01 đến 08/11 so với 01 đến 08/10"; tổng "+50.000đ (+9%)"; hàng Ăn uống "+100.000đ (+25%)", hàng Di chuyển "-50.000đ (-33%)"; có dòng "Thống kê từ dữ liệu của bạn, không phải AI"; offline vẫn hiện đúng số liệu |
+| TN4-M02 | Đạt | Hiện hai dòng "Dự kiến chạm hạn mức vào ngày 15/11" và "Ước tính theo thống kê, không phải AI"; đã chi hiển thị 2.000.000đ |
+| TN4-M03 | Đạt | Dòng gợi ý "Trung bình 3 tháng gần nhất: 4.000.000đ (thống kê, không phải AI)" cùng chip "Dùng số này"; bấm chip thì ô hạn mức điền 4.000.000; thoát form không bấm Lưu thì chưa có ngân sách nào |
+| TN4-M04 | Không đạt | Sau khi xoá tệp token, app ra màn Đăng nhập. Với tài khoản B: thẻ so sánh và gợi ý hạn mức chỉ tính dữ liệu của B (đạt). Không đạt ở danh sách ngân sách: khi đăng nhập B, danh sách vẫn hiện ngân sách của tài khoản A. [xác nhận: ngân sách 300.000 của B lưu được và hiện "Dự kiến chạm hạn mức vào ngày 25/11" Có/Không] |
+
+### Lỗi ghi nhận cho khối dự phòng (DP-20-V1)
+
+- TN4-M04 (bước 7): đăng nhập tài khoản B trên máy còn dữ liệu của A thì tab Ngân sách vẫn hiện ngân sách của A (kỳ tháng 11/2026), lẽ ra danh sách chỉ có ngân sách của B. Chỗ cần xem: truy vấn `getActiveByPeriod(period)` trong `BudgetDao`, hiện chỉ lọc theo kỳ, không lọc theo `user_id`. Ngày sửa: DP-23-V2, sửa xong chạy lại TN4-M04.
