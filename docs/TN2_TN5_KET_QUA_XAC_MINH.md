@@ -228,3 +228,42 @@ Cách làm: Cài đặt, bật "Nhắc ghi chép hằng ngày", chạm giờ đ�
 ### Lỗi tìm thấy (DP-27-L1)
 
 - Không có lỗi mới. Ghi nhận trạng thái: `RecurringSuggestionViewModel` (TN-6) chưa được nối vào Trang chủ trong `dev` tại commit `f474e37` (sẽ chạy ở DP-27-L2 sau khi hợp nhất).
+
+## Kết quả diễn tập demo (DP-28-L1, TNX-R06)
+
+**Ngày chạy:** 05/12/2026
+**Thiết bị:** Pixel 4 (AVD `emulator-5554`), Android 10 (dùng **Chọn từ thư viện** với ảnh `hd1.png` thay cho **Chụp ảnh** ở B6a vì emulator không có camera thật)
+**Bản build:** release (`assembleRelease`, `isMinifyEnabled = true`), nhánh `dp/long` đã gộp `dev`, commit `1515b5f`
+**Người chạy:** Nguyễn Phi Long, một mình, theo `docs/KICH_BAN_DEMO.md`
+
+| Bước | Thời gian (giây) | Kết quả | Ghi chú |
+|---|---|---|---|
+| C1 đến C8 (chuẩn bị) | — | Đạt phần chuẩn bị kỹ thuật | `C1` `/health` trả `{"status":"OK","database":"connected"}`; `C2` Trang chủ có dữ liệu; `C7` ML Kit quét được ảnh từ thư viện; `C8` quyền thông báo bật và 3 công tắc Nhắc nhở tắt. `C3`, `C4`, `C5` không khớp tài khoản demo seed do dùng tài khoản thử sẵn có (`seed_demo_data.py` báo `forbidden` ở `demo-cat-thu-cung`, `demo-cat-qua-tang`) |
+| B1 | 1 | Đạt | Trang chủ hiển thị Thu nhập `0đ`, Chi tiêu `100.000đ`, Ngân sách tháng này và Giao dịch gần đây |
+| B2 | 5 | Đạt (lọc từ khoá) | Tìm `Dp13` lọc đúng các giao dịch có ghi chú chứa `Dp13`/`DP13` (tài khoản thử không có giao dịch `cà phê` từ seed) |
+| B3 | 12 | Đạt (lưu giao dịch) | Nhập `45.000`, `tra sua` (gợi ý `Độ tin cậy thấp · 10%` do không dấu); chọn `Chi tiêu test` và lưu, màn hình đóng |
+| B4 | 17 | Đạt | Nhập `5.000`, `ca phe`, chọn `Chi tiêu test`: hiện banner `Chi tiêu thấp bất thường` (`trung bình 1.922.353đ, giao dịch này 5.000đ. Chỉ để bạn lưu ý, không phải lỗi.`) |
+| B5 | 21 | Không kích hoạt banner trên dữ liệu thử | Nhập `2.500.000`, `an toi nha hang`, chọn `Chi tiêu test`: nằm trong ngưỡng bình thường so với trung bình `1.922.353đ` nên lưu và đóng bình thường |
+| B6 | 13 | Đạt | Gõ `pho 50k, grab 35k`: `Kết quả nhận diện (2)` gồm `-50.000đ` (`Chưa chọn danh mục`) và `-35.000đ` (`Di chuyển`, `Độ tin cậy: 75%`); bấm lưu 1 giao dịch hợp lệ |
+| B6a | 6 | Đạt (qua thư viện) | Màn Quét hoá đơn có dòng `"Ảnh chỉ được đọc trên máy của bạn và không được gửi đi"`; chọn `hd1.png` từ thư viện mở form với `135.000`, `08/11/2026`, `HIGHLANDS COFFEE`, loại `Chi tiêu`, gợi ý `Độ tin cậy thấp · 20%`; bấm Back không lưu |
+| B7 | 4 | Chưa đủ dữ liệu cho Dự báo | Thấy `Chi tiêu theo danh mục`, `Xu hướng thu chi theo tháng`, `Thu vs Chi (tháng)`, thẻ so sánh `-9.999đ (-100%)`; không có thẻ `Dự báo NET cuối tháng` trên tài khoản thử |
+| B8 | 3 | Đạt | Hiển thị 12 danh mục hệ thống và 2 danh mục người dùng (`Chi tiêu test`, `Danh muc thu`) |
+| B8a | 9 | Đạt | Thêm `Du lich`, loại `Chi tiêu`: xuất hiện trong danh sách `Chi tiêu (13)` |
+| B8b | — | Không chạy được trên tài khoản thử | Tài khoản thử không có danh mục `Quà tặng` |
+| B8c | — | Không chạy được trên tài khoản thử | Tài khoản thử không có danh mục `Thú cưng` |
+| B9 | 4 | Đạt (kiểm tra hiển thị) | Tài khoản thử đã có sẵn `Ngân sách tổng` (`Hạn mức 14.919.000đ`, `Đã chi 2.685.000đ`, `18%`) kèm thanh tiến độ |
+| B9a | 3 | Đạt (kiểm tra hiển thị) | Tài khoản thử đã có sẵn mục tiêu `Mua laptop mới` (`5.000.000đ / 20.000.000đ`, `Cần tiết kiệm thêm 1.363.637đ/tháng để đạt mục tiêu đúng hạn`) |
+| B10 | 24 | Đạt (lưu offline) | Tắt Wi-Fi/Data, thêm `40.000` `com trua` lưu được ngay (Chi tiêu tăng lên `2.725.000đ`); ghi chú: nút `Nhập nhanh (AI)` chưa kịp ẩn ngay trong 2 giây đầu khi mới tắt mạng |
+| B10a | 6 | Đạt | Bật lại Wi-Fi/Data: đồng bộ chạy khi có mạng lại |
+| B10b | 10 | Đạt | Kéo xuống ở Trang chủ làm mới xong không lỗi (Snackbar tắt nhanh trước khi dump UI kiểm tra) |
+| B10c | 3 | Đạt | Hộp thoại `Trạng thái đồng bộ` hiện `"Không có lỗi đồng bộ. Các thay đổi trên máy sẽ tự được gửi lên máy chủ khi có mạng."` và `Đồng bộ lần cuối: 23:41 05/12/2026` (khớp giờ máy lúc kéo ở B10b); bấm `Đóng` |
+| B11 | 11 | Đạt | Bấm `Cải thiện gợi ý AI` hiện Snackbar `Đã cập nhật mô hình gợi ý AI` |
+| B11a | 7 | Đạt | Bật `Nhắc ghi chép hằng ngày`, đặt `23:45` lúc `23:42`, dòng giờ hiện `23:45`, nhóm có dòng `Giờ nhắc có thể trễ vài phút tuỳ hệ thống.` |
+| B12 | 6 | Đạt | Bấm `Xuất dữ liệu ra CSV` hiện bảng `Share` với tệp `plix-giao-dich-2026-12-05.csv` |
+| B13 | 5 | Đạt | Mở `Giới thiệu` thấy thông tin `Plix`, phiên bản `1.0`, `Nguyễn Phi Long (24521007)`, `Nguyễn Đại Vương (24522050)` |
+| B13a | 111 | Đạt | `DailyReminderWorker` chạy lúc `23:45:00.781` (`Worker result SUCCESS`, độ trễ `+0,78` giây so với giờ đặt `23:45`); thông báo hiện `Nhắc ghi chép` / `Hôm nay bạn đã ghi chi tiêu chưa?`; chạm thông báo mở lại Plix |
+
+### Lỗi tìm thấy (DP-28-L1)
+
+- Không có lỗi chặn.
+- Ghi nhận môi trường và dữ liệu (không chặn): trên emulator `emulator-5554` không có camera thật nên ở `B6a` dùng **Chọn từ thư viện** thay cho **Chụp ảnh**; tài khoản thử dùng khi chạy chưa có bộ dữ liệu seed chuẩn (`seed_demo_data.py` báo `forbidden` với `demo-cat-thu-cung`, `demo-cat-qua-tang`) nên các bước phụ thuộc dữ liệu seed (`C3`–`C5`, `B5`, `B7`, `B8b`, `B8c`) chưa kiểm tra được đầy đủ trên dữ liệu demo chuẩn. Quét logcat không có `FATAL EXCEPTION`, `ClassNotFoundException`, `NoSuchMethodException` hay `GlobalExceptionHandler` của `com.longvuong.plix`.
