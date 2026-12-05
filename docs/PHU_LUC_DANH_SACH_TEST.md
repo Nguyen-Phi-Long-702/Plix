@@ -1,8 +1,8 @@
 # Phụ lục — Danh sách toàn bộ test case
 
-Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytest --collect-only`). Kết quả đạt/không đạt của từng nhóm nằm trong `docs/BAO_CAO_KIEM_THU.md`.
+Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytest --collect-only`). Kết quả đạt/không đạt của từng nhóm nằm trong `docs/BAO_CAO_KIEM_THU.md`. Test của 6 tính năng bổ sung (và phần dùng chung TNX) có mã test (DP_03) ghi trong ngoặc ở cuối dòng.
 
-## 1. Unit test Android (`android/app/src/test`) — 409 test
+## 1. Unit test Android (`android/app/src/test`) — 529 test
 
 ### `android/app/src/test/java/com/longvuong/plix/core/auth/AuthAuthenticatorTest.java` (2)
 
@@ -17,7 +17,13 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `getCurrentUserEmail_malformedToken_returnsNull`
 - `getCurrentUserId_tokenHasSubClaim_returnsSub`
 
-### `android/app/src/test/java/com/longvuong/plix/core/error/ErrorMapperTest.java` (18)
+### `android/app/src/test/java/com/longvuong/plix/core/auth/UserSessionCleanersTest.java` (3)
+
+- `clearAll_withTwoCleaners_callsEachOnceWithUserId` (TNX-U01)
+- `clearAll_whenOneCleanerThrows_stillCallsOtherCleaners` (TNX-U02)
+- `clearAll_withNullUserId_passesNullToCleaner` (TNX-U03)
+
+### `android/app/src/test/java/com/longvuong/plix/core/error/ErrorMapperTest.java` (20)
 
 - `mapThrowable_ioException_returnsNetworkError`
 - `mapThrowable_unknownException_returnsUnknownError`
@@ -37,6 +43,8 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `mapAuthHttpCode_429_returnsRetryLaterMessage`
 - `mapAuthHttpCode_500_returnsServerBusyMessage`
 - `mapAuthHttpCode_unknownError_neverShowsHttpCode`
+- `mapAuthHttpCode_otpExpired_returnsInvalidOrExpiredCodeMessage` (TN1-U01)
+- `mapAuthHttpCode_samePassword_returnsNewPasswordMustDifferMessage` (TN1-U02)
 
 ### `android/app/src/test/java/com/longvuong/plix/data/sync/DeletedCategoryNoticeTest.java` (7)
 
@@ -47,6 +55,11 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `checkAfterPull_categoryWasAlreadyDeletedBeforeAndOverwritten_noNotice`
 - `checkAfterPull_categoryChangedButNotDeleted_noNotice`
 - `markHandled_afterNotice_resetsToFalse`
+
+### `android/app/src/test/java/com/longvuong/plix/data/sync/ForegroundSyncObserverTest.java` (2)
+
+- `onForeground_whenLoggedIn_requestsSyncAtMostOncePerMinute` (TN5-U08)
+- `onForeground_whenNotLoggedIn_doesNotRequestSync` (TN5-U09)
 
 ### `android/app/src/test/java/com/longvuong/plix/data/sync/RecurringTransactionWorkerTest.java` (17)
 
@@ -141,6 +154,13 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `execute_futureDaysOfSameMonth_areIgnored`
 - `execute_firstDayOfMonth_returnsSingleElement`
 
+### `android/app/src/test/java/com/longvuong/plix/domain/usecase/analytics/CompareMonthlyExpenseUseCaseTest.java` (4)
+
+- `execute_dataT41_comparesByCategorySameWindowAndOrdersByAbsoluteDelta` (TN4-U01)
+- `execute_newAndDisappearedCategories_percentNullAndMinusHundred` (TN4-U02)
+- `execute_todayAfterLastDayOfPreviousMonth_clampsPreviousWindowToMonthLength` (TN4-U03)
+- `execute_incomeDeletedAndOtherUserTransactions_areExcluded` (TN4-U04)
+
 ### `android/app/src/test/java/com/longvuong/plix/domain/usecase/auth/LogoutUseCaseTest.java` (7)
 
 - `start_noPending_logsOutImmediatelyWithoutFinalSync`
@@ -203,6 +223,21 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `execute_ownedByCurrentUser_marksSoftDeleteFieldsAndUpdates`
 - `execute_ownedByAnotherUser_rejectsBeforeUpdate`
 
+### `android/app/src/test/java/com/longvuong/plix/domain/usecase/budget/ProjectBudgetExhaustionUseCaseTest.java` (5)
+
+- `execute_limit3MSpent2MOnDay10_projectsDay15` (TN4-U05)
+- `execute_beforeSeventhDay_returnsNull` (TN4-U06)
+- `execute_projectedDayNotBeforeEndOfMonth_returnsNull` (TN4-U07)
+- `execute_projectedDay29InThirtyDayMonth_stillProjects` (TN4-U08)
+- `execute_spentReachedLimitOrNothingSpentOrOtherPeriod_returnsNull` (TN4-U09)
+
+### `android/app/src/test/java/com/longvuong/plix/domain/usecase/budget/SuggestBudgetLimitUseCaseTest.java` (4)
+
+- `execute_threeMonthsOfData_averagesThreeMonths` (TN4-U10)
+- `execute_twoMonthsOfData_averagesOnlyMonthsWithDataAndRoundsHalfUp` (TN4-U11)
+- `execute_noDataOrOnlyTooOldMonth_returnsNull` (TN4-U12)
+- `execute_categoryScope_countsOnlyThatCategoryExpenseOfCurrentUser` (TN4-U13)
+
 ### `android/app/src/test/java/com/longvuong/plix/domain/usecase/budget/UpdateBudgetUseCaseTest.java` (3)
 
 - `execute_validLimitAmount_updatesSuccessfully`
@@ -249,6 +284,47 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `deleteGoal_ownedByCurrentUser_softDeletesAndReturnsSuccess`
 - `deleteGoal_ownedByAnotherUser_rejectsBeforeUpdate`
 
+### `android/app/src/test/java/com/longvuong/plix/domain/usecase/ocr/ReceiptTextParserTest.java` (19)
+
+- `parse_hd1WithPaymentAndTotalLines_prefersPaymentLine` (TN2-U01)
+- `parse_hd2WithChangeLines_ignoresCashGivenAndChange` (TN2-U02)
+- `parse_hd3WithLabelAndAmountOnSeparateLines_takesNextLine` (TN2-U03)
+- `parse_hd4WithoutTotalKeyword_fallsBackToLargestAmount` (TN2-U04)
+- `parse_withoutAnyAmount_returnsNullTotalAndNoneSource` (TN2-U05)
+- `parse_withSubtotalAndDiscount_returnsTotalLine` (TN2-U06)
+- `parse_totalLineContainingDiscountWord_isExcluded` (TN2-U07)
+- `parse_accentedAndUnaccentedKeyword_giveSameTotal` (TN2-U08)
+- `parse_misrecognizedAccent_stillMatchesKeyword` (TN2-U09)
+- `parse_variousAmountFormats_areReadCorrectly` (TN2-U10)
+- `parse_amountAboveMaxAmount_returnsNullTotal` (TN2-U11)
+- `parse_variousDateFormats_allGive20261108` (TN2-U12)
+- `parse_dateBeyondEndOfCurrentYear_returnsNullDate` (TN2-U13)
+- `parse_dateMoreThanFiveYearsAgo_returnsNullDate` (TN2-U14)
+- `parse_nonexistentDate_returnsNullDate` (TN2-U15)
+- `parse_storeName_skipsTitleLine` (TN2-U16)
+- `parse_storeName_skipsNumericDateAndPhoneLines` (TN2-U17)
+- `parse_emptyList_returnsAllNull` (TN2-U18)
+- `parse_multiplePaymentLines_takesLastOne` (TN2-U19)
+
+### `android/app/src/test/java/com/longvuong/plix/domain/usecase/reminder/ComputeNextTriggerUseCaseTest.java` (4)
+
+- `execute_nowBeforeTarget_returnsDelayToTargetSameDay` (TN3-U01)
+- `execute_nowEqualsTarget_returnsDelayToTomorrow` (TN3-U02)
+- `execute_nowAfterTarget_returnsDelayToTargetNextDay` (TN3-U03)
+- `execute_daylightSavingStartsBeforeTarget_returnsRealElapsedTime` (TN3-U04)
+
+### `android/app/src/test/java/com/longvuong/plix/domain/usecase/reminder/FindGoalsNearDeadlineUseCaseTest.java` (2)
+
+- `execute_goalsWithSevenAndOneDaysLeft_returnsOnlyThoseTwo` (TN3-U09)
+- `execute_ineligibleGoals_returnsEmpty` (TN3-U10)
+
+### `android/app/src/test/java/com/longvuong/plix/domain/usecase/reminder/FindUpcomingRecurringDueUseCaseTest.java` (4)
+
+- `execute_templateDueTomorrow_returnsOnlyThatTemplate` (TN3-U05)
+- `execute_day31InThirtyDayMonth_returnsDueOnDay30` (TN3-U06)
+- `execute_februaryNonLeapAndLeap_clampsToLastDayOfMonth` (TN3-U07)
+- `execute_ineligibleTemplates_returnsEmpty` (TN3-U08)
+
 ### `android/app/src/test/java/com/longvuong/plix/domain/usecase/transaction/AddSuggestedTransactionsUseCaseTest.java` (4)
 
 - `execute_allValid_savesEveryEntityInOrderAndReturnsCount`
@@ -275,6 +351,30 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 
 - `execute_marksSoftDeleteFieldsAndUpdates`
 
+### `android/app/src/test/java/com/longvuong/plix/domain/usecase/transaction/DetectRecurringCandidatesUseCaseTest.java` (21)
+
+- `execute_threeConsecutiveMonthsSameAmountAndDay_returnsOneCandidate` (TN6-U01)
+- `execute_onlyTwoMonths_returnsNoCandidate` (TN6-U02)
+- `execute_amountDiffersMoreThanTenPercent_returnsNoCandidate` (TN6-U03)
+- `execute_amountWithinTenPercentOfLatest_returnsCandidateWithLatestAmount` (TN6-U04)
+- `execute_dayDiffersByThree_returnsCandidate` (TN6-U05)
+- `execute_dayDiffersByFour_returnsNoCandidate` (TN6-U06)
+- `execute_missingMiddleMonth_returnsNoCandidate` (TN6-U07)
+- `execute_monthWithTwoTransactions_breaksChainAndReturnsNoCandidate` (TN6-U08)
+- `execute_transactionsGeneratedByWorker_returnsNoCandidate` (TN6-U09)
+- `execute_groupAlreadyHasActiveTemplate_returnsNoCandidate` (TN6-U10)
+- `execute_deletedTransactionInChain_returnsNoCandidate` (TN6-U11)
+- `execute_transactionsOfAnotherUser_returnsNoCandidate` (TN6-U12)
+- `execute_dayThirtyOneClampedToShortMonth_returnsCandidateOnDayThirtyOne` (TN6-U13)
+- `execute_utcPlusSevenTimestamps_usesLocalDatesAndReturnsCandidateOnDayOne` (TN6-U14)
+- `execute_sameTimestampsInUtc_returnsNoCandidate` (TN6-U15)
+- `execute_incomeThreeConsecutiveMonths_returnsIncomeCandidate` (TN6-U16)
+- `execute_transactionsWithoutCategory_returnsNoCandidate` (TN6-U17)
+- `execute_groupKeyIsDismissed_returnsNoCandidate` (TN6-U18)
+- `execute_anchorInCurrentMonth_returnsCandidate` (TN6-U19)
+- `execute_transactionInFuture_isExcludedAndReturnsNoCandidate` (TN6-U20)
+- `execute_twoCandidates_ordersByConsecutiveMonthsDescending` (TN6-U21)
+
 ### `android/app/src/test/java/com/longvuong/plix/domain/usecase/transaction/FilterTransactionsUseCaseTest.java` (5)
 
 - `execute_noFilters_returnsAllNonDeletedTransactions`
@@ -292,12 +392,20 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `execute_repositoryError_passesErrorThrough`
 - `execute_nullCategory_returnsNullWithoutQueryingRepository`
 
+### `android/app/src/test/java/com/longvuong/plix/domain/usecase/transaction/RecurringPrefillDateCalculatorTest.java` (5)
+
+- `calculate_dayAlreadyPassedThisMonth_returnsSameDayNextMonth` (TN6-U22)
+- `calculate_dayIsToday_returnsSameDayNextMonth` (TN6-U23)
+- `calculate_day31InShortMonth_clampsToLastDayOfMonth` (TN6-U24)
+- `calculate_nextDueDateInNextYear_returnsToday` (TN6-U25)
+- `calculate_dayLaterThisMonthInSameYear_returnsThisMonth` (TN6-U26)
+
 ### `android/app/src/test/java/com/longvuong/plix/domain/usecase/transaction/UpdateTransactionUseCaseTest.java` (2)
 
 - `execute_validEntity_setsUpdatedAtAndPendingStatus`
 - `execute_invalidAmount_rejectsBeforeReachingRepository`
 
-### `android/app/src/test/java/com/longvuong/plix/domain/validation/FormValidatorTest.java` (28)
+### `android/app/src/test/java/com/longvuong/plix/domain/validation/FormValidatorTest.java` (33)
 
 - `validateAmount_zero_returnsError`
 - `validateAmount_negative_returnsError`
@@ -327,6 +435,11 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `validateGoalDeadline_pastDate_returnsError`
 - `validateGoalDeadline_today_returnsSuccess`
 - `validateGoalDeadline_futureDate_returnsSuccess`
+- `validateNewPassword_empty_returnsEnterPasswordError` (TN1-U03)
+- `validateNewPassword_confirmMismatch_returnsMismatchError` (TN1-U04)
+- `validateNewPassword_matchingValues_returnsSuccess` (TN1-U05)
+- `validateRecoveryEmail_blankAndPadded_rejectsBlankAndAcceptsTrimmed` (TN1-U06)
+- `validateRecoveryCode_variousInputs_acceptsOnlySixDigits` (TN1-U07)
 
 ### `android/app/src/test/java/com/longvuong/plix/presentation/analytics/AnalyticsViewModelTest.java` (21)
 
@@ -367,11 +480,30 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `loadForecast_offline_hidesCardAndDoesNotCallRepository`
 - `connectivityChanges_hideCardWhenOfflineAndReloadWhenBackOnline`
 
+### `android/app/src/test/java/com/longvuong/plix/presentation/analytics/MonthComparisonViewModelTest.java` (1)
+
+- `getComparisonState_noExpenseThenDataT41_emitsEmptyThenSuccess` (TN4-U14)
+
 ### `android/app/src/test/java/com/longvuong/plix/presentation/auth/AuthViewModelTest.java` (3)
 
 - `register_confirmPasswordDiffers_emitsMismatchError`
 - `register_confirmPasswordDiffersByCase_emitsMismatchError`
 - `register_confirmPasswordEmpty_emitsMismatchError`
+
+### `android/app/src/test/java/com/longvuong/plix/presentation/auth/ChangePasswordViewModelTest.java` (4)
+
+- `changePassword_emptyCurrentPassword_emitsErrorWithoutCallingAuthManager` (TN1-U13)
+- `changePassword_newPasswordSameAsCurrent_emitsErrorWithoutCallingAuthManager` (TN1-U14)
+- `changePassword_success_verifiesThenChangesAndEmitsSuccess` (TN1-U15)
+- `changePassword_currentPasswordWrong_emitsErrorAndDoesNotChange` (TN1-U15)
+
+### `android/app/src/test/java/com/longvuong/plix/presentation/auth/ForgotPasswordViewModelTest.java` (5)
+
+- `requestCode_emptyEmail_emitsErrorAndStaysOnEnterEmail` (TN1-U08)
+- `requestCode_success_movesToEnterCodeAndStartsResendCooldown` (TN1-U09)
+- `requestCode_networkError_keepsEnterEmailStep` (TN1-U10)
+- `resetPassword_confirmDiffers_emitsMismatchErrorWithoutCallingAuthManager` (TN1-U11)
+- `resetPassword_success_passesArgumentsAndCreatesNoSession` (TN1-U12)
 
 ### `android/app/src/test/java/com/longvuong/plix/presentation/budget/BudgetDisplayNameTest.java` (4)
 
@@ -380,12 +512,20 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `of_categoryDeleted_returnsUnknownCategoryName`
 - `periodLabel_formatsMonthAndYear`
 
+### `android/app/src/test/java/com/longvuong/plix/presentation/budget/BudgetLimitSuggestionViewModelTest.java` (1)
+
+- `setScopeAndSetPeriod_recomputeSuggestionForNewScopeAndPeriod` (TN4-U16)
+
 ### `android/app/src/test/java/com/longvuong/plix/presentation/budget/BudgetProgressLevelTest.java` (4)
 
 - `of_belowThreshold_isNormal`
 - `of_atOrAboveThresholdBelow100_isWarning`
 - `of_atOrAbove100_isDanger`
 - `of_threshold100_reaching100IsDanger`
+
+### `android/app/src/test/java/com/longvuong/plix/presentation/budget/BudgetProjectionViewModelTest.java` (1)
+
+- `project_onTrackBudgetGetsDay15_exceededBudgetHasNoEntry` (TN4-U15)
 
 ### `android/app/src/test/java/com/longvuong/plix/presentation/category/CategoryGrouperTest.java` (5)
 
@@ -433,7 +573,34 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `of_emptyList_showsZeroForBoth`
 - `of_nullList_showsZeroForBoth`
 
-### `android/app/src/test/java/com/longvuong/plix/presentation/transaction/AddEditTransactionViewModelTest.java` (36)
+### `android/app/src/test/java/com/longvuong/plix/presentation/settings/ExportViewModelTest.java` (5)
+
+- `init_stateIsEmptyAndRepositoryNotCalled`
+- `exportCsv_showsLoadingThenSuccessWithFile`
+- `exportCsv_error_showsServerMessage`
+- `exportCsv_whileLoading_doesNotCallRepositoryAgain`
+- `onExportHandled_resetsStateToEmpty`
+
+### `android/app/src/test/java/com/longvuong/plix/presentation/settings/ReminderSettingsViewModelTest.java` (3)
+
+- `setDailyEnabled_trueWithoutNotificationPermission_savesConfigShowsBannerAndAppliesSchedule` (TN3-U11)
+- `setDailyTime_7h30_saves450MinutesAndAppliesScheduleOnce` (TN3-U12)
+- `setDailyEnabled_false_cancelsDailySchedule` (TN3-U13)
+
+### `android/app/src/test/java/com/longvuong/plix/presentation/sync/LastSyncFormatterTest.java` (2)
+
+- `format_usesGivenTimeZone` (TN5-U01)
+- `format_whenNull_returnsChuaCo` (TN5-U02)
+
+### `android/app/src/test/java/com/longvuong/plix/presentation/sync/SyncRefreshViewModelTest.java` (5)
+
+- `requestRefresh_whenOnlineAndSyncSucceeds_emitsSuccess` (TN5-U03)
+- `requestRefresh_whenOffline_emitsOfflineWithoutRefreshing` (TN5-U04)
+- `requestRefresh_whenSyncEndsWithError_emitsErrorWithLastError` (TN5-U05)
+- `onRefreshTimeout_whenNeverSawSyncing_emitsNotStarted` (TN5-U06)
+- `requestRefresh_whenAlreadyRefreshing_requestsSyncOnlyOnce` (TN5-U07)
+
+### `android/app/src/test/java/com/longvuong/plix/presentation/transaction/AddEditTransactionViewModelTest.java` (41)
 
 - `addMode_initializesDefaultValues`
 - `editMode_loadsExistingTransactionIntoDraftFields`
@@ -471,6 +638,11 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `save_success_clearsSimilarWarning`
 - `categorize_successResult_exposesCategoryNameAndPercentSeparately`
 - `dismissCategorySuggestion_hidesTheCard`
+- `addMode_prefillAmountTypeDateAndNote_fillsDraftFields` (TNX-U04)
+- `addMode_prefillRecurringDay_turnsRecurringOnWithThatDay` (TNX-U05)
+- `editMode_prefillArguments_areIgnored` (TNX-U06)
+- `addMode_noPrefillArguments_keepsDefaults` (TNX-U07)
+- `addMode_prefillNote_triggersCategorizeOnce` (TNX-U08)
 
 ### `android/app/src/test/java/com/longvuong/plix/presentation/transaction/HomeViewModelTest.java` (20)
 
@@ -537,6 +709,20 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `submit_readsGeminiToggleAtSubmitTime_notAtScreenOpen`
 - `getOffline_followsConnectivity`
 
+### `android/app/src/test/java/com/longvuong/plix/presentation/transaction/ReceiptScanViewModelTest.java` (5)
+
+- `onImageCaptured_hd1_emitsSuccessAndDeletesCaptureOnce` (TN2-U20)
+- `onImageCaptured_noAmountFound_emitsErrorAllowsManualEntryAndDeletesCapture` (TN2-U21)
+- `onImageCaptured_engineError_emitsErrorMessageAndDeletesCapture` (TN2-U22)
+- `onCaptureCancelledAndOnCleared_deleteEachHeldCaptureExactlyOnce` (TN2-U23)
+- `onImagePicked_ocrDone_doesNotDeleteAnyCapture` (TN2-U24)
+
+### `android/app/src/test/java/com/longvuong/plix/presentation/transaction/RecurringSuggestionViewModelTest.java` (3)
+
+- `getSuggestion_bd1_emitsFirstCandidateAndEmptyWhenNoData` (TN6-U27)
+- `dismiss_afterCandidateShown_savesKeyForCurrentUserAndEmitsEmpty` (TN6-U28)
+- `accept_bd1_returnsPrefillWithNextDueDate` (TN6-U29)
+
 ### `android/app/src/test/java/com/longvuong/plix/presentation/transaction/TransactionGrouperTest.java` (5)
 
 - `group_emptyList_returnsEmptyList`
@@ -554,7 +740,7 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `quickAddVisible_whenOffline_isFalse`
 - `quickAddVisible_returnsWhenBackOnline`
 
-## 2. Test instrumented Android (`android/app/src/androidTest`) — 29 test
+## 2. Test instrumented Android (`android/app/src/androidTest`) — 35 test
 
 ### `android/app/src/androidTest/java/com/longvuong/plix/core/auth/EncryptedTokenStoreTest.java` (2)
 
@@ -592,18 +778,39 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `transactionList_filterByCategoryAndDateRange_under100ms`
 - `transactionList_searchByNote_under100ms`
 
+### `android/app/src/androidTest/java/com/longvuong/plix/data/ocr/ReceiptImageStoreInstrumentedTest.java` (2)
+
+- `newCaptureFile_createsReceiptJpgInCacheReceiptsDir_andUriHasFileProviderAuthority` (TN2-I01)
+- `deleteAndDeleteAll_removeFiles_leavingReceiptsDirEmpty` (TN2-I02)
+
+### `android/app/src/androidTest/java/com/longvuong/plix/data/recurring/RecurringSuggestionPreferencesInstrumentedTest.java` (1)
+
+- `dismissedKeys_areIsolatedPerUser_andEmptyAfterClearForUser` (TN6-I01)
+
+### `android/app/src/androidTest/java/com/longvuong/plix/data/reminder/ReminderPreferencesInstrumentedTest.java` (1)
+
+- `settings_areIsolatedPerUser_andBackToDefaultAfterClearForUser` (TN3-I01)
+
 ### `android/app/src/androidTest/java/com/longvuong/plix/data/sync/RecurringTransactionWorkerRoomTest.java` (3)
 
 - `generateMissingInstances_withRealRoomDatabase_insertsExactlyOneInstanceForCurrentPeriod`
 - `generateMissingInstances_calledTwiceSameKyWithRealRoomDatabase_doesNotDuplicate`
 - `generateMissingInstances_softDeletedTemplateWithRealRoomDatabase_isExcludedByActiveRecurringTemplatesQuery`
 
+### `android/app/src/androidTest/java/com/longvuong/plix/data/sync/SyncPreferencesLastSuccessInstrumentedTest.java` (1)
+
+- `lastSuccessAt_isPerUser_andIndependentOfPullCursorsAndLastError` (TN5-I01)
+
 ### `android/app/src/androidTest/java/com/longvuong/plix/data/sync/SyncPullerRoomTest.java` (2)
 
 - `pull_validBatch_savesAllRecordsAndAdvancesCursorTogether`
 - `pull_batchWithCorruptRecord_writesNothingAndKeepsCursor`
 
-## 3. Test backend (`backend/app/tests`, pytest) — 379 test
+### `android/app/src/androidTest/java/com/longvuong/plix/presentation/transaction/TransactionPrefillArgsInstrumentedTest.java` (1)
+
+- `toBundle_withAllValues_readsBackSameValuesByKeyConstants` (TNX-I01)
+
+## 3. Test backend (`backend/app/tests`, pytest) — 393 test
 
 ### `backend/app/tests/test_anomaly_endpoint.py` (4)
 
@@ -663,6 +870,18 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `test_raises_when_transaction_belongs_to_another_user`
 - `test_raises_when_transaction_does_not_exist`
 - `test_transaction_lookup_query_filters_soft_deleted_transactions`
+
+### `backend/app/tests/test_export.py` (9)
+
+- `test_csv_without_transactions_has_only_bom_and_header`
+- `test_csv_row_uses_vietnam_time_and_vietnamese_labels`
+- `test_csv_income_row_and_missing_payment_method`
+- `test_csv_category_labels_for_uncategorized_and_deleted_category`
+- `test_csv_quotes_note_containing_comma_and_handles_empty_note`
+- `test_export_cooldown_blocks_second_export_of_same_user`
+- `test_export_cooldown_is_per_user_and_expires`
+- `test_export_endpoint_returns_csv_file_of_the_callers_transactions`
+- `test_export_endpoint_rejects_second_export_within_cooldown`
 
 ### `backend/app/tests/test_forecast.py` (17)
 
@@ -831,7 +1050,7 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `test_expired_token_raises`
 - `test_wrong_signature_raises`
 
-### `backend/app/tests/test_security_jwt_all_endpoints.py` (74)
+### `backend/app/tests/test_security_jwt_all_endpoints.py` (78)
 
 - `test_security_catalog_covers_every_route_of_the_app`
 - `test_valid_token_is_accepted`
@@ -847,6 +1066,9 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `test_bad_token_is_rejected_on_every_endpoint[GET /api/v1/forecast-expired]`
 - `test_bad_token_is_rejected_on_every_endpoint[GET /api/v1/forecast-forged_other_key]`
 - `test_bad_token_is_rejected_on_every_endpoint[GET /api/v1/forecast-malformed]`
+- `test_bad_token_is_rejected_on_every_endpoint[GET /api/v1/export/csv-expired]`
+- `test_bad_token_is_rejected_on_every_endpoint[GET /api/v1/export/csv-forged_other_key]`
+- `test_bad_token_is_rejected_on_every_endpoint[GET /api/v1/export/csv-malformed]`
 - `test_bad_token_is_rejected_on_every_endpoint[POST /api/v1/categorize-expired]`
 - `test_bad_token_is_rejected_on_every_endpoint[POST /api/v1/categorize-forged_other_key]`
 - `test_bad_token_is_rejected_on_every_endpoint[POST /api/v1/categorize-malformed]`
@@ -893,6 +1115,7 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `test_missing_authorization_header_is_rejected_on_every_endpoint[GET /api/v1/categories]`
 - `test_missing_authorization_header_is_rejected_on_every_endpoint[GET /api/v1/anomaly]`
 - `test_missing_authorization_header_is_rejected_on_every_endpoint[GET /api/v1/forecast]`
+- `test_missing_authorization_header_is_rejected_on_every_endpoint[GET /api/v1/export/csv]`
 - `test_missing_authorization_header_is_rejected_on_every_endpoint[POST /api/v1/categorize]`
 - `test_missing_authorization_header_is_rejected_on_every_endpoint[POST /api/v1/correction]`
 - `test_missing_authorization_header_is_rejected_on_every_endpoint[POST /api/v1/retrain]`
@@ -919,12 +1142,13 @@ Tạo tự động từ mã nguồn (Android: các hàm `@Test`; Backend: `pytes
 - `test_forged_unsigned_token_alg_none_is_rejected`
 - `test_forged_token_signed_with_hs256_is_rejected`
 
-### `backend/app/tests/test_security_user_isolation.py` (27)
+### `backend/app/tests/test_security_user_isolation.py` (28)
 
 - `test_user_id_sent_by_client_never_reaches_the_database[GET /api/v1/whoami]`
 - `test_user_id_sent_by_client_never_reaches_the_database[GET /api/v1/categories]`
 - `test_user_id_sent_by_client_never_reaches_the_database[GET /api/v1/anomaly]`
 - `test_user_id_sent_by_client_never_reaches_the_database[GET /api/v1/forecast]`
+- `test_user_id_sent_by_client_never_reaches_the_database[GET /api/v1/export/csv]`
 - `test_user_id_sent_by_client_never_reaches_the_database[POST /api/v1/categorize]`
 - `test_user_id_sent_by_client_never_reaches_the_database[POST /api/v1/correction]`
 - `test_user_id_sent_by_client_never_reaches_the_database[POST /api/v1/retrain]`

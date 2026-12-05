@@ -23,17 +23,23 @@ Không có load test và stress test (ngoài phạm vi đồ án theo Master Pla
 
 ## 2. Kết quả chạy toàn bộ bộ test tự động
 
+Lần chạy hồi quy DP-26: ngày 06/12/2026, nhánh `dp/long` (đồng bộ `origin/dev`), commit `dbfd0c4`, thiết bị Android: Pixel 4 (AVD `emulator-5554`), Android 10. Lần chạy Ngày 55 (02/11/2026, commit `ee8d8b1`) nằm ở bảng diễn biến bên dưới.
+
 | Hạng mục | Lệnh | Số test | Số lỗi | Kết quả |
 |---|---|---|---|---|
-| Unit test Android | `gradlew.bat testDebugUnitTest --rerun` (trong `android`) | 409 | 0 | ĐẠT |
-| Test instrumented Android | `gradlew.bat connectedDebugAndroidTest` (trong `android`) | 29 | 2 | KHÔNG ĐẠT (2 test hiệu năng Room, xem Mục 4) |
-| Backend | `python -m pytest -q` (trong `backend`) | 379 | 0 | ĐẠT |
+| Unit test Android | `gradlew.bat testDebugUnitTest --rerun` (trong `android`) | 529 | 0 | ĐẠT |
+| Test instrumented Android | `gradlew.bat connectedDebugAndroidTest` (trong `android`) | 35 | 0 | ĐẠT |
+| Backend | `python -m pytest -q` (trong `backend`) | 393 | 0 | ĐẠT |
 
-Tổng cộng 817 test tự động.
+Tổng cộng 957 test tự động.
 
-Số test chạy ra khớp số test đếm được trong mã nguồn: 409 hàm `@Test` (unit), 29 hàm `@Test` (instrumented), 379 test pytest thu thập được (backend có 252 hàm `test_`, một số hàm được chạy nhiều lần với các tham số khác nhau).
+Số test chạy ra khớp số test đếm được trong mã nguồn: 529 hàm `@Test` (unit), 35 hàm `@Test` (instrumented), 393 test pytest thu thập được (backend có 261 hàm `test_`, một số hàm được chạy nhiều lần với các tham số khác nhau).
 
-Ghi chú về 2 lỗi instrumented: đó là `transactionList_5000Rows_sortedListUnder100ms` (trung vị 156.2 ms) và `transactionList_filterByCategoryAndDateRange_under100ms` (trung vị 161.7 ms), cùng vượt mục tiêu dưới 100 ms ở lần chạy full. Không có test nào khác lỗi. Sau đó chạy riêng lớp `TransactionListPerformanceTest` khi máy yên thì cả 3 phép đo đều đạt (xem Mục 4). Không sửa mã và không đổi ngưỡng.
+Chênh lệch so với kỳ vọng ở `docs/DP_03_KE_HOACH_KIEM_THU.md` mục 7.3 (523 unit, 35 instrumented, 379 backend, tổng 937): unit nhiều hơn 6 và backend nhiều hơn 14. Nguyên nhân: mốc "hiện có" 409 và 379 của DP_03 lấy từ báo cáo Ngày 55, chưa gồm chức năng Xuất CSV thêm ở Ngày 57 (+5 unit `ExportViewModelTest`; +14 backend gồm `test_export` 9, `test_security_jwt_all_endpoints` 74 lên 78, `test_security_user_isolation` 27 lên 28, theo `docs/NGAY58_KET_QUA_KIEM_TRA_CUOI.md` mục 2); ngoài ra 1 unit do `TN1-U15` được viết thành 2 hàm (a) và (b) trong `ChangePasswordViewModelTest`. Cả hai nguyên nhân đều không phải lỗi và không có test thiếu, nên không có gì cần sửa; số thực tế được giữ nguyên, không sửa cho khớp kỳ vọng.
+
+Ghi chú về 2 lỗi instrumented ở lần chạy Ngày 55 (02/11/2026): đó là `transactionList_5000Rows_sortedListUnder100ms` (trung vị 156.2 ms) và `transactionList_filterByCategoryAndDateRange_under100ms` (trung vị 161.7 ms), cùng vượt mục tiêu dưới 100 ms ở lần chạy full. Không có test nào khác lỗi. Sau đó chạy riêng lớp `TransactionListPerformanceTest` khi máy yên thì cả 3 phép đo đều đạt (xem Mục 4). Không sửa mã và không đổi ngưỡng.
+
+Lần chạy DP-26 (06/12/2026): cả 35 test instrumented đạt, gồm 3 test hiệu năng Room.
 
 Diễn biến kết quả hồi quy qua các mốc:
 
@@ -43,20 +49,21 @@ Diễn biến kết quả hồi quy qua các mốc:
 | Ngày UI-7 (31/10/2026) | 409 test, 0 lỗi | 29 test, 0 lỗi | 379 test, 0 lỗi | `docs/UI7_KET_QUA_HOI_QUY.md` |
 | Ngày 53 (01/11/2026) | 409 test, 0 lỗi | 29 test, 2 lỗi hiệu năng ở cả 2 lần chạy | 379 test, 0 lỗi | `docs/NGAY53_KET_QUA_KIEM_THU_CUOI.md` |
 | Ngày 55 (02/11/2026) | 409 test, 0 lỗi | 29 test, 2 lỗi hiệu năng ở lần chạy full (chạy riêng lớp hiệu năng khi máy yên: 3/3 đạt) | 379 test, 0 lỗi | Mục 2 và Mục 4 của báo cáo này |
+| Ngày DP-26 (06/12/2026) | 529 test, 0 lỗi | 35 test, 0 lỗi | 393 test, 0 lỗi | Mục 2 của báo cáo này |
 
-Số test Android khác Ngày 51 (288 và 25) vì Sprint UI đã xoá 2 file test mẫu và thêm test mới.
+Số test Android khác Ngày 51 (288 và 25) vì Sprint UI đã xoá 2 file test mẫu và thêm test mới. So với Ngày 55 (409, 29, 379), Ngày DP-26 nhiều hơn 120 unit (5 của Xuất CSV Ngày 57 và 115 của 6 tính năng bổ sung), 6 instrumented và 14 backend (Xuất CSV).
 
 ## 3. Test case theo nhóm chức năng
 
 Cột "Kết quả" lấy từ lần chạy ở Mục 2. Tên từng test nằm trong `docs/PHU_LUC_DANH_SACH_TEST.md`.
 
-### 3.1. Unit test Android — 409 test
+### 3.1. Unit test Android — 529 test
 
 | Nhóm | Lớp test | Số test | Nội dung kiểm tra chính | Kết quả |
 |---|---|---|---|---|
 | Xác thực, phiên đăng nhập, đăng xuất | `AuthAuthenticatorTest`, `AuthManagerTest`, `AuthViewModelTest`, `LogoutUseCaseTest` | 17 | Làm mới token đúng 1 lần dù nhiều yêu cầu cùng gặp 401; đọc `sub` và email từ token; Đăng ký báo lỗi khi mật khẩu nhập lại không khớp; các nhánh đăng xuất (không còn dữ liệu chờ, đồng bộ lần cuối thành công, mất mạng, quá thời gian chờ, "Vẫn đăng xuất", huỷ) | ĐẠT |
-| Xử lý lỗi | `ErrorMapperTest` | 18 | Chuyển ngoại lệ và mã lỗi HTTP (gồm 400, 401, 500, 503 và lỗi AI bận) thành loại lỗi và thông báo hiển thị | ĐẠT |
-| Kiểm tra hợp lệ dữ liệu nhập | `FormValidatorTest` | 28 | Số tiền (0, âm, vượt giới hạn trên, đúng giới hạn), ghi chú tối đa 500 ký tự, ngày giao dịch quá xa, kỳ ngân sách, tên/số tiền hiện tại/hạn của mục tiêu | ĐẠT |
+| Xử lý lỗi | `ErrorMapperTest` | 20 | Chuyển ngoại lệ và mã lỗi HTTP (gồm 400, 401, 500, 503 và lỗi AI bận) thành loại lỗi và thông báo hiển thị; mã lỗi Supabase Auth otp_expired (mã sai hoặc hết hạn) và same_password (mật khẩu mới trùng mật khẩu hiện tại) | ĐẠT |
+| Kiểm tra hợp lệ dữ liệu nhập | `FormValidatorTest` | 33 | Số tiền (0, âm, vượt giới hạn trên, đúng giới hạn), ghi chú tối đa 500 ký tự, ngày giao dịch quá xa, kỳ ngân sách, tên/số tiền hiện tại/hạn của mục tiêu; mật khẩu mới và nhập lại, email khôi phục, mã khôi phục 6 chữ số | ĐẠT |
 | Giao dịch (use case) | `AddTransactionUseCaseTest`, `UpdateTransactionUseCaseTest`, `DeleteTransactionUseCaseTest`, `FilterTransactionsUseCaseTest`, `FindSimilarTransactionUseCaseTest`, `AddSuggestedTransactionsUseCaseTest`, `CheckTransactionAnomalyUseCaseTest` | 27 | Thêm, sửa (đánh dấu chờ đồng bộ), xoá mềm; lọc theo danh mục và khoảng ngày, loại giao dịch đã xoá; tìm giao dịch tương tự; lưu các giao dịch đề xuất từ Nhập nhanh; xử lý kết quả phát hiện bất thường (kèm cờ còn giao dịch chờ đồng bộ) | ĐẠT |
 | Danh mục | `CategoryUseCaseTest` | 14 | Chỉ sửa/xoá danh mục của chính người dùng; từ chối sửa/xoá danh mục hệ thống; từ chối tên rỗng, dài hơn 50 ký tự, trùng tên và loại với danh mục hệ thống | ĐẠT |
 | Ngân sách | `AddBudgetUseCaseTest`, `BudgetThresholdCheckerTest`, `CalculateBudgetProgressUseCaseTest`, `CheckBudgetThresholdUseCaseTest`, `DeleteBudgetUseCaseTest`, `UpdateBudgetUseCaseTest` | 40 | Tiến độ (chỉ tính chi tiêu, loại giao dịch đã xoá, giao dịch chưa phân loại tính vào ngân sách tổng, hạn mức 0); các mốc ngưỡng cảnh báo; kiểm tra sau khi thêm, sửa giao dịch và sau khi kéo dữ liệu về; chặn 2 ngân sách tổng cùng tháng | ĐẠT |
@@ -64,12 +71,20 @@ Cột "Kết quả" lấy từ lần chạy ở Mục 2. Tên từng test nằm 
 | Thống kê | `AggregateAnalyticsUseCaseTest`, `CalculateMonthToDateNetUseCaseTest` | 16 | Chi theo danh mục, xu hướng theo tháng, tổng thu/chi, tỷ lệ tiết kiệm (kể cả thu bằng 0), danh sách rỗng, loại giao dịch đã xoá; chuỗi số dư ròng lũy kế từ đầu tháng | ĐẠT |
 | Giao dịch định kỳ | `RecurringTransactionWorkerTest` | 17 | Sinh đúng 1 giao dịch mỗi kỳ, chống trùng khi chạy 2 lần, bù các tháng thiếu, ngày 31 vào tháng có 30/28/29 ngày, sửa quy tắc không đổi giao dịch đã sinh, xoá mẫu thì dừng sinh nhưng giữ giao dịch đã sinh, chỉ chạy khi còn đăng nhập | ĐẠT |
 | Đồng bộ | `SyncPullerTest`, `SyncPusherTest`, `SyncTombstoneTest`, `SyncLockTest`, `SyncTablesTest`, `DeletedCategoryNoticeTest` | 43 | Kéo theo con trỏ (lô 500, con trỏ không tiến khi lỗi, dừng khi 2 lần trả cùng tập bản ghi); đẩy theo lô 50 (kể cả trên 100 bản ghi, mất mạng giữa chừng); quy tắc xung đột (bản mới hơn thắng, trùng thời gian thì giữ bản đã có); xoá mềm giữ nguyên ở cả 5 bảng; thứ tự 5 bảng; thông báo giao dịch chuyển sang "Danh mục không xác định" | ĐẠT |
-| ViewModel: Thêm/Sửa giao dịch, Trang chủ, Nhập nhanh, danh sách giao dịch | `AddEditTransactionViewModelTest`, `HomeViewModelTest`, `QuickAddNlViewModelTest`, `TransactionListViewModelTest`, `TransactionGrouperTest` | 106 | Form Thêm/Sửa (kiểm tra hợp lệ, gợi ý phân loại AI đủ trạng thái, banner bất thường, giao dịch định kỳ, cảnh báo giao dịch tương tự); Trang chủ (tổng quan tháng, giao dịch gần đây, ngân sách, trạng thái đang tải/rỗng); Nhập nhanh (phân tích, chọn/sửa từng dòng, lưu, AI bận, tắt hoặc ngoại tuyến); danh sách giao dịch nhóm theo ngày | ĐẠT |
+| ViewModel: Thêm/Sửa giao dịch, Trang chủ, Nhập nhanh, danh sách giao dịch | `AddEditTransactionViewModelTest`, `HomeViewModelTest`, `QuickAddNlViewModelTest`, `TransactionListViewModelTest`, `TransactionGrouperTest` | 111 | Form Thêm/Sửa (kiểm tra hợp lệ, gợi ý phân loại AI đủ trạng thái, banner bất thường, giao dịch định kỳ, cảnh báo giao dịch tương tự); Trang chủ (tổng quan tháng, giao dịch gần đây, ngân sách, trạng thái đang tải/rỗng); Nhập nhanh (phân tích, chọn/sửa từng dòng, lưu, AI bận, tắt hoặc ngoại tuyến); danh sách giao dịch nhóm theo ngày; form Thêm giao dịch nhận dữ liệu điền sẵn (số tiền, loại, ngày, ghi chú, ngày lặp định kỳ) và bỏ qua dữ liệu đó khi ở chế độ Sửa | ĐẠT |
 | ViewModel: Thống kê và Dự báo | `AnalyticsViewModelTest`, `ForecastViewModelTest` | 33 | Khoảng thời gian, trạng thái đang tải/rỗng/có dữ liệu, gộp danh mục, cột thu/chi theo tháng; dự báo: đang tải/thành công/chưa đủ dữ liệu/lỗi, ẩn thẻ khi mất mạng | ĐẠT |
 | Logic hiển thị dùng chung | `BudgetDisplayNameTest`, `BudgetProgressLevelTest`, `CategoryGrouperTest`, `AmountTextWatcherTest`, `CategoryIconMapperTest`, `PaymentMethodUiTest`, `GoalDisplayTextTest`, `CategorySummaryTextTest` | 36 | Tên ngân sách ("Danh mục không xác định" khi danh mục đã xoá), mức màu thanh tiến độ, nhóm danh mục, dấu phân cách nghìn khi nhập tiền, icon danh mục, 5 phương thức thanh toán, chữ hiển thị mục tiêu và tóm tắt danh mục | ĐẠT |
-| **Tổng** | | **409** | | |
+| Quên mật khẩu và đổi mật khẩu (TN-1) | `ForgotPasswordViewModelTest`, `ChangePasswordViewModelTest` | 9 | Quên mật khẩu: email trống, gửi mã thành công chuyển sang bước nhập mã và bắt đầu đếm ngược gửi lại, lỗi mạng giữ bước nhập email, nhập lại mật khẩu không khớp, đặt lại thành công và không tạo phiên; đổi mật khẩu: mật khẩu hiện tại trống, mật khẩu mới trùng mật khẩu hiện tại, thành công (xác minh rồi mới đổi), mật khẩu hiện tại sai thì không đổi | ĐẠT |
+| Quét hoá đơn (TN-2) | `ReceiptTextParserTest`, `ReceiptScanViewModelTest` | 24 | Trích tổng tiền (ưu tiên dòng thanh toán, bỏ tiền khách đưa và tiền thối, nhãn và số tiền nằm ở 2 dòng, dự phòng lấy số lớn nhất, bỏ dòng có chữ giảm giá, từ khoá có dấu và không dấu, nhiều định dạng số, vượt mức tối đa thì không lấy); trích ngày (nhiều định dạng, ngày quá cuối năm hiện tại, quá 5 năm trước, ngày không tồn tại); chọn tên cửa hàng (bỏ dòng tiêu đề, dòng ngày và số điện thoại); ViewModel: thành công, không tìm thấy số tiền (cho nhập tay), lỗi đọc ảnh, xoá ảnh tạm đúng 1 lần, ảnh chọn từ thư viện không bị xoá | ĐẠT |
+| Nhắc nhở (TN-3) | `ComputeNextTriggerUseCaseTest`, `FindUpcomingRecurringDueUseCaseTest`, `FindGoalsNearDeadlineUseCaseTest`, `ReminderSettingsViewModelTest` | 13 | Độ trễ tới giờ nhắc kế tiếp (trước, đúng, sau giờ đặt; ngày đổi giờ mùa hè); giao dịch định kỳ đến hạn ngày mai (ngày 31 vào tháng 30 ngày, tháng 2 thường và nhuận, mẫu không đủ điều kiện); mục tiêu còn 7 ngày và còn 1 ngày, mục tiêu không đủ điều kiện; cài đặt: bật nhắc khi chưa có quyền thông báo thì lưu cấu hình, hiện banner và vẫn xếp lịch, đổi giờ lưu 450 phút, tắt thì huỷ lịch | ĐẠT |
+| So sánh chi tiêu và gợi ý ngân sách (TN-4) | `CompareMonthlyExpenseUseCaseTest`, `ProjectBudgetExhaustionUseCaseTest`, `SuggestBudgetLimitUseCaseTest`, `MonthComparisonViewModelTest`, `BudgetProjectionViewModelTest`, `BudgetLimitSuggestionViewModelTest` | 16 | So sánh chi tiêu theo danh mục cùng kỳ tháng trước (sắp theo chênh lệch tuyệt đối, danh mục mới và biến mất, kẹp ngày theo độ dài tháng trước, loại thu nhập, giao dịch đã xoá và của người khác); dự kiến ngày chạm hạn mức (hạn mức 3.000.000đ đã chi 2.000.000đ ngày 10 thì ngày 15; trước ngày thứ 7 của tháng, không chạm trước cuối tháng, đã chạm hạn mức, chưa chi hoặc kỳ khác thì không dự kiến); gợi ý hạn mức từ trung bình tối đa 3 tháng (làm tròn nửa lên, không dữ liệu hoặc chỉ có tháng quá cũ thì không gợi ý, theo danh mục); 3 ViewModel | ĐẠT |
+| Làm mới và đồng bộ (TN-5) | `LastSyncFormatterTest`, `SyncRefreshViewModelTest`, `ForegroundSyncObserverTest` | 9 | Định dạng "Đồng bộ lần cuối" theo múi giờ và chữ "chưa có"; kéo để làm mới: thành công, ngoại tuyến, kết thúc có lỗi, hết thời gian chờ mà chưa bắt đầu, đang làm mới thì chỉ yêu cầu đồng bộ 1 lần; về foreground: yêu cầu đồng bộ tối đa 1 lần mỗi phút khi đã đăng nhập, không yêu cầu khi chưa đăng nhập | ĐẠT |
+| Gợi ý giao dịch định kỳ (TN-6) | `DetectRecurringCandidatesUseCaseTest`, `RecurringPrefillDateCalculatorTest`, `RecurringSuggestionViewModelTest` | 29 | Phát hiện ứng viên: 3 tháng liên tiếp cùng số tiền và ngày thì có 1 ứng viên; loại khi chỉ 2 tháng, số tiền lệch quá 10%, ngày lệch từ 4 ngày, thiếu tháng giữa, tháng có 2 giao dịch, giao dịch do Worker sinh, đã có mẫu định kỳ, giao dịch đã xoá, của người khác, chưa phân loại, ở tương lai, nhóm đã bỏ qua; ngày 31 kẹp theo tháng ngắn, giờ UTC+7, thu nhập, xếp theo số tháng liên tiếp giảm dần; tính ngày điền sẵn (ngày đã qua hoặc là hôm nay thì sang tháng sau, ngày 31, sang năm sau); ViewModel: phát ứng viên đầu tiên hoặc rỗng, bỏ qua lưu khoá theo người dùng, chấp nhận trả về dữ liệu điền sẵn | ĐẠT |
+| Dọn dữ liệu theo người dùng khi đăng xuất (dùng chung) | `UserSessionCleanersTest` | 3 | Gọi từng bộ dọn đúng 1 lần với userId; một bộ dọn ném lỗi thì các bộ còn lại vẫn chạy; userId rỗng (null) vẫn truyền xuống | ĐẠT |
+| Xuất CSV (Ngày 57) | `ExportViewModelTest` | 5 | Trạng thái ban đầu rỗng và chưa gọi repository; xuất: đang tải rồi thành công kèm tệp; lỗi hiện thông báo của server; đang tải thì không gọi lại; xử lý xong thì về rỗng | ĐẠT |
+| **Tổng** | | **529** | | |
 
-### 3.2. Test instrumented Android — 29 test
+### 3.2. Test instrumented Android — 35 test
 
 | Nhóm | Lớp test | Số test | Nội dung kiểm tra chính | Kết quả |
 |---|---|---|---|---|
@@ -79,13 +94,15 @@ Cột "Kết quả" lấy từ lần chạy ở Mục 2. Tên từng test nằm 
 | Kéo dữ liệu trên Room thật | `SyncPullerRoomTest` | 2 | Lô hợp lệ lưu đủ và đẩy con trỏ cùng lúc; lô có bản ghi hỏng không ghi gì và giữ nguyên con trỏ | ĐẠT |
 | Kho token mã hoá | `EncryptedTokenStoreTest` | 2 | Lưu và đọc lại token; xoá token | ĐẠT |
 | Theo dõi kết nối mạng | `NetworkObserverTest` | 1 | Khởi tạo không lỗi và có `LiveData` trạng thái mạng | ĐẠT |
-| **Tổng** | | **29** | | |
+| Ảnh hoá đơn tạm (TN-2) | `ReceiptImageStoreInstrumentedTest` | 2 | Tạo tệp `receipt_*.jpg` trong `cache/receipts` và URI có authority của FileProvider; xoá từng tệp và xoá tất cả thì thư mục rỗng | ĐẠT |
+| Cấu hình theo người dùng và đối số điền sẵn (TN-3, TN-5, TN-6, dùng chung) | `ReminderPreferencesInstrumentedTest`, `SyncPreferencesLastSuccessInstrumentedTest`, `RecurringSuggestionPreferencesInstrumentedTest`, `TransactionPrefillArgsInstrumentedTest` | 4 | Cấu hình nhắc nhở, mốc đồng bộ thành công (độc lập với con trỏ kéo và lỗi cuối) và danh sách gợi ý đã bỏ qua tách biệt theo từng người dùng, về mặc định sau khi dọn; `toBundle` đọc lại đúng giá trị theo hằng số khoá | ĐẠT |
+| **Tổng** | | **35** | | |
 
-### 3.3. Test backend — 379 test
+### 3.3. Test backend — 393 test
 
 | Nhóm | File test (`backend/app/tests`) | Số test | Nội dung kiểm tra chính | Kết quả |
 |---|---|---|---|---|
-| Bảo mật JWT và cách ly dữ liệu | `test_security` (3), `test_security_jwt_all_endpoints` (74), `test_security_jwt_http` (8), `test_security_user_isolation` (27), `test_sync_expired_token` (2) | 114 | Token hợp lệ, hết hạn, sai chữ ký; token giả (khoá khác, sửa payload, `alg=none`, ký HS256), thiếu `sub`, thiếu header Authorization trên cả 18 endpoint; `user_id` do client gửi không bao giờ tới database; mỗi endpoint chỉ đọc dữ liệu của chính người gọi; hết hạn giữa lúc đồng bộ rồi thử lại với token mới | ĐẠT |
+| Bảo mật JWT và cách ly dữ liệu | `test_security` (3), `test_security_jwt_all_endpoints` (78), `test_security_jwt_http` (8), `test_security_user_isolation` (28), `test_sync_expired_token` (2) | 119 | Token hợp lệ, hết hạn, sai chữ ký; token giả (khoá khác, sửa payload, `alg=none`, ký HS256), thiếu `sub`, thiếu header Authorization trên cả 19 endpoint; `user_id` do client gửi không bao giờ tới database; mỗi endpoint chỉ đọc dữ liệu của chính người gọi; hết hạn giữa lúc đồng bộ rồi thử lại với token mới; endpoint xuất CSV nằm trong danh mục kiểm tra token và cách ly | ĐẠT |
 | Đồng bộ | `test_sync_endpoint` (10), `test_sync_all_tables` (9), `test_sync_service` (25), `test_sync_tombstone_duplicate` (7), `test_sync_categories_write` (7) | 58 | Đẩy/kéo cho 5 bảng; bản mới hơn ghi đè; xoá mềm không hồi sinh; gửi trùng yêu cầu; ghi danh mục (danh mục hệ thống và của người khác bị từ chối, không làm hỏng cả lô) | ĐẠT |
 | Phân loại AI (TF-IDF + Naive Bayes) | `test_tfidf` (11), `test_naive_bayes` (13), `test_categorize_service` (8), `test_seed_dataset` (3) | 35 | Giá trị TF-IDF và Naive Bayes (có làm mượt Laplace) khớp kết quả tính tay; dùng model riêng khi có từ 10 mẫu huấn luyện trở lên, ngược lại dùng model mặc định; danh mục dự đoán phải nằm trong danh sách hợp lệ; tập seed không trùng tập kiểm tra | ĐẠT |
 | Sửa gợi ý và huấn luyện lại | `test_correction_endpoint` (3), `test_correction_service` (5), `test_retrain_endpoint` (3), `test_retrain_no_data` (2), `test_retrain_service` (2), `test_retrain_user_isolation` (2), `test_rate_limit` (4) | 21 | Lưu lần sửa đúng chủ giao dịch; giới hạn tần suất (chặn trong thời gian chờ, cho phép khi đúng bằng thời gian chờ); khoá chống chạy đồng thời; 400 khi chưa có dữ liệu; model của 2 người dùng độc lập | ĐẠT |
@@ -93,7 +110,8 @@ Cột "Kết quả" lấy từ lần chạy ở Mục 2. Tên từng test nằm 
 | Dự báo | `test_forecast` (17), `test_forecast_endpoint` (4) | 21 | Làm mượt cấp số mũ hệ số 0,3; chuỗi thu − chi theo tuần (giờ Việt Nam); dưới 4 tuần trọn vẹn thì "chưa đủ dữ liệu"; chọn tháng; từ chối định dạng tháng sai | ĐẠT |
 | Nhập nhanh và Gemini dự phòng | `test_nl_parser` (38), `test_parse_nl_endpoint` (10), `test_gemini_fallback` (28), `test_validation_service` (26) | 102 | Tách câu và nhận diện số tiền; khớp từ khoá với danh mục; chỉ gọi Gemini khi mọi phần đều dưới ngưỡng tin cậy và `allow_gemini = true`; lỗi gọi Gemini (mã 4xx/5xx, mất mạng, quá thời gian, phản hồi không phải JSON) coi là không khả dụng và trả `AI_BUSY`; kiểm tra schema và danh mục hợp lệ của kết quả Gemini | ĐẠT |
 | Quyền ghi danh mục, giới hạn body, định dạng lỗi | `test_category_service` (5), `test_request_size_limit` (2), `test_validation_error_format` (1) | 8 | Danh mục của chính mình hợp lệ, danh mục hệ thống hoặc của người khác bị từ chối; body trong 1 MB được nhận, vượt 1 MB bị từ chối; lỗi trả về theo định dạng chung | ĐẠT |
-| **Tổng** | | **379** | | |
+| Xuất CSV (Ngày 57) | `test_export` (9) | 9 | Tệp CSV chỉ có BOM và dòng tiêu đề khi chưa có giao dịch; giờ Việt Nam và nhãn tiếng Việt; dòng thu nhập và thiếu phương thức thanh toán; nhãn danh mục chưa phân loại hoặc đã xoá; ghi chú có dấu phẩy được đặt trong dấu nháy; chặn lần xuất thứ hai của cùng người dùng trong thời gian chờ, theo từng người dùng và hết hạn; endpoint trả CSV của đúng người gọi | ĐẠT |
+| **Tổng** | | **393** | | |
 
 ## 4. Kiểm thử hiệu năng (Master Plan Mục 19.8)
 
@@ -174,14 +192,14 @@ Kết quả "ĐẠT" của các dòng có test tự động nghĩa là test đó
 | E10 | Sửa quy tắc định kỳ không đổi giao dịch đã sinh; xoá mẫu không xoá giao dịch đã sinh; xoá giao dịch đã sinh không sinh lại | `RecurringTransactionWorkerTest`: `editingRecurrenceRuleAfterInstanceGenerated_doesNotChangePastInstance`, `softDeletingTemplate_stopsGeneratingNewInstances_butKeepsAlreadyGeneratedOnes`, `deletingGeneratedInstance_doesNotRegenerateOnNextWorkerRun`; trên Room thật: `RecurringTransactionWorkerRoomTest` (3 test) | ĐẠT |
 | E11 | Mục tiêu: đã đạt, đã vượt, đến hạn chưa đạt, chia không hết (làm tròn lên); đã đạt nhưng giảm số tiền thì quay lại đang thực hiện | `CalculateGoalRequiredMonthlyUseCaseTest` (6 test), `GoalStatusUseCaseTest.execute_currentReducedBelowTargetAfterAchieved_returnsActiveAgain` | ĐẠT |
 | E12 | Thống kê: danh sách rỗng hoặc `null`; thu bằng 0 không chia cho 0; loại giao dịch đã xoá | `AggregateAnalyticsUseCaseTest.execute_emptyList_returnsZeroedSummaryWithoutCrash`, `execute_nullList_...`, `execute_savingsRate_zeroIncome_doesNotDivideByZero`, `execute_excludesDeletedTransactions` | ĐẠT |
-| E13 | Kiểm tra dữ liệu nhập tại biên: số tiền 0, âm, vượt giới hạn, đúng giới hạn; ghi chú đúng 500 ký tự và vượt 500; ngày quá xa | `FormValidatorTest` (28 test) | ĐẠT |
+| E13 | Kiểm tra dữ liệu nhập tại biên: số tiền 0, âm, vượt giới hạn, đúng giới hạn; ghi chú đúng 500 ký tự và vượt 500; ngày quá xa | `FormValidatorTest` (33 test) | ĐẠT |
 | E14 | Danh mục hệ thống không được sửa/xoá; trùng tên và loại với danh mục hệ thống; tên rỗng; tên dài hơn 50 ký tự; ghi danh mục của người khác qua đồng bộ | `CategoryUseCaseTest` (14 test), `test_category_service` (5 test), `test_sync_categories_write` (7 test); Room: `AppDatabaseTest.category_exactDuplicateNameAndType_throwsConstraintException` | ĐẠT |
 | E15 | Kéo dữ liệu: hơn 500 bản ghi (lặp theo con trỏ), đúng 500 bản ghi, 501 bản ghi cùng thời gian cập nhật (dừng khi 2 lần trả cùng tập), lỗi giữa chừng giữ con trỏ lô trước, lô có bản ghi hỏng không ghi gì | `SyncPullerTest` (23 test), `SyncPullerRoomTest` (2 test) | ĐẠT |
 | E16 | Xung đột: `updated_at` khác nhau thì bản mới thắng ở cả hai thứ tự đến; trùng `updated_at` thì giữ bản đã lưu; bản xoá không hồi sinh; gửi trùng yêu cầu không tạo bản ghi thứ hai | `SyncPullerTest.upsertBatch_differentUpdatedAt_newerWinsInEitherArrivalOrder`, `upsertBatch_sameUpdatedAt_firstStoredVersionWinsAndLaterOneNeverOverwrites`; backend `test_sync_tombstone_duplicate` (7 test) | ĐẠT |
 | E17 | Token hết hạn giữa lúc đồng bộ; nhiều yêu cầu cùng gặp 401 chỉ làm mới token 1 lần | `AuthAuthenticatorTest.authenticate_manyConcurrent401_refreshesExactlyOnce`, `authenticate_expiredToken_refreshesOnceAndRetriesWithNewToken`; backend `test_sync_expired_token` (2 test) | ĐẠT |
 | E18 | Đăng xuất: không còn dữ liệu chờ, còn dữ liệu chờ khi mất mạng, đồng bộ lần cuối quá thời gian chờ, thành công một phần, "Vẫn đăng xuất", huỷ | `LogoutUseCaseTest` (7 test) | ĐẠT |
-| E19 | Token giả mạo trên cả 18 endpoint: hết hạn, ký bằng khoá khác, sai định dạng, thiếu header; token `alg=none`, ký HS256, sửa payload, thiếu `sub` | `test_security_jwt_all_endpoints` (74 test), `test_security_jwt_http` (8 test), `test_security` (3 test) | ĐẠT |
-| E20 | Cách ly người dùng: `user_id` do client gửi không tới database ở cả 18 endpoint; sửa gợi ý trên giao dịch của người khác bị từ chối | `test_security_user_isolation` (27 test), `test_correction_endpoint.test_correction_is_rejected_when_transaction_belongs_to_another_user` | ĐẠT |
+| E19 | Token giả mạo trên cả 19 endpoint: hết hạn, ký bằng khoá khác, sai định dạng, thiếu header; token `alg=none`, ký HS256, sửa payload, thiếu `sub` | `test_security_jwt_all_endpoints` (78 test), `test_security_jwt_http` (8 test), `test_security` (3 test) | ĐẠT |
+| E20 | Cách ly người dùng: `user_id` do client gửi không tới database ở cả 19 endpoint; sửa gợi ý trên giao dịch của người khác bị từ chối | `test_security_user_isolation` (28 test), `test_correction_endpoint.test_correction_is_rejected_when_transaction_belongs_to_another_user` | ĐẠT |
 | E21 | Body yêu cầu vượt 1 MB; thiếu trường bắt buộc | `test_request_size_limit` (2 test), `test_validation_error_format` (1 test) | ĐẠT |
 | E22 | `/retrain`: bị chặn trong thời gian chờ (429), cho phép khi đúng bằng thời gian chờ, 2 yêu cầu đồng thời chỉ 1 thành công (409), chưa có dữ liệu huấn luyện (400) | `test_retrain_endpoint` (3), `test_rate_limit` (4), `test_retrain_service` (2), `test_retrain_no_data` (2); demo thật Ngày 27: 2 yêu cầu đồng thời ra `[200, 409]`, gọi ngay sau ra 429 (`backend/docs/ngay27-demo-noi-bo-sprint3.md`) | ĐẠT |
 | E23 | "Chưa đủ dữ liệu": phát hiện bất thường dưới 5 mẫu; dự báo dưới 4 tuần trọn vẹn | `test_anomaly_stats.test_fewer_than_five_samples_is_insufficient_data_for_high_amount`, `test_anomaly_endpoint.test_anomaly_returns_insufficient_data_for_new_category`, `test_forecast.test_three_complete_weeks_is_insufficient_data`, `test_four_complete_weeks_is_enough` | ĐẠT |
@@ -254,7 +272,7 @@ Nguồn: `backend/docs/ngay51-ket-qua-regression-va-ban-release.md` (mục 2 c�
 | 19.1 | Dự báo: công thức thu − chi đúng, cả thu và chi được tính | `test_forecast` (17), `test_forecast_endpoint` (4) | ĐẠT |
 | 19.1 | Phân tích câu nhập nhanh: tách câu, nhận diện tiền | `test_nl_parser` (38) | ĐẠT |
 | 19.1 | Thống kê: 4 loại thống kê trên tập biết trước, trường hợp rỗng | `AggregateAnalyticsUseCaseTest` (9) | ĐẠT |
-| 19.1 | Kiểm tra hợp lệ dữ liệu nhập: từng quy tắc | `FormValidatorTest` (28) | ĐẠT |
+| 19.1 | Kiểm tra hợp lệ dữ liệu nhập: từng quy tắc | `FormValidatorTest` (33) | ĐẠT |
 | 19.2 | Room DAO với Repository (5 bảng, lọc `is_deleted`) | `AppDatabaseTest` (18) | ĐẠT |
 | 19.2 | FastAPI với Postgres (upsert, tie-breaker, tombstone, 5 bảng) | `test_sync_*` (pool giả) và 3 script ở Mục 6.1 (Postgres thật) | ĐẠT |
 | 19.2 | Luồng đăng nhập đầu cuối | `AuthAuthenticatorTest`, `AuthManagerTest`; Ngày 37 A1, D4; Ngày 51 C1; Ngày UI-7 R1 | ĐẠT |
@@ -297,9 +315,76 @@ Nguồn: `backend/docs/ngay51-ket-qua-regression-va-ban-release.md` (mục 2 c�
 | Hiệu năng backend | Đo 1 lần ở Ngày 50, từ máy cá nhân tới Render (gồm độ trễ mạng); không phải load test |
 | Phạm vi đo hiệu năng Room | Đo trên emulator, bản debug, chưa gồm thời gian vẽ giao diện; chưa đo trên máy thật |
 | Thời gian huấn luyện lại | Đo từ máy cá nhân tới Supabase, chưa đo trực tiếp trên Render |
+| Email đặt lại mật khẩu (TN-1) | Không đạt ngày 26/11/2026 vì email chỉ có liên kết, không có mã 6 chữ số (CXM-01, rủi ro R4); kế hoạch chạy lại TN1-M03 trên bản release ở DP-27-V1 |
+| Đo OCR (CXM-07) | Số liệu ở Mục 12.3; 8 hoá đơn của Vương chưa có trong tệp kết quả |
+| Kết quả thủ công TN-4, TN-6 | Chưa có kết quả TN4-M01..M04, TN6-M01..M05 trong kho mã tại DP-26 |
+| Hồi quy còn lại | TNX-R04 lần cuối, TNX-R05 (DP-27-L1) và TNX-R06 (DP-28) chưa chạy |
+| Phần DP-24-V1 của Vương | Chưa hợp nhất vào dev tại DP-26 (Vương chưa tới DP-24); chạy lại ở DP-27-L2 |
 
 ## 11. Kết luận
 
 Ngày 02/11/2026 trên commit `ee8d8b1`, bộ test tự động gồm 817 test chạy như sau: unit test Android 409/409 đạt, test instrumented 27/29 đạt và Backend 379/379 đạt. Các trường hợp biên của Ngày 49 và của các Sprint trước (Mục 5) đều có test hoặc bằng chứng đạt. Đồng bộ dữ liệu đạt 35/35 case chức năng và 25/25 case phức tạp trên local và Render (Mục 6), hồi quy Sprint UI và bản release R8 đạt (Mục 7).
 
 Hiệu năng Backend đạt (lần đo chậm nhất 2793.2 ms, dưới 3 giây). Hiệu năng Room ở lần đo riêng Ngày 55: ĐẠT, trung vị lớn nhất 82.9 ms, dưới 100 ms; tuy nhiên lần chạy full cùng ngày KHÔNG ĐẠT ở 2 phép đo (`getAll` 5.000 dòng 156.2 ms, lọc danh mục + khoảng ngày 161.7 ms), nên 2 test instrumented lỗi ở Mục 2. Kết quả Room dao động giữa các lần chạy (Ngày 53 vượt ngưỡng), số liệu và đánh giá ở Mục 4.
+
+Ngày 06/12/2026 (DP-26) trên commit `dbfd0c4`, bộ test tự động gồm 957 test chạy như sau: unit test Android 529/529 đạt, test instrumented 35/35 đạt (gồm 3 test hiệu năng Room) và Backend 393/393 đạt. 38 ca thủ công và phép đo OCR của 6 tính năng bổ sung ghi ở Mục 12; các hạng mục chưa chạy hoặc chưa đạt nằm ở Mục 10.
+
+## 12. Kiểm thử 6 tính năng bổ sung
+
+Nguồn: `docs/DP_03_KE_HOACH_KIEM_THU.md` (mã test) và các tệp kết quả: `docs/TN1_KET_QUA_XAC_MINH_SUPABASE.md`, `docs/TN2_TN5_KET_QUA_XAC_MINH.md`, `docs/TN2_KET_QUA_DO_OCR.md`. Test thủ công không cộng vào số test tự động ở Mục 2.
+
+### 12.1. Test tự động theo tính năng
+
+Số hàm `@Test` của 6 tính năng, đếm theo mã test trong Javadoc (`TN<số>-U`, `TN<số>-I`); lần chạy ở Mục 2.
+
+| Nhóm | Unit (kế hoạch DP_03) | Unit (thực tế) | Instrumented (kế hoạch) | Instrumented (thực tế) | Kết quả |
+|---|---|---|---|---|---|
+| TN-1 Quên và đổi mật khẩu | 15 | 16 | 0 | 0 | ĐẠT |
+| TN-2 Quét hoá đơn | 24 | 24 | 2 | 2 | ĐẠT |
+| TN-3 Nhắc nhở | 13 | 13 | 1 | 1 | ĐẠT |
+| TN-4 So sánh chi tiêu và gợi ý ngân sách | 16 | 16 | 0 | 0 | ĐẠT |
+| TN-5 Làm mới và đồng bộ | 9 | 9 | 1 | 1 | ĐẠT |
+| TN-6 Gợi ý giao dịch định kỳ | 29 | 29 | 1 | 1 | ĐẠT |
+| Dùng chung (TNX) | 8 | 8 | 1 | 1 | ĐẠT |
+| **Tổng** | **114** | **115** | **6** | **6** | |
+
+TN-1 thực tế nhiều hơn kế hoạch 1 hàm vì mã `TN1-U15` được viết thành 2 hàm (a) và (b) trong `ChangePasswordViewModelTest`.
+
+Cột "Kết quả" là `ĐẠT` khi lần chạy ở Mục 2 không có test lỗi thuộc nhóm đó.
+
+### 12.2. Kiểm thử thủ công (38 ca TN*-M)
+
+| Nhóm | Số ca | Ngày chạy, người chạy | Kết quả | Nguồn |
+|---|---|---|---|---|
+| TN-1 (TN1-M01..M08) | 8 | 26/11/2026, Vương | 5 đạt; không đạt M01, M03, M04: email đặt lại mật khẩu chỉ có liên kết, không có mã 6 chữ số (khớp CXM-01, rủi ro R4) | `TN1_KET_QUA_XAC_MINH_SUPABASE.md` mục 8 |
+| TN-2 (TN2-M01..M08) | 8 | 18/11/2026 (M01, M02, M05) và 26/11/2026 (M03, M04, M06, M07, M08), Long | 8 đạt | `TN2_TN5_KET_QUA_XAC_MINH.md` |
+| TN-3 (TN3-M01..M08) | 8 | 01/12/2026, Long | 8 đạt | `TN2_TN5_KET_QUA_XAC_MINH.md` |
+| TN-4 (TN4-M01..M04) | 4 | Chưa có | Chưa có kết quả trong kho mã tại DP-26 | `TN1_KET_QUA_XAC_MINH_SUPABASE.md` |
+| TN-5 (TN5-M01..M05) | 5 | 26/11/2026, Long | 5 đạt | `TN2_TN5_KET_QUA_XAC_MINH.md` |
+| TN-6 (TN6-M01..M05) | 5 | Chưa có | Chưa có kết quả trong kho mã tại DP-26 | `TN1_KET_QUA_XAC_MINH_SUPABASE.md` |
+
+### 12.3. Đo OCR trên hoá đơn thật (TN2-Q01, CXM-07)
+
+Nguồn: `docs/TN2_KET_QUA_DO_OCR.md` mục 3 và mục 4. Số liệu thô, không phải cam kết cho người dùng cuối và không đặt ngưỡng đạt hay không đạt. Số bên dưới là của n = 10 hoá đơn của Long (8 hoá đơn của Vương chưa có trong tệp kết quả).
+
+| Chỉ tiêu | Số hoá đơn đúng | Số hoá đơn sai | Không đọc được hoặc không có | Tổng số hoá đơn đo |
+|---|---|---|---|---|
+| Tổng tiền | 7 | 2 | 1 | 10 |
+| Ngày | 3 | 0 | 7 | 10 |
+| Tên cửa hàng (đúng) | 1 | 8 | 1 | 10 |
+| Tên cửa hàng (chấp nhận được) | 2 | 7 | 1 | 10 |
+| Dấu tiếng Việt (giữ) | 5 | 0 | 5 | 10 |
+| Có cảnh báo chưa chắc chắn | 3 | 7 | — | 10 |
+
+Thời gian từ lúc chọn ảnh đến lúc form Thêm giao dịch mở: nhỏ nhất 4.75 giây, lớn nhất 17.34 giây, trung vị 10.16 giây (10 giá trị, không gồm lần quét đầu sau khi cài). Quy ước xếp cột và lỗi điển hình theo nhóm hoá đơn ở tệp nguồn. CXM-07 còn mở.
+
+### 12.4. Hồi quy (TNX-R01..R06)
+
+| Mã | Nội dung | Kết quả | Ghi chú |
+|---|---|---|---|
+| TNX-R01 | Unit test Android | 529 test, 0 lỗi, ĐẠT (DP-26, 06/12/2026) | Mục 2 |
+| TNX-R02 | Test instrumented | 35 test, 0 lỗi, ĐẠT (gồm 3 test hiệu năng Room, DP-26, 06/12/2026) | Mục 2 và Mục 4 |
+| TNX-R03 | Backend pytest | 393 test, 0 lỗi, ĐẠT (DP-26, 06/12/2026) | Mục 2 |
+| TNX-R04 | Build release R8 và 6 tính năng | Lần 1 (DP-23-L1, 03/12/2026): ĐẠT sau khi thêm 3 dòng `-keep` cho `CommonComponentRegistrar`, `TextRegistrar`, `VisionCommonRegistrar` trong `proguard-rules.pro`. DP-25-V1: chưa có biên bản trong kho mã; DP-27-L1: chưa chạy | `TN2_TN5_KET_QUA_XAC_MINH.md` mục "Kết quả build release R8 lần 1" |
+| TNX-R05 | Hồi quy luồng cốt lõi | Chưa chạy (chạy ở DP-27-L1) | |
+| TNX-R06 | Diễn tập demo | Chưa chạy (chạy ở DP-28-L1 và DP-28-V1) | |
