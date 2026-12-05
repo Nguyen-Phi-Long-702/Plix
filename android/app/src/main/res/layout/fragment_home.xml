@@ -39,6 +39,60 @@
             android:paddingHorizontal="@dimen/spacing_16"
             android:paddingTop="@dimen/spacing_16"
             android:paddingBottom="@dimen/home_content_bottom_padding">
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardRecurringSuggestion"
+                style="@style/Widget.Plix.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_12"
+                android:visibility="gone"
+                app:contentPadding="@dimen/spacing_16">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/textRecurringSuggestionTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Tạo giao dịch định kỳ?"
+                        android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
+
+                    <TextView
+                        android:id="@+id/textRecurringSuggestionDetail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_4"
+                        android:textAppearance="@style/TextAppearance.Plix.Body" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:gravity="end"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/buttonDismissRecurring"
+                            style="@style/Widget.Plix.Button.Text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:text="Bỏ qua" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/buttonCreateRecurring"
+                            style="@style/Widget.Plix.Button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/spacing_8"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:text="Tạo" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
                 android:layout_width="match_parent"
