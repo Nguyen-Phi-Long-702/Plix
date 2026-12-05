@@ -318,7 +318,7 @@ Nguồn: `backend/docs/ngay51-ket-qua-regression-va-ban-release.md` (mục 2 c�
 | Email đặt lại mật khẩu (TN-1) | Không đạt ngày 26/11/2026 vì email chỉ có liên kết, không có mã 6 chữ số (CXM-01, rủi ro R4); kế hoạch chạy lại TN1-M03 trên bản release ở DP-27-V1 |
 | Đo OCR (CXM-07) | Số liệu ở Mục 12.3; 8 hoá đơn của Vương chưa có trong tệp kết quả |
 | Kết quả thủ công TN-4, TN-6 | Chưa có kết quả TN4-M01..M04, TN6-M01..M05 trong kho mã tại DP-26 |
-| Hồi quy còn lại | TN-6 trên bản release (chưa nối vào Trang chủ trong dev, chạy ở DP-27-L2) và TNX-R06 (DP-28) chưa chạy |
+| Hồi quy còn lại | TN-6 trên bản release (chưa nối vào Trang chủ trong dev, chạy ở DP-27-L2); TNX-R06: phần của Long đã chạy ở DP-28-L1 (05/12/2026), phần của Vương (DP-28-V1) chưa có biên bản trong kho mã |
 | Phần DP-24-V1 của Vương | Chưa hợp nhất vào dev tại DP-26 (Vương chưa tới DP-24); chạy lại ở DP-27-L2 |
 
 ## 11. Kết luận
@@ -387,4 +387,4 @@ Thời gian từ lúc chọn ảnh đến lúc form Thêm giao dịch mở: nh�
 | TNX-R03 | Backend pytest | 393 test, 0 lỗi, ĐẠT (DP-26, 06/12/2026) | Mục 2 |
 | TNX-R04 | Build release R8 và 6 tính năng | Lần 1 (DP-23-L1, 03/12/2026): ĐẠT sau khi thêm 3 dòng `-keep` cho `CommonComponentRegistrar`, `TextRegistrar`, `VisionCommonRegistrar` trong `proguard-rules.pro`. DP-25-V1: chưa có biên bản trong kho mã. Lần cuối (DP-27-L1, 05/12/2026): ĐẠT, `assembleRelease` thành công, ca chính của TN-2, TN-3, TN-5 đạt; TN-1 (TN1-M07, phần R8 của TN1-M03) và TN-4 (TN4-M01, TN4-M03) đạt; TN-6 (chưa nối vào Trang chủ trong dev, chạy ở DP-27-L2), không có lỗi R8 trong logcat | `TN2_TN5_KET_QUA_XAC_MINH.md` mục "Kết quả build release R8 lần 1" và mục "Kết quả build release R8 lần cuối và hồi quy luồng cốt lõi" |
 | TNX-R05 | Hồi quy luồng cốt lõi | ĐẠT (DP-27-L1, 05/12/2026): đăng ký, đăng nhập, thêm/sửa/xoá giao dịch, ngân sách, mục tiêu, đồng bộ, đăng xuất theo Master Plan 18.5 chạy đúng, không crash | `TN2_TN5_KET_QUA_XAC_MINH.md` mục "Kết quả build release R8 lần cuối và hồi quy luồng cốt lõi" |
-| TNX-R06 | Diễn tập demo | Chưa chạy (chạy ở DP-28-L1 và DP-28-V1) | |
+| TNX-R06 | Diễn tập demo | Phần của Long (DP-28-L1, 05/12/2026): ĐẠT, chạy trọn `docs/KICH_BAN_DEMO.md` một lần trên bản release, không có lỗi chặn; phần của Vương (DP-28-V1): chưa có biên bản trong kho mã | `TN2_TN5_KET_QUA_XAC_MINH.md` mục "Kết quả diễn tập demo (DP-28-L1, TNX-R06)" |
