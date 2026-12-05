@@ -54,10 +54,15 @@
 | B6, B7 không dùng được AI/dự báo | Máy đang mất mạng (các tính năng này cần mạng); bật lại mạng |
 | Dưới banner ở B5 có dòng "Kết quả có thể chưa tính giao dịch mới nhất đang chờ đồng bộ" | Bình thường: giao dịch ở B4 chưa kịp đồng bộ. Đợi vài giây giữa B4 và B5 thì dòng này không hiện |
 | B11 báo phải đợi N phút | Đã huấn luyện trong vòng 1 giờ qua; có thể dùng chính thông báo này để minh hoạ giới hạn tần suất |
+| Lần quét hoá đơn đầu tiên trên máy chậm, form mở ra trống hoặc hiện nút **Nhập tay** | Mô hình đọc chữ do Google Play services tải về ở lần dùng đầu (cần mạng, xem `docs/HUONG_DAN_TRIEN_KHAI.md` mục 4.3). Làm bước C7 trước giờ demo; nếu gặp trong lúc demo thì quét lại, nếu vẫn trống thì bấm **Nhập tay** và nói rõ máy chưa tải xong mô hình đọc chữ |
+| B6a đọc sai số tiền, ngày hoặc tên cửa hàng | Plix chỉ điền sẵn để người dùng kiểm tra, không tự lưu; trên hoá đơn thật có tờ đọc sai (`docs/TN2_KET_QUA_DO_OCR.md`). Dùng đúng bản in HD1, chụp thẳng, đủ sáng, không chói; hoặc bấm **Chọn từ thư viện** và chọn ảnh HD1 đã để sẵn ở C7 |
+| B13a chưa thấy thông báo sau giờ đã đặt | Giờ nhắc có thể trễ vài phút tuỳ hệ thống (dòng ghi chú ở **Cài đặt**). Nếu **Cài đặt** hiện banner "Plix chưa được cấp quyền hiển thị thông báo..." thì cấp quyền, rồi chạm lại dòng giờ ở **Nhắc ghi chép hằng ngày** và đặt giờ hiện tại cộng 2 phút |
+| B10b báo "Không thể đồng bộ lúc này, thử lại sau" | Lượt đồng bộ trước đó gặp lỗi và đang chờ thử lại (ví dụ backend Render vừa khởi động lại); dữ liệu vẫn an toàn trên máy và lượt chờ sẽ tự chạy. Làm nóng backend như C1, đợi một lúc rồi kéo lại |
+| B10c hiện "Đồng bộ lần cuối: chưa có" | Tài khoản chưa có lần đồng bộ thành công nào trên máy (ví dụ vừa đăng nhập lại, chưa đồng bộ xong); đợi biểu tượng đồng bộ ngừng quay hoặc làm B10b rồi mở lại hộp thoại |
 
 ## 4. Dọn dẹp sau mỗi lần diễn tập hoặc demo
 
 1. Xoá 6 giao dịch kịch bản đã tạo (biểu tượng **Xoá giao dịch** → **Xoá**): `trà sữa` 45.000, `cà phê` 5.000, `ăn tối nhà hàng` 2.500.000, `phở` 50.000, `grab` 35.000, `cơm trưa` 40.000.
 2. Xoá danh mục **Du lịch**; xoá ngân sách tổng và mục tiêu **Mua laptop mới** (biểu tượng **Xoá ngân sách**, **Xoá mục tiêu**).
 3. Trên máy tính, chạy lại script nạp dữ liệu (`python -m scripts.seed_demo_data` trong `backend`) để khôi phục danh mục **Thú cưng**, tên **Quà tặng** và làm mới ngày giờ dữ liệu.
-4. Trên app: **Đăng xuất** rồi **Đăng nhập** lại tài khoản demo để kéo dữ liệu đã khôi phục.
+4. Trên app: **Đăng xuất** rồi **Đăng nhập** lại tài khoản demo để kéo dữ liệu đã khôi phục. Bước này cũng đặt 3 công tắc **Nhắc nhở** (đã bật ở B11a) về tắt vì cấu hình nhắc nhở được xoá khi đăng xuất.
