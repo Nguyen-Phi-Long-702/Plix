@@ -151,7 +151,7 @@ public class HomeFragment extends Fragment {
         return label + ": " + candidate.consecutiveMonths + " tháng liên tiếp, khoảng "
                 + formatCurrency(candidate.amount) + " vào ngày " + candidate.dayOfMonth;
     }
-    
+
     @Override
     public void onDestroyView() {
         swipeRefresh.removeCallbacks(refreshTimeoutRunnable);
