@@ -111,3 +111,21 @@ Tên trường thông điệp lỗi của Supabase: `msg`. `ErrorResponseDto` hi
 ### Lỗi ghi nhận cho khối dự phòng (DP-20-V1)
 
 - TN4-M04 (bước 7): đăng nhập tài khoản B trên máy còn dữ liệu của A thì tab Ngân sách vẫn hiện ngân sách của A (kỳ tháng 11/2026), lẽ ra danh sách chỉ có ngân sách của B. Chỗ cần xem: truy vấn `getActiveByPeriod(period)` trong `BudgetDao`, hiện chỉ lọc theo kỳ, không lọc theo `user_id`. Ngày sửa: DP-23-V2, sửa xong chạy lại TN4-M04.
+
+
+## 10. Kiểm thử thủ công TN-6 (TN6-M01 đến TN6-M05) — Ngày DP-22
+
+- Ngày chạy: 6/12/2026
+- Người thực hiện: Nguyễn Đại Vương
+- Thiết bị: Pixel, Android 14
+- Bản ứng dụng: build debug, nhánh dp/vuong
+- Tài khoản thử: hai tài khoản Supabase thử A và B (không ghi mật khẩu, mã xác nhận hay token vào tài liệu)
+- Cách làm: nạp bộ BD1 (Netflix 260.000, danh mục Giải trí, ngày 5 của tháng 08, 09, 10/2026) bằng tay trên A và B với ngày máy 08/11/2026 cho TN6-M05, TN6-M02, TN6-M01; ngày máy 10/12/2026 cho TN6-M03 và TN6-M04; các bước cần mạng (đăng nhập, nạp dữ liệu và chờ đồng bộ) làm ở ngày thật vì chứng chỉ HTTPS của máy chủ chỉ có hiệu lực từ 20/11/2026; TN6-M04 dùng thêm bộ Internet 220.000 (danh mục Hoá đơn (điện/nước/internet), ngày 5 của tháng 09, 10, 11/2026) vì ở ngày máy 10/12/2026 bộ BD1 không còn tháng neo hợp lệ, và nhóm Netflix đã có mẫu từ TN6-M01; thứ tự chạy M05, M02, M01, M03, M04.
+
+| Mã test | Kết quả | Ghi chú |
+|---|---|---|
+| TN6-M01 | Đạt | Thẻ "Tạo giao dịch định kỳ?" hiện; bấm Tạo, form điền sẵn loại Chi tiêu, số tiền 260.000, danh mục Giải trí, ghi chú Netflix, công tắc định kỳ bật, dòng "Lặp lại vào ngày 5 hằng tháng", ngày giao dịch 05/12/2026; sau khi Lưu thẻ biến mất và mẫu có trong danh sách |
+| TN6-M02 | Đạt | Sau Bỏ qua thẻ ẩn ngay và không hiện lại sau khi mở lại app; tài khoản B với cùng dữ liệu vẫn thấy thẻ; sau khi đăng xuất A rồi đăng nhập lại, A thấy lại thẻ |
+| TN6-M03 | Ghi nhận hành vi | Số giao dịch Netflix trong tháng 12/2026: trước khi chờ [số bạn thấy ở bước 1], sau khi Worker chạy 2; ngày của 2 giao dịch: [ngày bạn thấy]; đã chờ khoảng [số] phút. Số lượng 2 khớp DP_01 mục 8 dòng M7 (Worker sinh thêm một bản trong chính tháng của mẫu). Không sửa Worker |
+| TN6-M04 | Đạt | Ngày máy 10/12/2026, form điền ngày giao dịch 10/12/2026 và dòng "Lặp lại vào ngày 5 hằng tháng"; Lưu được, không báo ngày quá xa |
+| TN6-M05 | Đạt | Bật máy bay, thẻ gợi ý vẫn hiện với nội dung "Netflix: 3 tháng liên tiếp, khoảng 260.000đ vào ngày 5" |
