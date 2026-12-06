@@ -320,6 +320,8 @@ Nguồn: `backend/docs/ngay51-ket-qua-regression-va-ban-release.md` (mục 2 c�
 | Kết quả thủ công TN-4, TN-6 | Chưa có kết quả TN4-M01..M04, TN6-M01..M05 trong kho mã tại DP-26 |
 | Hồi quy còn lại | TN-6 trên bản release (chưa nối vào Trang chủ trong dev, chạy ở DP-27-L2); TNX-R06: phần của Long đã chạy ở DP-28-L1 (05/12/2026), phần của Vương (DP-28-V1) chưa có biên bản trong kho mã |
 | Phần DP-24-V1 của Vương | Chưa hợp nhất vào dev tại DP-26 (Vương chưa tới DP-24); chạy lại ở DP-27-L2 |
+| Diễn tập demo trên dữ liệu thử (DP-29-L1) | Lần diễn tập DP-28-L1 (05/12/2026) chạy trên tài khoản thử chưa có bộ dữ liệu seed chuẩn (`seed_demo_data.py` báo `forbidden` ở `demo-cat-thu-cung`, `demo-cat-qua-tang`) nên các bước C3, C4, C5, B5, B7, B8b, B8c chưa kiểm tra được trên dữ liệu demo chuẩn; không phải lỗi mã, không chặn, không sửa |
+| Nút Nhập nhanh (AI) khi mới tắt mạng (DP-29-L1) | Ở bước B10 của lần diễn tập DP-28-L1 (05/12/2026), nút chưa ẩn ngay trong 2 giây đầu sau khi tắt mạng; không chặn, không sửa |
 
 ## 11. Kết luận
 
