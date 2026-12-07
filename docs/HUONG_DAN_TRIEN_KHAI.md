@@ -51,6 +51,18 @@ Vào **Authentication** → phần cấu hình nhà cung cấp **Email**:
 - Email phải được bật.
 - Tắt **Confirm email**, rồi lưu. Lý do: khi đăng ký, ứng dụng lưu luôn `access_token` và `refresh_token` nhận được từ Supabase (`AuthManager`); nếu bật xác nhận email, Supabase không trả token lúc đăng ký và người dùng không vào được app.
 
+Mẫu email **Reset password** (cho chức năng Quên mật khẩu):
+
+Màn Quên mật khẩu của Plix cho người dùng nhập mã 6 chữ số nhận qua email (`ForgotPasswordViewModel`, `AuthManager.resetPasswordWithCode`), nên email "Reset password" của Supabase phải chứa mã `{{ .Token }}` chứ không chỉ chứa liên kết `{{ .ConfirmationURL }}`:
+
+1. Vào **Authentication**, mở phần mẫu email (**Email Templates**; tên mục có thể khác đôi chút tuỳ phiên bản giao diện), chọn mẫu **Reset password**.
+2. Trong nội dung thư, thêm dòng `Mã xác nhận (6 chữ số): {{ .Token }}` và bỏ `{{ .ConfirmationURL }}`, rồi lưu.
+3. Gửi thử từ màn Quên mật khẩu của app: email nhận được phải có mã 6 chữ số.
+
+Kết quả thực tế của project nhóm (CXM-01, `docs/TN1_KET_QUA_XAC_MINH_SUPABASE.md` mục 1): với nhà cung cấp SMTP mặc định của Supabase, nhóm không sửa được mẫu email này; email đến chỉ có liên kết, không có mã 6 chữ số. Vì vậy các ca TN1-M01, TN1-M03 và TN1-M04 (phần 2) không đạt (mục 8 cùng tài liệu): app gửi được yêu cầu quên mật khẩu và hiện bước nhập mã nhưng chưa đặt lại được mật khẩu bằng mã thật. Nhóm chưa thử cấu hình SMTP riêng (ngoài kế hoạch) nên chưa xác minh được rằng SMTP riêng sẽ cho sửa mẫu email.
+
+Hạn mức email (CXM-06, mục 6 của tài liệu trên): với SMTP mặc định, Supabase gửi tối đa 2 email mỗi giờ; gửi lại mã cho cùng một người dùng phải cách nhau 60 giây (app khoá nút "Gửi lại mã" 60 giây). Vượt hạn mức thì Supabase từ chối gửi (mã lỗi `over_email_send_rate_limit`, mục 7 của tài liệu trên).
+
 ### 2.4. Kiểm tra khoá ký JWT
 
 Backend chỉ chấp nhận JWT ký bằng thuật toán **ES256**, lấy khoá công khai từ địa chỉ JWKS của Supabase (`app/core/security.py`). Mở trong trình duyệt:
@@ -269,3 +281,4 @@ Thực hiện lần lượt, mỗi bước phải đạt rồi mới sang bướ
 | 4 | Chờ đồng bộ xong (biểu tượng đồng bộ ngừng quay), mở bảng `transactions` trong Table Editor của Supabase | Có dòng giao dịch vừa thêm |
 | 5 | Ở màn thêm giao dịch, nhập ghi chú "cà phê" và chờ vài giây (lần đầu sau khi Render ngủ có thể lâu hơn) | Hiện thẻ gợi ý danh mục "Ăn uống" |
 | 6 | Mở tab Thống kê | Màn hình hiển thị bình thường |
+| 7 | Ở màn Đăng nhập chạm "Quên mật khẩu?", nhập email của một tài khoản đã đăng ký, bấm "Gửi mã" | App sang bước nhập mã và email đến hộp thư. Email phải có mã 6 chữ số; nếu chỉ có liên kết thì xem lại mẫu email ở mục 2.3. Với SMTP mặc định chỉ gửi được 2 email mỗi giờ |
