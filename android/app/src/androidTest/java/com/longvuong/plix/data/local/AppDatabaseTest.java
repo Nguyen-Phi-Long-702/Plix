@@ -248,16 +248,46 @@ public class AppDatabaseTest {
         entity.isDeleted = false;
         database.budgetDao().insert(entity);
 
-        List<BudgetEntity> beforeDelete = getOrAwaitValue(database.budgetDao().getActiveByPeriod("2026-09"));
+        List<BudgetEntity> beforeDelete = getOrAwaitValue(database.budgetDao().getActiveByPeriod("user-1", "2026-09"));
         assertEquals(1, beforeDelete.size());
 
         entity.isDeleted = true;
         entity.updatedAt = 1735500100000L;
         database.budgetDao().update(entity);
 
-        List<BudgetEntity> afterDelete = getOrAwaitValue(database.budgetDao().getActiveByPeriod("2026-09"));
+        List<BudgetEntity> afterDelete = getOrAwaitValue(database.budgetDao().getActiveByPeriod("user-1", "2026-09"));
         assertEquals(0, afterDelete.size());
         assertNotNull(database.budgetDao().getById("budget-soft-delete"));
+    }
+
+    @Test
+    public void budget_activeByPeriod_returnsOnlyBudgetsOfGivenUser() throws InterruptedException {
+        BudgetEntity budgetOfUser1 = new BudgetEntity();
+        budgetOfUser1.id = "budget-user-1";
+        budgetOfUser1.userId = "user-1";
+        budgetOfUser1.period = "2026-11";
+        budgetOfUser1.limitAmount = 3000000;
+        budgetOfUser1.thresholdPercent = 80;
+        budgetOfUser1.updatedAt = 1735500000000L;
+        budgetOfUser1.syncStatus = "pending";
+        budgetOfUser1.isDeleted = false;
+        database.budgetDao().insert(budgetOfUser1);
+
+        BudgetEntity budgetOfUser2 = new BudgetEntity();
+        budgetOfUser2.id = "budget-user-2";
+        budgetOfUser2.userId = "user-2";
+        budgetOfUser2.period = "2026-11";
+        budgetOfUser2.limitAmount = 300000;
+        budgetOfUser2.thresholdPercent = 80;
+        budgetOfUser2.updatedAt = 1735500000000L;
+        budgetOfUser2.syncStatus = "pending";
+        budgetOfUser2.isDeleted = false;
+        database.budgetDao().insert(budgetOfUser2);
+
+        List<BudgetEntity> ofUser2 = getOrAwaitValue(database.budgetDao().getActiveByPeriod("user-2", "2026-11"));
+        assertEquals(1, ofUser2.size());
+        assertEquals("budget-user-2", ofUser2.get(0).id);
+        assertTrue(getOrAwaitValue(database.budgetDao().getActiveByPeriod("user-3", "2026-11")).isEmpty());
     }
 
     @Test

@@ -97,6 +97,17 @@ public class CalculateBudgetProgressUseCaseTest {
     }
 
     @Test
+    public void execute_ignoresTransactionsOfOtherUsers() {
+        List<TransactionEntity> transactions = new ArrayList<>();
+        transactions.add(transaction("expense", "sys_an_uong", 200000, START + 1000, false));
+        TransactionEntity ofOtherUser = transaction("expense", "sys_an_uong", 500000, START + 2000, false);
+        ofOtherUser.userId = "user-2";
+        transactions.add(ofOtherUser);
+        BudgetProgress progress = useCase.execute(budget(null, 1000000), transactions, START, END);
+        assertEquals(200000, progress.spentAmount);
+        assertEquals(20, progress.percent);
+    }
+    @Test
     public void periodStartAndEndAtMillis_coverWholeMonth() {
         long start = CalculateBudgetProgressUseCase.periodStartAtMillis("2026-02");
         long end = CalculateBudgetProgressUseCase.periodEndAtMillis("2026-02");

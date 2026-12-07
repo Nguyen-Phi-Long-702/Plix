@@ -29,6 +29,15 @@
 
 Ghi chú: trong lúc quét, Network Inspector còn thấy 1 request telemetry nội bộ của Google Play services/ML Kit (`datatransport`) tới `firebaselogging.googleapis.com`. Request này do thành phần của Google gửi, không phải mã của Plix; nhóm không kiểm soát và chưa kiểm tra nội dung của nó. Kết luận SEC-10 chỉ nói về mã của Plix: Plix không gửi ảnh hoá đơn đi.
 
+### Cách kiểm chứng SEC-08 và AUTH-16 cho quên và đổi mật khẩu (bổ sung ngày DP-23)
+
+Phạm vi: luồng Quên mật khẩu và Đổi mật khẩu (AUTH-14, AUTH-15, AUTH-16). Yêu cầu: không ghi log mật khẩu hoặc mã xác nhận, không lưu phiên đăng nhập khi đặt lại mật khẩu.
+
+| Nội dung | Kết quả | Bằng chứng |
+|---|---|---|
+| Không log mật khẩu, mã xác nhận, access token | Đạt | Tìm `Timber`, `Log.`, `println`, `printStackTrace` bằng `git grep` trong `presentation/auth` (có `ForgotPasswordViewModel.java`, `ForgotPasswordFragment.java`, `ChangePasswordViewModel.java`, `ChangePasswordFragment.java`), `core/auth/AuthManager.java` và `core/error/ErrorMapper.java`: không có kết quả. Kiểm chứng thực tế bằng TN1-M08 (26/11/2026, Pixel Android 14, bản debug): dùng `Select-String` với các mẫu password, token, otp, 123456, không có dòng nào chứa mật khẩu, mã hay access token thật (chi tiết ở `docs/TN1_KET_QUA_XAC_MINH_SUPABASE.md`, mục 8). Giới hạn của lần kiểm chứng: bước đặt lại mật khẩu thành công bằng mã thật chưa chạy được trên thiết bị (TN1-M03 không đạt vì email không có mã 6 chữ số, CXM-01), nên phần này mới được kiểm chứng bằng đọc mã. |
+| Token không lưu khi đặt lại hoặc đổi mật khẩu | Đạt (theo đọc mã) | `AuthManager.requestPasswordRecovery`, `resetPasswordWithCode`, `verifyCurrentPassword` và `changePassword` không gọi `saveSession` (chỉ `register`/`login` qua `SimpleCallback` và `refreshSync` gọi `saveSession`). Token của lần xác minh trong `resetPasswordWithCode` chỉ nằm ở biến cục bộ; trong `verifyCurrentPassword` chỉ nằm ở trường `verifiedAccessToken` trong RAM và được đặt về `null` khi `changePassword` dùng xong; không có token nào vào `EncryptedTokenStore`. Chưa kiểm chứng trên thiết bị tiêu chí AUTH-16 (1) (`isLoggedIn()` vẫn false sau khi đặt lại) vì TN1-M03 chưa chạy được. |
+
 ## 2. Xác thực và phiên đăng nhập (Mục 17.1)
 
 | Nội dung | Kết quả | Chi tiết |
@@ -80,6 +89,8 @@ Ngoại lệ (đã xem từng chỗ):
 | Thu gọn mã bản release | Đạt | `isMinifyEnabled = true` cho `release` (`build.gradle.kts:36`); đã chạy thử ở Ngày 51 và Ngày UI-7. |
 | Sao lưu tự động của hệ thống | Lỗi đã sửa | Xem mục 6, dòng S2. |
 | Tách lớp MVVM | Đạt | Không Fragment hay Activity nào dùng trực tiếp DAO, `AppDatabase`, Retrofit, `RepositoryImpl` hoặc `ApiService`. |
+| Dữ liệu thống kê và gợi ý ngân sách (TN-4, bổ sung ngày DP-23) | Đạt | Chỉ dùng dữ liệu cục bộ: `CompareMonthlyExpenseUseCase`, `SuggestBudgetLimitUseCase`, `ProjectBudgetExhaustionUseCase`, `MonthComparisonViewModel`, `BudgetLimitSuggestionViewModel` và `BudgetProjectionViewModel` không dùng `ApiService` hay Retrofit; giao dịch lấy từ Room qua `TransactionRepository`. `CompareMonthlyExpenseUseCase.execute` và `SuggestBudgetLimitUseCase.execute` nhận `userId` từ `AuthManager.getCurrentUserId()` và bỏ qua giao dịch của user khác (kiểm chứng TN4-U04, TN4-U13). Danh sách ngân sách (nơi hiện dòng dự báo của `ProjectBudgetExhaustionUseCase`) lọc theo `user_id` bằng `BudgetDao.getActiveByPeriod(userId, period)`, và số tiền đã chi do `CalculateBudgetProgressUseCase` tính chỉ cộng giao dịch có cùng `userId` với ngân sách; cả hai sửa ở DP-23-V2 sau khi TN4-M04 thấy danh sách còn hiện ngân sách của tài khoản khác (`docs/TN1_KET_QUA_XAC_MINH_SUPABASE.md`, mục 9 và mục 11). Kiểm chứng thêm: `budget_activeByPeriod_returnsOnlyBudgetsOfGivenUser` (`AppDatabaseTest`), `execute_ignoresTransactionsOfOtherUsers` (`CalculateBudgetProgressUseCaseTest`) và TN4-M04. |
+| Gợi ý giao dịch định kỳ (TN-6, bổ sung ngày DP-23) | Đạt | Chỉ dùng dữ liệu cục bộ: `DetectRecurringCandidatesUseCase`, `RecurringSuggestionViewModel` và `RecurringSuggestionPreferences` không dùng `ApiService` hay Retrofit. `DetectRecurringCandidatesUseCase.execute` nhận `userId` từ `AuthManager.getCurrentUserId()` (qua `RecurringSuggestionViewModel`) và chỉ xét giao dịch (`filterEligible`) và mẫu định kỳ (`collectTemplateKeys`) có `userId` trùng; `userId` là null thì `RecurringSuggestionViewModel` không gợi ý. Danh sách "Bỏ qua" lưu theo user ở `RecurringSuggestionPreferences` (tệp `recurring_suggestion_prefs`, khoá `dismissed_<userId>`, mỗi phần tử dạng `type\|categoryId`, không có số tiền) và bị xoá khi đăng xuất nhờ `RecurringSuggestionModule` đăng ký vào `UserSessionCleaner`. Kiểm chứng: TN6-U12 (giao dịch của user khác bị loại hết), TN6-I01, TN6-M02 (tài khoản B vẫn thấy gợi ý; đăng xuất A rồi đăng nhập lại thì A thấy lại). |
 
 ## 6. Vấn đề tìm được khi rà soát chéo và cách xử lý
 
@@ -108,3 +119,4 @@ Ngoại lệ (đã xem từng chỗ):
 - Chưa mã hoá cơ sở dữ liệu Room bằng SQLCipher (SEC-05 là Could Have): dữ liệu tài chính cục bộ không mã hoá khi mất máy và máy không có khoá màn hình.
 - Chưa hỗ trợ xoá tài khoản (Post-MVP theo Mục 17).
 - Giới hạn kích thước body chỉ kiểm tra header `Content-Length`, không đếm byte thật của body dạng chunked (ghi trong `core/middleware.py`).
+- Quên mật khẩu bằng mã 6 chữ số phụ thuộc email của Supabase: với nhà cung cấp email mặc định, Supabase gửi tối đa 2 email mỗi giờ (CXM-06, `docs/TN1_KET_QUA_XAC_MINH_SUPABASE.md` mục 6), nên gửi hoặc gửi lại mã nhiều lần có thể bị từ chối (mã lỗi `over_email_send_rate_limit`, mục 7 cùng tài liệu); nút "Gửi lại mã" của app chỉ khoá 60 giây theo giới hạn của Supabase.

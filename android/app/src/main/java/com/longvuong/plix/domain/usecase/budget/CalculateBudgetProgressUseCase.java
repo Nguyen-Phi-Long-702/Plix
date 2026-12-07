@@ -6,6 +6,7 @@ import com.longvuong.plix.data.local.entity.TransactionEntity;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Objects;
 
 import javax.inject.Inject;
 
@@ -19,6 +20,9 @@ public class CalculateBudgetProgressUseCase {
         for (TransactionEntity transaction : transactions) {
             if (transaction.isDeleted) {
                 continue;
+            }
+            if (!Objects.equals(budget.userId, transaction.userId)) {
+                continue; //máy có thể còn giao dịch của tài khoản khác sau khi hết phiên: chỉ tính giao dịch của chủ ngân sách
             }
             if (!"expense".equals(transaction.type)) {
                 continue;
