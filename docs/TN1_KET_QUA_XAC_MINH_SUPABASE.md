@@ -106,7 +106,7 @@ Tên trường thông điệp lỗi của Supabase: `msg`. `ErrorResponseDto` hi
 | TN4-M01 | Đạt | Dòng khoảng ngày "Từ 01 đến 08/11 so với 01 đến 08/10"; tổng "+50.000đ (+9%)"; hàng Ăn uống "+100.000đ (+25%)", hàng Di chuyển "-50.000đ (-33%)"; có dòng "Thống kê từ dữ liệu của bạn, không phải AI"; offline vẫn hiện đúng số liệu |
 | TN4-M02 | Đạt | Hiện hai dòng "Dự kiến chạm hạn mức vào ngày 15/11" và "Ước tính theo thống kê, không phải AI"; đã chi hiển thị 2.000.000đ |
 | TN4-M03 | Đạt | Dòng gợi ý "Trung bình 3 tháng gần nhất: 4.000.000đ (thống kê, không phải AI)" cùng chip "Dùng số này"; bấm chip thì ô hạn mức điền 4.000.000; thoát form không bấm Lưu thì chưa có ngân sách nào |
-| TN4-M04 | Không đạt | Sau khi xoá tệp token, app ra màn Đăng nhập. Với tài khoản B: thẻ so sánh và gợi ý hạn mức chỉ tính dữ liệu của B (đạt). Không đạt ở danh sách ngân sách: khi đăng nhập B, danh sách vẫn hiện ngân sách của tài khoản A. [xác nhận: ngân sách 300.000 của B lưu được và hiện "Dự kiến chạm hạn mức vào ngày 25/11" Có/Không] |
+| TN4-M04 | Không đạt | Sau khi xoá tệp token, app ra màn Đăng nhập. Với tài khoản B: thẻ so sánh và gợi ý hạn mức chỉ tính dữ liệu của B (đạt). Không đạt ở danh sách ngân sách: khi đăng nhập B, danh sách vẫn hiện ngân sách của tài khoản A. Bước 7 (ngân sách 300.000 của B và dòng "Dự kiến chạm hạn mức vào ngày 25/11") chưa xác nhận được ở lần chạy này; chạy lại ở mục 11.
 
 ### Lỗi ghi nhận cho khối dự phòng (DP-20-V1)
 
@@ -126,6 +126,34 @@ Tên trường thông điệp lỗi của Supabase: `msg`. `ErrorResponseDto` hi
 |---|---|---|
 | TN6-M01 | Đạt | Thẻ "Tạo giao dịch định kỳ?" hiện; bấm Tạo, form điền sẵn loại Chi tiêu, số tiền 260.000, danh mục Giải trí, ghi chú Netflix, công tắc định kỳ bật, dòng "Lặp lại vào ngày 5 hằng tháng", ngày giao dịch 05/12/2026; sau khi Lưu thẻ biến mất và mẫu có trong danh sách |
 | TN6-M02 | Đạt | Sau Bỏ qua thẻ ẩn ngay và không hiện lại sau khi mở lại app; tài khoản B với cùng dữ liệu vẫn thấy thẻ; sau khi đăng xuất A rồi đăng nhập lại, A thấy lại thẻ |
-| TN6-M03 | Ghi nhận hành vi | Số giao dịch Netflix trong tháng 12/2026: trước khi chờ [số bạn thấy ở bước 1], sau khi Worker chạy 2; ngày của 2 giao dịch: [ngày bạn thấy]; đã chờ khoảng [số] phút. Số lượng 2 khớp DP_01 mục 8 dòng M7 (Worker sinh thêm một bản trong chính tháng của mẫu). Không sửa Worker |
+| TN6-M03 | Ghi nhận hành vi | Số giao dịch Netflix trong tháng 12/2026: trước khi chờ: 1, sau khi Worker chạy 2; ngày của 2 giao dịch: 5/12/2026; đã chờ khoảng 20 phút. Số lượng 2 khớp DP_01 mục 8 dòng M7 (Worker sinh thêm một bản trong chính tháng của mẫu). Không sửa Worker |
 | TN6-M04 | Đạt | Ngày máy 10/12/2026, form điền ngày giao dịch 10/12/2026 và dòng "Lặp lại vào ngày 5 hằng tháng"; Lưu được, không báo ngày quá xa |
 | TN6-M05 | Đạt | Bật máy bay, thẻ gợi ý vẫn hiện với nội dung "Netflix: 3 tháng liên tiếp, khoảng 260.000đ vào ngày 5" |
+
+## 11. Rà soát lỗi và chạy lại — Ngày DP-23
+
+- Ngày: 7/12/2026
+- Người thực hiện: Nguyễn Đại Vương
+- Phạm vi: lỗi đã ghi ở mục 8 (TN1-M), mục 9 (TN4-M) và mục 10 (TN6-M)
+
+| Tính năng | Lỗi đã ghi | Xử lý ở DP-23-V2 |
+|---|---|---|
+| TN-1 | TN1-M01, TN1-M03, TN1-M04 (phần 2): email đặt lại mật khẩu chỉ có liên kết, không có mã 6 chữ số (CXM-01) | Không sửa: phương án thay thế (liên kết kèm deep link) nằm ngoài 120 giờ của kế hoạch (DP_01 mục 11, rủi ro R4). Chuyển cho Long ghi vào mục tồn đọng của `docs/BAO_CAO_KIEM_THU.md` ở DP-26-L2 |
+| TN-4 | TN4-M04: tab Ngân sách của tài khoản B vẫn hiện ngân sách của tài khoản A; khi đọc mã ở DP-23-V2 còn thấy số "đã chi" của ngân sách cộng cả giao dịch của tài khoản khác | Đã sửa 2 chỗ: (1) `BudgetDao.getActiveByPeriod(userId, period)` lọc thêm theo `user_id`, `BudgetRepositoryImpl` truyền `AuthManager.getCurrentUserId()`; (2) `CalculateBudgetProgressUseCase.execute` chỉ cộng giao dịch có cùng `userId` với ngân sách. Thêm test `budget_activeByPeriod_returnsOnlyBudgetsOfGivenUser` (`AppDatabaseTest`) và `execute_ignoresTransactionsOfOtherUsers` (`CalculateBudgetProgressUseCaseTest`) |
+| TN-6 | Không có lỗi. TN6-M03 là ghi nhận hành vi theo Q5 phương án A (DP_01 mục 7) | Không sửa `RecurringTransactionWorker` |
+
+### Chạy lại TN4-M04 sau khi sửa
+
+- Ngày chạy: 7/12/2026
+- Người thực hiện: Nguyễn Đại Vương
+- Thiết bị: Pixel 5 Android 14
+- Bản ứng dụng: build debug, nhánh dp/vuong
+- Cách làm: giống mục 9; điểm khác (nếu có): không có
+
+| Nội dung kiểm tra | Kết quả | Ghi chú |
+|---|---|---|
+| Tab Ngân sách khi đăng nhập B | Đạt |  |
+| Thẻ so sánh chi tiêu và gợi ý hạn mức của B | Đạt |  |
+| Ngân sách 300.000 của B và dòng "Dự kiến chạm hạn mức vào ngày 25/11" | Đạt |  |
+
+Kết luận TN4-M04 sau khi sửa: Đạt.
