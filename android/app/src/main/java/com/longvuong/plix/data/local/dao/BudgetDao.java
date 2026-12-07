@@ -21,8 +21,8 @@ public interface BudgetDao {
     @Query("SELECT * FROM budgets WHERE id = :id")
     BudgetEntity getById(String id);
 
-    @Query("SELECT * FROM budgets WHERE period = :period AND is_deleted = 0 ORDER BY category_id IS NULL DESC")
-    LiveData<List<BudgetEntity>> getActiveByPeriod(String period);
+    @Query("SELECT * FROM budgets WHERE user_id = :userId AND period = :period AND is_deleted = 0 ORDER BY category_id IS NULL DESC")
+    LiveData<List<BudgetEntity>> getActiveByPeriod(String userId, String period);
 
     @Query("SELECT * FROM budgets WHERE user_id = :userId AND period = :period AND category_id IS NULL AND is_deleted = 0 LIMIT 1")
     BudgetEntity findOverallBudgetByUserAndPeriod(String userId, String period);

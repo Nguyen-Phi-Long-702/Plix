@@ -2,6 +2,7 @@ package com.longvuong.plix.data.repository;
 
 import androidx.lifecycle.LiveData;
 
+import com.longvuong.plix.core.auth.AuthManager;
 import com.longvuong.plix.core.error.ErrorMapper;
 import com.longvuong.plix.core.error.RepositoryCallback;
 import com.longvuong.plix.core.error.Result;
@@ -21,18 +22,21 @@ public class BudgetRepositoryImpl implements BudgetRepository {
     private final AppExecutors appExecutors;
     private final ErrorMapper errorMapper;
     private final SyncScheduler syncScheduler;
+    private final AuthManager authManager;
 
     @Inject
-    public BudgetRepositoryImpl(BudgetDao budgetDao, AppExecutors appExecutors, ErrorMapper errorMapper, SyncScheduler syncScheduler) {
+    public BudgetRepositoryImpl(BudgetDao budgetDao, AppExecutors appExecutors, ErrorMapper errorMapper, SyncScheduler syncScheduler, AuthManager authManager) {
         this.budgetDao = budgetDao;
         this.appExecutors = appExecutors;
         this.errorMapper = errorMapper;
         this.syncScheduler = syncScheduler;
+        this.authManager = authManager;
     }
 
     @Override
     public LiveData<List<BudgetEntity>> getActiveByPeriod(String period) {
-        return budgetDao.getActiveByPeriod(period);
+        //Chỉ lấy ngân sách của tài khoản đang đăng nhập: máy có thể còn dữ liệu của tài khoản khác sau khi hết phiên (userId null thì không khớp dòng nào)
+        return budgetDao.getActiveByPeriod(authManager.getCurrentUserId(), period);
     }
 
     @Override
