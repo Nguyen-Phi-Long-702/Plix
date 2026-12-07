@@ -79,7 +79,7 @@ Plix theo kiến trúc local-first: dữ liệu được ghi vào cơ sở dữ 
 | [docs/NGAY53_KET_QUA_KIEM_THU_CUOI.md](docs/NGAY53_KET_QUA_KIEM_THU_CUOI.md) | Kết quả kiểm thử cuối và đối chiếu Exit Criteria (Ngày 53) |
 | [docs/SO_DO_KIEN_TRUC.md](docs/SO_DO_KIEN_TRUC.md) | Sơ đồ kiến trúc hệ thống |
 | [docs/SO_DO_ERD.md](docs/SO_DO_ERD.md) | Sơ đồ quan hệ thực thể cơ sở dữ liệu |
-| [docs/BAO_CAO_KIEM_THU.md](docs/BAO_CAO_KIEM_THU.md) | Báo cáo kiểm thử |
+| [docs/BAO_CAO_KIEM_THU.md](docs/BAO_CAO_KIEM_THU.md) | Báo cáo kiểm thử. Số liệu cuối khi đóng băng: 529 unit test Android (chạy lại ngày 07/12/2026), 35 test instrumented và 393 test backend (chạy ngày 06/12/2026, DP-26), tổng 957 test tự động, 0 lỗi |
 | [docs/PHU_LUC_DANH_SACH_TEST.md](docs/PHU_LUC_DANH_SACH_TEST.md) | Danh sách toàn bộ test case |
 | [docs/KICH_BAN_DEMO.md](docs/KICH_BAN_DEMO.md) | Kịch bản demo |
 | [docs/NGAY57_KET_QUA_BAN_RELEASE_CUOI.md](docs/NGAY57_KET_QUA_BAN_RELEASE_CUOI.md) | Kết quả build và kiểm thử bản release cuối (Ngày 57) |
