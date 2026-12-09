@@ -157,3 +157,22 @@ Tên trường thông điệp lỗi của Supabase: `msg`. `ErrorResponseDto` hi
 | Ngân sách 300.000 của B và dòng "Dự kiến chạm hạn mức vào ngày 25/11" | Đạt |  |
 
 Kết luận TN4-M04 sau khi sửa: Đạt.
+
+
+## 12. Chạy thử TN-1, TN-4, TN-6 trên bản release R8 (TNX-R04) — Ngày DP-25
+
+- Ngày chạy: 9/12/2026
+- Người thực hiện: Nguyễn Đại Vương
+- Thiết bị: Pixel 5, Android 14
+- Bản ứng dụng: build release (R8), nhánh dp/vuong, commit; ký bằng khoá debug tạm để chạy thử
+- `gradlew.bat assembleRelease`: BUILD SUCCESSFUL
+- Cách làm: TN1-M03 ở ngày thật; TN4-M01 rồi TN6-M01 trên một tài khoản thử mới với ngày máy 08/11/2026 (không ghi mật khẩu, mã xác nhận hay token vào tài liệu)
+
+| Mã test | Kết quả | Ghi chú |
+|---|---|---|
+| TN1-M03 | Không đạt | email chỉ có liên kết |
+| TN4-M01 | Đạt |  |
+| TN6-M01 | Đạt |  |
+
+- Log crash (`adb logcat -b crash`): không có crash của com.longvuong.plix
+- - Kết luận: Không thấy lỗi do R8 ở 3 ca. TN4-M01 và TN6-M01 đạt. TN1-M03 không đạt trọn ca vì email đặt lại mật khẩu chỉ có liên kết, không có mã 6 chữ số (CXM-01); đây không phải lỗi R8, trên bản release app vẫn gửi được yêu cầu và đọc đúng mã lỗi của Supabase.
