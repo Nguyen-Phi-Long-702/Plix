@@ -681,3 +681,42 @@ sequenceDiagram
 Dự báo chạm hạn mức và gợi ý hạn mức theo cùng khuôn: `BudgetListFragment` đưa `BudgetListViewModel.getProgressByBudgetId()` vào `BudgetProjectionViewModel.project(budgets, progressByBudgetId, today)`; `AddEditBudgetFragment` đưa phạm vi và kỳ vào `BudgetLimitSuggestionViewModel`.
 
 Nguồn code: `AnalyticsFragment`, `MonthComparisonViewModel`, `CompareMonthlyExpenseUseCase`, `AggregateAnalyticsUseCase`, `BudgetListFragment`, `BudgetListViewModel`, `BudgetProjectionViewModel`, `ProjectBudgetExhaustionUseCase`, `CalculateBudgetProgressUseCase`, `AddEditBudgetFragment`, `BudgetLimitSuggestionViewModel`, `SuggestBudgetLimitUseCase`.
+
+## 10. Gợi ý giao dịch định kỳ
+
+### 10.1 Gợi ý tạo giao dịch định kỳ từ lịch sử
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng
+    participant HF as HomeFragment
+    participant VM as RecurringSuggestionViewModel
+    participant UC as DetectRecurringCandidatesUseCase
+    participant RP as RecurringSuggestionPreferences
+    participant AF as AddEditTransactionFragment
+    participant AV as AddEditTransactionViewModel
+
+    U->>HF: Mở Home
+    HF->>VM: quan sát getSuggestion()
+    VM->>VM: đọc giao dịch và mẫu định kỳ của user hiện tại (Room)
+    VM->>RP: getDismissedKeys(userId)
+    VM->>UC: execute(all, templates, dismissedKeys, userId, today, zone)
+    UC-->>VM: danh sách ứng viên (lấy phần tử đầu)
+    VM-->>HF: UiState.Success hoặc Empty
+    alt Chạm Tạo
+        U->>HF: Tạo
+        HF->>VM: accept()
+        VM-->>HF: RecurringPrefill
+        HF->>AF: navigate kèm TransactionPrefillArgs.toBundle(amount, type, occurredAt, note, categoryId, recurringDay)
+        AF->>AV: đọc prefill, bật công tắc định kỳ, ngày lặp D
+        U->>AF: Kiểm tra, bấm Lưu giao dịch
+        Note right of AF: Chỉ lúc này mới ghi Room và tạo mẫu (AddTransactionUseCase)
+    else Chạm Bỏ qua
+        U->>HF: Bỏ qua
+        HF->>VM: dismiss()
+        VM->>RP: dismiss(userId, key)
+    end
+```
+
+Nguồn code: `HomeFragment`, `RecurringSuggestionViewModel`, `DetectRecurringCandidatesUseCase`, `RecurringSuggestionPreferences`, `RecurringPrefillDateCalculator`, `TransactionPrefillArgs`, `AddEditTransactionFragment`, `AddEditTransactionViewModel`, `AddTransactionUseCase`, `RecurringTransactionWorker` (quy tắc `MONTHLY:`).
