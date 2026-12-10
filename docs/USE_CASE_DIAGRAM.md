@@ -89,6 +89,8 @@ flowchart LR
         B4(["Nhận thông báo ngưỡng ngân sách"])
         T9(["Quét hoá đơn (đọc chữ trên thiết bị)"])
         T10(["Chụp hoặc chọn ảnh hoá đơn"])
+        T11(["Nhận gợi ý giao dịch định kỳ từ lịch sử"])
+        T12(["Bỏ qua gợi ý"])
     end
 
     U --- T1
@@ -110,6 +112,10 @@ flowchart LR
     B4 -.->|«extend»| T1
     T9 -.->|«extend»| T1
     T10 -.->|«extend»| T9
+    U --- T11
+    U --- T12
+    T11 -.->|«extend»| T1
+    T12 -.->|«extend»| T11
 
     classDef actor fill:#fff3cd,stroke:#b58900,stroke-width:2px
 ```
