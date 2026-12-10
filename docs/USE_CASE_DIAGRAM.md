@@ -7,7 +7,7 @@ Tài liệu mô tả các chức năng người dùng thực hiện được tro
 | Tác nhân | Vai trò |
 |---|---|
 | Người dùng | Tác nhân chính, dùng ứng dụng Plix |
-| Supabase Auth | Hệ thống bên ngoài, xác thực khi đăng ký và đăng nhập |
+| Supabase Auth | Hệ thống bên ngoài, xác thực khi đăng ký, đăng nhập, đặt lại mật khẩu và đổi mật khẩu |
 | Gemini API | Hệ thống bên ngoài, chỉ được gọi khi người dùng bật Gemini dự phòng cho Nhập nhanh |
 | WorkManager | Tác vụ nền của Android, tự chạy đồng bộ và tạo giao dịch định kỳ |
 
@@ -35,6 +35,8 @@ flowchart LR
         S10(["Nhận thông báo nhắc nhở"])
         Y5(["Kéo để làm mới"])
         Y6(["Xem thời điểm đồng bộ lần cuối"])
+        A4(["Quên mật khẩu bằng mã email"])
+        A5(["Đổi mật khẩu"])
     end
 
     U --- A1
@@ -54,6 +56,11 @@ flowchart LR
 
     S9 -.->|«extend»| S1
     Y5 -.->|«include»| Y2
+    U --- A4
+    U --- A5
+    A4 --- SA
+    A5 --- SA
+    A4 -.->|«extend»| A2
 
     classDef actor fill:#fff3cd,stroke:#b58900,stroke-width:2px
 ```
@@ -82,6 +89,8 @@ flowchart LR
         B4(["Nhận thông báo ngưỡng ngân sách"])
         T9(["Quét hoá đơn (đọc chữ trên thiết bị)"])
         T10(["Chụp hoặc chọn ảnh hoá đơn"])
+        T11(["Nhận gợi ý giao dịch định kỳ từ lịch sử"])
+        T12(["Bỏ qua gợi ý"])
     end
 
     U --- T1
@@ -103,6 +112,10 @@ flowchart LR
     B4 -.->|«extend»| T1
     T9 -.->|«extend»| T1
     T10 -.->|«extend»| T9
+    U --- T11
+    U --- T12
+    T11 -.->|«extend»| T1
+    T12 -.->|«extend»| T11
 
     classDef actor fill:#fff3cd,stroke:#b58900,stroke-width:2px
 ```
@@ -126,6 +139,9 @@ flowchart LR
         M3(["Xoá mục tiêu"])
         S1(["Xem thống kê theo khoảng thời gian"])
         S2(["Xem dự báo chi tiêu cuối tháng"])
+        A6(["Xem so sánh với tháng trước (thống kê)"])
+        B5(["Xem dự báo chạm hạn mức (thống kê)"])
+        B6(["Dùng gợi ý hạn mức (thống kê)"])
     end
 
     U --- C1
@@ -141,6 +157,11 @@ flowchart LR
     U --- S1
 
     S2 -.->|«extend»| S1
+    U --- A6
+    U --- B5
+    U --- B6
+    A6 -.->|«extend»| S1
+    B6 -.->|«extend»| B2
 
     classDef actor fill:#fff3cd,stroke:#b58900,stroke-width:2px
 ```

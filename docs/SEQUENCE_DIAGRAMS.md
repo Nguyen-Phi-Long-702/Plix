@@ -556,3 +556,167 @@ sequenceDiagram
 Về foreground: `ProcessLifecycleOwner` -> `ForegroundSyncObserver.onStart` -> `onForeground(now)` -> (đã đăng nhập và cách lần trước từ 60 giây) -> `SyncRepository.requestSync()` -> `SyncScheduler.requestSync()` (debounce 3 giây).
 
 Nguồn code: `SyncRefreshViewModel`, `SyncRepositoryImpl`, `SyncScheduler`, `SyncWorker`, `SyncPreferences`, `ForegroundSyncObserver` (luồng đồng bộ đầy đủ xem mục 2.2).
+
+## 8. Quên mật khẩu và đổi mật khẩu
+
+### 8.1 Quên mật khẩu bằng mã 6 chữ số (chưa đăng nhập)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng
+    participant FF as ForgotPasswordFragment
+    participant VM as ForgotPasswordViewModel
+    participant FV as FormValidator
+    participant AM as AuthManager
+    participant SA as Supabase Auth
+    participant EM as Hộp thư
+
+    U->>FF: Nhập email, bấm Gửi mã
+    FF->>VM: requestCode(email)
+    VM->>FV: validateRecoveryEmail(email)
+    alt Email rỗng
+        VM-->>FF: UiState.Error (Vui lòng nhập email)
+    else Hợp lệ
+        VM-->>FF: UiState.Loading
+        VM->>AM: requestPasswordRecovery(email, callback)
+        AM->>SA: POST auth/v1/recover
+        SA-->>AM: 200 (kể cả email chưa đăng ký)
+        SA-)EM: Email chứa mã 6 chữ số
+        AM-->>VM: onSuccess
+        VM-->>FF: step = ENTER_CODE, ghi lastSentAt
+    end
+    U->>EM: Đọc mã
+    U->>FF: Nhập mã, mật khẩu mới, bấm Đặt lại mật khẩu
+    FF->>VM: resetPassword(code, newPassword, confirm)
+    VM->>FV: validateRecoveryCode, validateNewPassword
+    VM->>AM: resetPasswordWithCode(email, code, newPassword, callback)
+    AM->>SA: POST auth/v1/verify (type recovery)
+    alt Mã đúng
+        SA-->>AM: 200 access_token (chỉ dùng trong bộ nhớ)
+        AM->>SA: PUT auth/v1/user (Bearer access_token, password mới)
+        SA-->>AM: 200
+        Note right of AM: Không gọi saveSession, không ghi EncryptedTokenStore
+        AM-->>VM: onSuccess
+        VM-->>FF: UiState.Success
+        FF->>FF: Snackbar và điều hướng về loginFragment
+    else Mã sai hoặc hết hạn, mật khẩu yếu hoặc trùng
+        SA-->>AM: 4xx kèm error_code
+        AM->>AM: ErrorMapper.mapAuthHttpCode
+        AM-->>VM: onError(message)
+        VM-->>FF: UiState.Error (textRecoveryError)
+    else Mất mạng
+        AM->>AM: ErrorMapper.mapThrowable
+        AM-->>VM: onError(Không có kết nối mạng)
+        VM-->>FF: UiState.Error
+    end
+```
+
+Nguồn code: `ForgotPasswordFragment`, `ForgotPasswordViewModel`, `FormValidator`, `AuthManager`, `ErrorMapper`, `AuthApiService`. Đăng nhập sau khi đặt lại xem mục 1.1.
+
+Lưu ý: luồng này cần mẫu email "Reset password" của Supabase chứa `{{ .Token }}` (xem `docs/HUONG_DAN_TRIEN_KHAI.md` mục 2.3). Với SMTP mặc định của Supabase không sửa được mẫu nên email chỉ có liên kết (xem `docs/TN1_KET_QUA_XAC_MINH_SUPABASE.md` mục 1).
+
+### 8.2 Đổi mật khẩu (đã đăng nhập)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng
+    participant CF as ChangePasswordFragment
+    participant VM as ChangePasswordViewModel
+    participant AM as AuthManager
+    participant SA as Supabase Auth
+
+    U->>CF: Nhập mật khẩu hiện tại, mật khẩu mới, bấm Đổi mật khẩu
+    CF->>VM: changePassword(current, newPassword, confirm)
+    VM->>VM: Kiểm tra rỗng, khớp, mới khác cũ (không gọi mạng nếu sai)
+    VM->>AM: verifyCurrentPassword(current, callback)
+    AM->>SA: POST auth/v1/token?grant_type=password
+    alt Mật khẩu hiện tại đúng
+        SA-->>AM: 200 access_token mới
+        AM->>AM: Giữ verifiedAccessToken trong RAM, không saveSession
+        AM-->>VM: onSuccess
+        VM->>AM: changePassword(newPassword, callback)
+        AM->>SA: PUT auth/v1/user (Bearer verifiedAccessToken)
+        SA-->>AM: 200
+        AM-->>VM: onSuccess
+        VM-->>CF: UiState.Success
+        CF->>CF: Snackbar Đã đổi mật khẩu, popBackStack
+    else Sai mật khẩu hiện tại hoặc lỗi khác
+        SA-->>AM: invalid_credentials hoặc lỗi khác
+        AM->>AM: ErrorMapper.mapAuthHttpCode
+        AM-->>VM: onError(message)
+        VM-->>CF: UiState.Error (textChangePasswordError)
+    end
+```
+
+Nguồn code: `ChangePasswordFragment`, `ChangePasswordViewModel`, `AuthManager`, `ErrorMapper`.
+
+## 9. So sánh chi tiêu
+
+### 9.1 So sánh chi tiêu tháng này với cùng kỳ tháng trước
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng
+    participant AF as AnalyticsFragment
+    participant VM as MonthComparisonViewModel
+    participant TR as TransactionRepository
+    participant UC as CompareMonthlyExpenseUseCase
+    participant AG as AggregateAnalyticsUseCase
+
+    U->>AF: Mở Phân tích
+    AF->>VM: quan sát getComparisonState()
+    VM->>TR: getAll() (Room, offline)
+    TR-->>VM: danh sách giao dịch
+    VM->>UC: execute(all, userId, today, zone) trên diskIO
+    UC->>AG: execute(giao dịch cửa sổ tháng này)
+    UC->>AG: execute(giao dịch cửa sổ tháng trước)
+    UC-->>VM: MonthComparison
+    VM-->>AF: UiState.Success hoặc Empty
+    AF-->>U: Thẻ so sánh, ghi rõ thống kê không phải AI
+```
+
+Dự báo chạm hạn mức và gợi ý hạn mức theo cùng khuôn: `BudgetListFragment` đưa `BudgetListViewModel.getProgressByBudgetId()` vào `BudgetProjectionViewModel.project(budgets, progressByBudgetId, today)`; `AddEditBudgetFragment` đưa phạm vi và kỳ vào `BudgetLimitSuggestionViewModel`.
+
+Nguồn code: `AnalyticsFragment`, `MonthComparisonViewModel`, `CompareMonthlyExpenseUseCase`, `AggregateAnalyticsUseCase`, `BudgetListFragment`, `BudgetListViewModel`, `BudgetProjectionViewModel`, `ProjectBudgetExhaustionUseCase`, `CalculateBudgetProgressUseCase`, `AddEditBudgetFragment`, `BudgetLimitSuggestionViewModel`, `SuggestBudgetLimitUseCase`.
+
+## 10. Gợi ý giao dịch định kỳ
+
+### 10.1 Gợi ý tạo giao dịch định kỳ từ lịch sử
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng
+    participant HF as HomeFragment
+    participant VM as RecurringSuggestionViewModel
+    participant UC as DetectRecurringCandidatesUseCase
+    participant RP as RecurringSuggestionPreferences
+    participant AF as AddEditTransactionFragment
+    participant AV as AddEditTransactionViewModel
+
+    U->>HF: Mở Home
+    HF->>VM: quan sát getSuggestion()
+    VM->>VM: đọc giao dịch và mẫu định kỳ của user hiện tại (Room)
+    VM->>RP: getDismissedKeys(userId)
+    VM->>UC: execute(all, templates, dismissedKeys, userId, today, zone)
+    UC-->>VM: danh sách ứng viên (lấy phần tử đầu)
+    VM-->>HF: UiState.Success hoặc Empty
+    alt Chạm Tạo
+        U->>HF: Tạo
+        HF->>VM: accept()
+        VM-->>HF: RecurringPrefill
+        HF->>AF: navigate kèm TransactionPrefillArgs.toBundle(amount, type, occurredAt, note, categoryId, recurringDay)
+        AF->>AV: đọc prefill, bật công tắc định kỳ, ngày lặp D
+        U->>AF: Kiểm tra, bấm Lưu giao dịch
+        Note right of AF: Chỉ lúc này mới ghi Room và tạo mẫu (AddTransactionUseCase)
+    else Chạm Bỏ qua
+        U->>HF: Bỏ qua
+        HF->>VM: dismiss()
+        VM->>RP: dismiss(userId, key)
+    end
+```
+
+Nguồn code: `HomeFragment`, `RecurringSuggestionViewModel`, `DetectRecurringCandidatesUseCase`, `RecurringSuggestionPreferences`, `RecurringPrefillDateCalculator`, `TransactionPrefillArgs`, `AddEditTransactionFragment`, `AddEditTransactionViewModel`, `AddTransactionUseCase`, `RecurringTransactionWorker` (quy tắc `MONTHLY:`).
