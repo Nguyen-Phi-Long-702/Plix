@@ -651,3 +651,33 @@ sequenceDiagram
 ```
 
 Nguồn code: `ChangePasswordFragment`, `ChangePasswordViewModel`, `AuthManager`, `ErrorMapper`.
+
+## 9. So sánh chi tiêu
+
+### 9.1 So sánh chi tiêu tháng này với cùng kỳ tháng trước
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng
+    participant AF as AnalyticsFragment
+    participant VM as MonthComparisonViewModel
+    participant TR as TransactionRepository
+    participant UC as CompareMonthlyExpenseUseCase
+    participant AG as AggregateAnalyticsUseCase
+
+    U->>AF: Mở Phân tích
+    AF->>VM: quan sát getComparisonState()
+    VM->>TR: getAll() (Room, offline)
+    TR-->>VM: danh sách giao dịch
+    VM->>UC: execute(all, userId, today, zone) trên diskIO
+    UC->>AG: execute(giao dịch cửa sổ tháng này)
+    UC->>AG: execute(giao dịch cửa sổ tháng trước)
+    UC-->>VM: MonthComparison
+    VM-->>AF: UiState.Success hoặc Empty
+    AF-->>U: Thẻ so sánh, ghi rõ thống kê không phải AI
+```
+
+Dự báo chạm hạn mức và gợi ý hạn mức theo cùng khuôn: `BudgetListFragment` đưa `BudgetListViewModel.getProgressByBudgetId()` vào `BudgetProjectionViewModel.project(budgets, progressByBudgetId, today)`; `AddEditBudgetFragment` đưa phạm vi và kỳ vào `BudgetLimitSuggestionViewModel`.
+
+Nguồn code: `AnalyticsFragment`, `MonthComparisonViewModel`, `CompareMonthlyExpenseUseCase`, `AggregateAnalyticsUseCase`, `BudgetListFragment`, `BudgetListViewModel`, `BudgetProjectionViewModel`, `ProjectBudgetExhaustionUseCase`, `CalculateBudgetProgressUseCase`, `AddEditBudgetFragment`, `BudgetLimitSuggestionViewModel`, `SuggestBudgetLimitUseCase`.
