@@ -139,6 +139,9 @@ flowchart LR
         M3(["Xoá mục tiêu"])
         S1(["Xem thống kê theo khoảng thời gian"])
         S2(["Xem dự báo chi tiêu cuối tháng"])
+        A6(["Xem so sánh với tháng trước (thống kê)"])
+        B5(["Xem dự báo chạm hạn mức (thống kê)"])
+        B6(["Dùng gợi ý hạn mức (thống kê)"])
     end
 
     U --- C1
@@ -154,6 +157,11 @@ flowchart LR
     U --- S1
 
     S2 -.->|«extend»| S1
+    U --- A6
+    U --- B5
+    U --- B6
+    A6 -.->|«extend»| S1
+    B6 -.->|«extend»| B2
 
     classDef actor fill:#fff3cd,stroke:#b58900,stroke-width:2px
 ```
