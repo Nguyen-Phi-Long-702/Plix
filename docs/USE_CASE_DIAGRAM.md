@@ -7,7 +7,7 @@ Tài liệu mô tả các chức năng người dùng thực hiện được tro
 | Tác nhân | Vai trò |
 |---|---|
 | Người dùng | Tác nhân chính, dùng ứng dụng Plix |
-| Supabase Auth | Hệ thống bên ngoài, xác thực khi đăng ký và đăng nhập |
+| Supabase Auth | Hệ thống bên ngoài, xác thực khi đăng ký, đăng nhập, đặt lại mật khẩu và đổi mật khẩu |
 | Gemini API | Hệ thống bên ngoài, chỉ được gọi khi người dùng bật Gemini dự phòng cho Nhập nhanh |
 | WorkManager | Tác vụ nền của Android, tự chạy đồng bộ và tạo giao dịch định kỳ |
 
@@ -35,6 +35,8 @@ flowchart LR
         S10(["Nhận thông báo nhắc nhở"])
         Y5(["Kéo để làm mới"])
         Y6(["Xem thời điểm đồng bộ lần cuối"])
+        A4(["Quên mật khẩu bằng mã email"])
+        A5(["Đổi mật khẩu"])
     end
 
     U --- A1
@@ -54,6 +56,11 @@ flowchart LR
 
     S9 -.->|«extend»| S1
     Y5 -.->|«include»| Y2
+    U --- A4
+    U --- A5
+    A4 --- SA
+    A5 --- SA
+    A4 -.->|«extend»| A2
 
     classDef actor fill:#fff3cd,stroke:#b58900,stroke-width:2px
 ```
