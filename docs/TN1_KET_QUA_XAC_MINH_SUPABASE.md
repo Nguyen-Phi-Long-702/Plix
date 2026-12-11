@@ -176,3 +176,26 @@ Kết luận TN4-M04 sau khi sửa: Đạt.
 
 - Log crash (`adb logcat -b crash`): không có crash của com.longvuong.plix
 - - Kết luận: Không thấy lỗi do R8 ở 3 ca. TN4-M01 và TN6-M01 đạt. TN1-M03 không đạt trọn ca vì email đặt lại mật khẩu chỉ có liên kết, không có mã 6 chữ số (CXM-01); đây không phải lỗi R8, trên bản release app vẫn gửi được yêu cầu và đọc đúng mã lỗi của Supabase.
+
+
+## 13. Chạy lại luồng chính TN-1, TN-4, TN-6 trên bản release — Ngày DP-27
+
+- Ngày chạy: 11/12/2026
+- Người thực hiện: Nguyễn Đại Vương
+- Thiết bị: Pixel 5, Android 14
+- Bản ứng dụng: build release (R8), nhánh dp/vuong, commit 044a227; ký bằng khoá debug tạm để chạy thử
+- Tài khoản thử: ba tài khoản Supabase thử mới A, B, T (không ghi mật khẩu, mã xác nhận hay token vào tài liệu)
+- Cách làm: TN1-M03, TN1-M07, nạp dữ liệu, đăng nhập và đăng xuất ở ngày thật; TN-4 và TN-6 kiểm ở ngày máy 08/11/2026. A và B nạp bộ BD1; T nạp bộ T4-1 cùng 3 giao dịch Mua sắm (15/08, 15/09, 25/10) cho TN4-M03.
+
+| Mã test | Kết quả | Ghi chú |
+|---|---|---|
+| TN1-M03 | Không đạt | Email chỉ có liên kết, không có mã 6 chữ số (CXM-01, R4); nhập mã sai báo "Mã xác nhận không đúng hoặc đã hết hạn", không crash |
+| TN1-M07 | Đạt | Sai mật khẩu hiện tại báo "Email hoặc mật khẩu không đúng"; đúng thì báo "Đã đổi mật khẩu", vẫn đăng nhập, kéo để làm mới báo "Đã đồng bộ" |
+| TN4-M01 | Đạt | "Từ 01 đến 08/11 so với 01 đến 08/10"; tổng +50.000đ (+9%); Ăn uống +100.000đ (+25%); Di chuyển -50.000đ (-33%); đúng cả khi offline và online |
+| TN4-M03 | Đạt | "Trung bình 3 tháng gần nhất: 4.000.000đ"; chip "Dùng số này" điền ô hạn mức; không bấm Lưu thì chưa có ngân sách |
+| TN6-M01 | Đạt | Form điền sẵn Chi tiêu, 260.000, Giải trí, Netflix, ngày 05/12/2026, định kỳ ngày 5; chỉ sau khi Lưu thẻ mới biến mất |
+| TN6-M02 | Đạt | A bỏ qua thì không hiện lại sau khi mở lại app; B vẫn thấy; A đăng xuất rồi đăng nhập lại thấy lại thẻ |
+
+- Đăng xuất B rồi đăng nhập T: không còn thẻ hay dữ liệu gợi ý của B
+- Log crash (`adb logcat -b crash`): Không crash trong 6 ca kiểm thử (có 1 log lỗi hệ thống lúc 15:58:06 từ broadcast RescheduleReceiver dùng UID cũ sau khi gỡ và cài lại APK, không thuộc mã nguồn ứng dụng)
+- Kết luận: 5/6 ca đạt, không crash. TN1-M03 không đạt do cấu hình email của Supabase (CXM-01), không phải lỗi mã hay R8.
