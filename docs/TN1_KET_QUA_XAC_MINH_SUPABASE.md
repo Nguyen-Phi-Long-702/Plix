@@ -199,3 +199,59 @@ Kết luận TN4-M04 sau khi sửa: Đạt.
 - Đăng xuất B rồi đăng nhập T: không còn thẻ hay dữ liệu gợi ý của B
 - Log crash (`adb logcat -b crash`): Không crash trong 6 ca kiểm thử (có 1 log lỗi hệ thống lúc 15:58:06 từ broadcast RescheduleReceiver dùng UID cũ sau khi gỡ và cài lại APK, không thuộc mã nguồn ứng dụng)
 - Kết luận: 5/6 ca đạt, không crash. TN1-M03 không đạt do cấu hình email của Supabase (CXM-01), không phải lỗi mã hay R8.
+
+## 14. Diễn tập demo toàn bộ kịch bản (TNX-R06) — Ngày DP-28
+
+- Ngày chạy: 12/12/2026
+- Người thực hiện: Nguyễn Đại Vương (chạy một mình)
+- Thiết bị: Pixel 5, Android 14
+- Bản ứng dụng: build release (R8) từ `dev`, commit 7c51aad (mã `android`, `backend` giống 044a227, hết DP-26); ký bằng khoá debug tạm
+- Kịch bản: `docs/KICH_BAN_DEMO.md`
+- Chuẩn bị C1 đến C10: C1–C6, C8–C10 đạt; C7 không đạt vì quét `hd1.png` từ thư viện trên emulator báo "Đã xảy ra lỗi không xác định, vui lòng thử lại" và hiện nút Nhập tay (logcat ghi nhận `TransportRuntime.CctTransportBackend` lỗi kết nối `firebaselogging.googleapis.com`)
+
+| Bước | Nội dung | Thời gian (giây) | Kết quả | Ghi chú |
+|---|---|---|---|---|
+| B1 | Trang chủ | 2 | Đạt | Thấy Thu nhập 15.663.000đ, Chi tiêu 8.776.000đ, Còn lại NS tổng —, Giao dịch gần đây |
+| B2 | Tìm kiếm giao dịch | 6 | Đạt | Gõ "cà phê", danh sách lọc còn giao dịch 18/11/2026 Ăn uống -30.000đ |
+| B3 | Gợi ý danh mục | 15 | Đạt | 45.000đ "trà sữa", hiện gợi ý Ăn uống (63%), bấm Dùng gợi ý và lưu, không cảnh báo |
+| B4 | Chi tiêu thấp bất thường | 35 | Đạt | Banner "Chi tiêu thấp bất thường" (trung bình 85.312đ, giao dịch này 5.000đ. Chỉ để bạn lưu ý, không phải lỗi.) |
+| B5 | Chi tiêu cao bất thường | 41 | Đạt | Banner "Chi tiêu cao bất thường" (trung bình 80.588đ, giao dịch này 2.500.000đ) |
+| B6 | Nhập nhanh (AI) | 18 | Đạt | "Phở 50k, grab 35k" nhận diện 2 dòng: Ăn uống 100% -50.000đ và Di chuyển 75% -35.000đ, đã lưu |
+| B6a | Quét hoá đơn (TN-2) | 24 | Không đạt | Dùng Chọn từ thư viện với `hd1.png`; trên emulator báo "Đã xảy ra lỗi không xác định, vui lòng thử lại" và hiện nút Nhập tay (bấm Back, không lưu) |
+| B7 | Thống kê và dự báo | 8 | Đạt | Đủ Chi tiêu theo danh mục, Thu vs Chi (tháng), Xu hướng thu chi theo tháng, Dự báo NET cuối tháng (-1.252.763đ) |
+| B8 | Quản lý danh mục | 9 | Đạt | Thấy 12 danh mục hệ thống và 2 danh mục của bạn (Quà tặng, Thú cưng) |
+| B8a | Thêm danh mục | 12 | Đạt | Báo "Đã lưu danh mục", danh mục mới xuất hiện trong danh sách |
+| B8b | Sửa danh mục | 17 | Đạt | Đổi tên Quà tặng thành Quà biếu |
+| B8c | Xoá danh mục | 18 | Đạt | Xoá Thú cưng; giao dịch cũ hiển thị "Danh mục không xác định" |
+| B9 | Thêm ngân sách | 8 | Đạt | Ngân sách tổng 5.000.000đ kèm thanh tiến độ (229%, đã vượt ngưỡng cảnh báo) |
+| B9a | Thêm mục tiêu | 10 | Đạt | Mua laptop mới 20.000.000đ, hạn 12/12/2027, tự tính 1.666.667đ/tháng |
+| B10 | Lưu giao dịch khi offline | 37 | Đạt | Bật chế độ máy bay, Nhập nhanh (AI) ẩn, lưu 40.000đ "cơm trưa" thành công |
+| B10a | Có mạng lại | 20 | Đạt | Tắt chế độ máy bay, Nhập nhanh (AI) hiện lại |
+| B10b | Kéo để làm mới (TN-5) | 7 | Đạt | Kéo xuống làm mới trên Trang chủ hoàn tất đồng bộ |
+| B10c | Đồng bộ lần cuối (TN-5) | 4 | Đạt | Trạng thái đồng bộ không có lỗi, Đồng bộ lần cuối: 12:14 12/12/2026 |
+| B11 | Cải thiện gợi ý AI | 11 | Đạt | Báo "Đã cập nhật mô hình gợi ý AI" |
+| B11a | Bật nhắc ghi chép (TN-3) | 10 | Đạt | Bật Nhắc ghi chép hằng ngày, đặt 12:18, hiển thị đúng giờ và ghi chú trễ |
+| B12 | Xuất CSV | 18 | Đạt | Hiện bảng chia sẻ `plix-giao-dich-2026-12-12.csv`; bấm lại báo đợi 51 giây |
+| B13 | Giới thiệu | 4 | Đạt | Thấy thông tin Plix phiên bản 1.0, nhóm thực hiện và giảng viên hướng dẫn |
+| B13a | Nhận thông báo (TN-3) | 113 | Đạt | Thông báo "Nhắc ghi chép: Hôm nay bạn đã ghi chi tiêu chưa?" xuất hiện lúc 12:18:04, chạm mở lại Plix |
+| B14 | Đăng xuất | 13 | Đạt | Về màn hình Đăng nhập |
+| B14a | Quên mật khẩu, gửi mã (TN-1) | 15 | Đạt | Sang bước 2: "Đã gửi mã tới ... Nhập mã và mật khẩu mới", đếm ngược 57 giây |
+| B14b | Nhập mã sai (TN-1) | 22 | Đạt | Nhập mã 000000 báo "Mã xác nhận không đúng hoặc đã hết hạn" (giới hạn CXM-01), quay lại đăng nhập |
+| B15 | Đăng nhập tài khoản thử dữ liệu | 13 | Đạt | Trang chủ có dữ liệu (-600.000đ) và thẻ Tạo giao dịch định kỳ |
+| B16 | So sánh với tháng trước (TN-4) | 4 | Đạt | Từ 01 đến 12/12 so với 01 đến 12/11; tổng -210.000đ (-26%); Giải trí -100%, Ăn uống +25%, Di chuyển -33% |
+| B17 | Gợi ý hạn mức (TN-4) | 12 | Đạt | Trung bình 3 tháng gần nhất: 443.000đ (thống kê, không phải AI), bấm Dùng số này điền 443.000 |
+| B18 | Dự báo chạm hạn mức (TN-4) | 7 | Đạt | Hạn mức 900.000đ: Đã chi 600.000đ, Dự kiến chạm hạn mức vào ngày 18/12 |
+| B19 | Gợi ý giao dịch định kỳ (TN-6) | 15 | Đạt | Thẻ Netflix 260.000đ ngày 5; form điền sẵn Chi tiêu, 260.000, Giải trí, Netflix, lặp lại ngày 5 hằng tháng; Back thẻ vẫn còn |
+| B20 | Đăng nhập lại tài khoản demo | 25 | Đạt | Trang chủ hiện lại dữ liệu của tài khoản demo |
+
+- Tổng thời gian B1 đến B20: 9 phút 33 giây
+- Log crash (`adb logcat -b crash`): Không có crash nào của `com.longvuong.plix` (chỉ có log `libgoldfish-ril` của hệ thống emulator lúc 12:14:19 khi bật/tắt chế độ máy bay)
+
+### Lỗi và chỗ vấp (DP-28-V1)
+
+| # | Bước | Mô tả | Loại | Tính năng, người phụ trách |
+|---|---|---|---|---|
+| 1 | C7, B6a | Quét hoá đơn bằng Chọn từ thư viện với ảnh `hd1.png` trên emulator báo "Đã xảy ra lỗi không xác định, vui lòng thử lại" và hiện nút Nhập tay, không mở được form điền sẵn (logcat ghi nhận lỗi kết nối `firebaselogging.googleapis.com` khi tải/chạy ML Kit trên emulator) | Lỗi chặn | TN-2, Long |
+| 2 | B9a | Kịch bản ghi nhập "Số tiền đã tiết kiệm hiện tại 5000000" nhưng form Thêm mục tiêu hiện tại chỉ có Tên mục tiêu, Số tiền mục tiêu và Hạn hoàn thành | Chỗ vấp | TN-4 / Kịch bản |
+
+- Kết luận TNX-R06: Không đạt; số lỗi chặn: 1 (TN-2 Quét hoá đơn trên emulator)
