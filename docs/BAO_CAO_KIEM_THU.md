@@ -322,6 +322,7 @@ Nguồn: `backend/docs/ngay51-ket-qua-regression-va-ban-release.md` (mục 2 c�
 | Phần DP-24-V1 của Vương | Chưa hợp nhất vào dev tại DP-26 (Vương chưa tới DP-24); chạy lại ở DP-27-L2 |
 | Diễn tập demo trên dữ liệu thử (DP-29-L1) | Lần diễn tập DP-28-L1 (05/12/2026) chạy trên tài khoản thử chưa có bộ dữ liệu seed chuẩn (`seed_demo_data.py` báo `forbidden` ở `demo-cat-thu-cung`, `demo-cat-qua-tang`) nên các bước C3, C4, C5, B5, B7, B8b, B8c chưa kiểm tra được trên dữ liệu demo chuẩn; không phải lỗi mã, không chặn, không sửa |
 | Nút Nhập nhanh (AI) khi mới tắt mạng (DP-29-L1) | Ở bước B10 của lần diễn tập DP-28-L1 (05/12/2026), nút chưa ẩn ngay trong 2 giây đầu sau khi tắt mạng; không chặn, không sửa |
+| Kịch bản demo bước B9a (DP-29-V1) | Ghi nhận ở DP-28-V1 (12/12/2026): `docs/KICH_BAN_DEMO.md` B9a yêu cầu nhập "Số tiền đã tiết kiệm hiện tại" 5000000 nhưng form Thêm mục tiêu không hiện ô này (chỉ hiện khi sửa mục tiêu). Khi demo bỏ qua ô này, vẫn tạo được mục tiêu; không chặn, không sửa |
 
 ## 11. Kết luận
 

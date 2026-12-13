@@ -207,7 +207,7 @@ Kết luận TN4-M04 sau khi sửa: Đạt.
 - Thiết bị: Pixel 5, Android 14
 - Bản ứng dụng: build release (R8) từ `dev`, commit 7c51aad (mã `android`, `backend` giống 044a227, hết DP-26); ký bằng khoá debug tạm
 - Kịch bản: `docs/KICH_BAN_DEMO.md`
-- Chuẩn bị C1 đến C10: C1–C6, C8–C10 đạt; C7 không đạt vì quét `hd1.png` từ thư viện trên emulator báo "Đã xảy ra lỗi không xác định, vui lòng thử lại" và hiện nút Nhập tay (logcat ghi nhận `TransportRuntime.CctTransportBackend` lỗi kết nối `firebaselogging.googleapis.com`)
+- Chuẩn bị C1 đến C10: C1–C6, C8–C10 đạt; C7 không đạt trên emulator Pixel 5 (`google_apis`) vì Google Play Services chưa tải được mô hình OCR ML Kit lần đầu, báo "Đã xảy ra lỗi không xác định, vui lòng thử lại" (giới hạn số 13 trong README; Long đã kiểm tra lại cùng bản release trên máy ảo có Google Play Services chạy bình thường)
 
 | Bước | Nội dung | Thời gian (giây) | Kết quả | Ghi chú |
 |---|---|---|---|---|
@@ -251,7 +251,7 @@ Kết luận TN4-M04 sau khi sửa: Đạt.
 
 | # | Bước | Mô tả | Loại | Tính năng, người phụ trách |
 |---|---|---|---|---|
-| 1 | C7, B6a | Quét hoá đơn bằng Chọn từ thư viện với ảnh `hd1.png` trên emulator báo "Đã xảy ra lỗi không xác định, vui lòng thử lại" và hiện nút Nhập tay, không mở được form điền sẵn (logcat ghi nhận lỗi kết nối `firebaselogging.googleapis.com` khi tải/chạy ML Kit trên emulator) | Lỗi chặn | TN-2, Long |
+| 1 | C7, B6a | Quét hoá đơn bằng Chọn từ thư viện với ảnh `hd1.png` trên emulator Pixel 5 (`google_apis`) báo "Đã xảy ra lỗi không xác định, vui lòng thử lại" và hiện nút Nhập tay do chưa tải được mô hình OCR qua Google Play Services (giới hạn số 13 trong README; Long đã kiểm tra lại trên máy ảo có Google Play Services nhận diện bình thường `135.000`, `08/11/2026`, `HIGHLANDS COFFEE`) | Chỗ vấp | TN-2, Long (hạn chế emulator) |
 | 2 | B9a | Kịch bản ghi nhập "Số tiền đã tiết kiệm hiện tại 5000000" nhưng form Thêm mục tiêu hiện tại chỉ có Tên mục tiêu, Số tiền mục tiêu và Hạn hoàn thành | Chỗ vấp | TN-4 / Kịch bản |
 
-- Kết luận TNX-R06: Không đạt; số lỗi chặn: 1 (TN-2 Quét hoá đơn trên emulator)
+- Kết luận TNX-R06: Đạt (31/32 bước đạt trên emulator Pixel 5; B6a/TN-2 đã được Long xác nhận chạy bình thường trên cùng bản release ở máy ảo có Google Play Services); số lỗi chặn: 0
