@@ -13,17 +13,27 @@ THOUSAND_MULTIPLIER = 1000
 # Tách theo dấu phẩy và các liên từ phổ biến "và", "rồi" (chỉ khi đứng riêng thành 1 từ).
 _SPLIT_PATTERN = re.compile(r",|\b(?:và|rồi)\b", re.IGNORECASE)
 
-# Dạng 1: số + "k"/"nghìn"/"ngàn" (nhân 1.000), ví dụ "50k", "50 nghìn".
-# Dạng 2: số có dấu chấm phân cách nghìn hoặc số trần, kèm "đ"/"vnd" hoặc không kèm đơn vị
-#         (coi là VNĐ nguyên), ví dụ "500.000đ", "500.000 VND", "35000".
-# (?!\w) ở cuối mỗi dạng: đơn vị phải đứng riêng, không dính vào chữ phía sau
+# Ngày dạng "16/12" hoặc "16/12/2026": các số bên trong không phải số tiền.
+_DATE_PATTERN = re.compile(r"(?<!\d)\d{1,2}/\d{1,2}(?:/\d{2,4})?(?!\d)")
+
+# Một số (có thể có dấu chấm phân cách nghìn bên trong) và đơn vị đi kèm (nếu có).
+# Đơn vị: "k"/"nghìn"/"ngàn" (nhân 1.000), "đ"/"vnd" (VNĐ nguyên).
+# (?!\w) ở cuối đơn vị: đơn vị phải đứng riêng, không dính vào chữ phía sau
 # (ví dụ "2 kem" không được hiểu là "2k" + "em").
-_MONEY_PATTERN = re.compile(
-    r"(?P<thousand_count>\d+)\s*(?:k|nghìn|ngàn)(?!\w)"
-    r"|"
-    r"(?P<vnd_number>\d{1,3}(?:\.\d{3})+|\d+)(?:\s*(?:đ|vnd))?(?!\w)",
+_NUMBER_PATTERN = re.compile(
+    r"(?P<number>\d+(?:\.\d+)*)"
+    r"(?:\s*(?P<unit>k|nghìn|ngàn|đ|vnd)(?!\w))?",
     re.IGNORECASE,
 )
+
+# Ký tự chữ (không phải chữ số, gạch dưới) đứng ngay sau số (bỏ qua khoảng trắng).
+_LETTER_AFTER_PATTERN = re.compile(r"\s*[^\W\d_]")
+
+_UNIT_MULTIPLIER = {
+    "k": THOUSAND_MULTIPLIER,
+    "nghìn": THOUSAND_MULTIPLIER,
+    "ngàn": THOUSAND_MULTIPLIER,
+}
 
 
 def split_sentences(text: str) -> List[str]:
@@ -33,20 +43,59 @@ def split_sentences(text: str) -> List[str]:
     return [part for part in parts if part]
 
 
-def extract_money(text: str) -> Optional[int]:
-    """Tìm số tiền đầu tiên (từ trái sang phải) trong `text`, trả về VNĐ nguyên
-    (ví dụ "50k" -> 50000). Không có số tiền nào: trả None."""
-    match = _MONEY_PATTERN.search(text)
-    if match is None:
+def _number_to_amount(number: str, unit: Optional[str]) -> Optional[int]:
+    """Đổi số + đơn vị thành VNĐ nguyên. Định dạng không rõ nghĩa: trả None (cần nhập tay).
+    - Không đơn vị hoặc "đ"/"vnd": số nguyên, hoặc nhóm nghìn đúng 3 chữ số ("35.000", "1.500.000").
+    - Đơn vị k/nghìn/ngàn: chỉ số nguyên ("50k")."""
+    groups = number.split(".")
+    multiplier = _UNIT_MULTIPLIER.get(unit.lower()) if unit else None
+    if len(groups) == 1:
+        return int(groups[0]) * (multiplier or 1)
+    if multiplier is None:
+        is_thousand_grouping = 1 <= len(groups[0]) <= 3 and all(len(group) == 3 for group in groups[1:])
+        return int("".join(groups)) if is_thousand_grouping else None
+    return None
+
+
+def _find_money(text: str) -> Optional[Tuple[Optional[int], "re.Match[str]"]]:
+    """Chọn số tiền của `text`. Trả (số tiền hoặc None nếu không rõ nghĩa, match của số đó),
+    hoặc None nếu không có số nào là ứng viên.
+    Quy tắc: bỏ các số nằm trong ngày (16/12); nếu có số kèm đơn vị thì lấy số kèm đơn vị đầu tiên
+    (số lượng như "2 tô" bị bỏ qua); nếu không thì chỉ chấp nhận đúng 1 số trần đứng riêng
+    (không có chữ ngay sau), còn lại là mơ hồ -> số tiền None."""
+    date_spans = [match.span() for match in _DATE_PATTERN.finditer(text)]
+    candidates = [
+        match
+        for match in _NUMBER_PATTERN.finditer(text)
+        if not any(start <= match.start() < end for start, end in date_spans)
+    ]
+    if not candidates:
         return None
-    if match.group("thousand_count") is not None:
-        return int(match.group("thousand_count")) * THOUSAND_MULTIPLIER
-    return int(match.group("vnd_number").replace(".", ""))
+    with_unit = [match for match in candidates if match.group("unit")]
+    if with_unit:
+        chosen = with_unit[0]
+        return _number_to_amount(chosen.group("number"), chosen.group("unit")), chosen
+    chosen = candidates[0]
+    if len(candidates) > 1 or _LETTER_AFTER_PATTERN.match(text, chosen.end()):
+        return None, chosen
+    return _number_to_amount(chosen.group("number"), None), chosen
+
+
+def extract_money(text: str) -> Optional[int]:
+    """Tìm số tiền trong `text`, trả về VNĐ nguyên (ví dụ "50k" -> 50000).
+    Không có số tiền nào hoặc có nhưng mơ hồ (nhiều số trần, số trần dính chữ, định dạng lạ): trả None."""
+    found = _find_money(text)
+    return None if found is None else found[0]
 
 
 def remove_money(text: str) -> str:
-    """Bỏ số tiền đầu tiên (đúng cái extract_money lấy) khỏi `text`, giữ phần còn lại."""
-    return " ".join(_MONEY_PATTERN.sub(" ", text, count=1).split())
+    """Bỏ số tiền (đúng cái extract_money chọn) khỏi `text`, giữ phần còn lại.
+    Không có số tiền rõ nghĩa: giữ nguyên `text` (chỉ gọn khoảng trắng)."""
+    found = _find_money(text)
+    if found is None or found[0] is None:
+        return " ".join(text.split())
+    match = found[1]
+    return " ".join((text[: match.start()] + " " + text[match.end():]).split())
 
 
 @lru_cache(maxsize=1)
