@@ -12,17 +12,18 @@ THOUSAND_MULTIPLIER = 1000
 MILLION_MULTIPLIER = 1000000
 
 # Tách theo dấu phẩy và các liên từ phổ biến "và", "rồi" (chỉ khi đứng riêng thành 1 từ).
-_SPLIT_PATTERN = re.compile(r",|\b(?:và|rồi)\b", re.IGNORECASE)
+# Dấu phẩy nằm giữa hai chữ số (ví dụ "35,000đ", "12,5k") là một phần của số, không tách.
+_SPLIT_PATTERN = re.compile(r"(?<!\d),|,(?!\d)|\b(?:và|rồi)\b", re.IGNORECASE)
 
 # Ngày dạng "16/12" hoặc "16/12/2026": các số bên trong không phải số tiền.
 _DATE_PATTERN = re.compile(r"(?<!\d)\d{1,2}/\d{1,2}(?:/\d{2,4})?(?!\d)")
 
-# Một số (có thể có dấu chấm phân cách nghìn bên trong) và đơn vị đi kèm (nếu có).
+# Một số (có thể có dấu chấm/phẩy bên trong) và đơn vị đi kèm (nếu có).
 # Đơn vị: "k"/"nghìn"/"ngàn" (nhân 1.000), "triệu"/"trieu"/"tr" (nhân 1.000.000), "đ"/"vnd" (VNĐ nguyên).
 # (?!\w) ở cuối đơn vị: đơn vị phải đứng riêng, không dính vào chữ phía sau
 # (ví dụ "2 kem" không được hiểu là "2k" + "em").
 _NUMBER_PATTERN = re.compile(
-    r"(?P<number>\d+(?:\.\d+)*)"
+    r"(?P<number>\d+(?:[.,]\d+)*)"
     r"(?:\s*(?P<unit>k|nghìn|ngàn|triệu|trieu|tr|đ|vnd)(?!\w))?",
     re.IGNORECASE,
 )
@@ -42,16 +43,17 @@ _UNIT_MULTIPLIER = {
 
 def split_sentences(text: str) -> List[str]:
     """Tách câu nhập nhanh thành các phần; mỗi phần là 1 giao dịch ứng viên.
-    Tách theo dấu phẩy và liên từ "và", "rồi"; bỏ khoảng trắng thừa và phần rỗng."""
+    Tách theo dấu phẩy (trừ dấu phẩy nằm giữa hai chữ số) và liên từ "và", "rồi";
+    bỏ khoảng trắng thừa và phần rỗng."""
     parts = (part.strip() for part in _SPLIT_PATTERN.split(text))
     return [part for part in parts if part]
 
 
 def _number_to_amount(number: str, unit: Optional[str]) -> Optional[int]:
     """Đổi số + đơn vị thành VNĐ nguyên. Định dạng không rõ nghĩa: trả None (cần nhập tay).
-    - Không đơn vị hoặc "đ"/"vnd": số nguyên, hoặc nhóm nghìn đúng 3 chữ số ("35.000", "1.500.000").
-    - Đơn vị k/nghìn/ngàn/triệu/tr: số nguyên hoặc thập phân 1-2 chữ số ("12.5k", "1.5tr")."""
-    groups = number.split(".")
+    - Không đơn vị hoặc "đ"/"vnd": số nguyên, hoặc nhóm nghìn đúng 3 chữ số ("35.000", "1,500,000").
+    - Đơn vị k/nghìn/ngàn/triệu/tr: số nguyên hoặc thập phân 1-2 chữ số ("12,5k", "1.5tr")."""
+    groups = re.split(r"[.,]", number)
     multiplier = _UNIT_MULTIPLIER.get(unit.lower()) if unit else None
     if len(groups) == 1:
         return int(groups[0]) * (multiplier or 1)
