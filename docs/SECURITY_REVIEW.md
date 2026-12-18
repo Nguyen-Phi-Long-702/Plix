@@ -60,7 +60,7 @@ Mọi câu SQL trong mã chạy thật đều có điều kiện `user_id` lấy
 | `services/ai/correction_service.py` | 32 (insert) | ghi `user_id` của JWT |
 | `services/ai/forecast.py` | 114 | `WHERE user_id = $1` |
 | `services/ai/model_store.py` | 51, 76 | theo `user_id` |
-| `services/ai/nl_parser.py` | 116 | lọc theo `user_id` |
+| `services/ai/nl_parser.py` | 174 | lọc theo `user_id` |
 | `services/ai/retrain_service.py` | 19, 40, 51, 63, 76 | theo `user_id` |
 | `routers/categories.py` | 14 | danh mục hệ thống và của chính user |
 | `core/rate_limit.py` | 14 | `WHERE user_id = $1` |

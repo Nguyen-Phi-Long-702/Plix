@@ -85,8 +85,8 @@ def test_extract_money_returns_none_when_no_amount():
 
 
 def test_extract_money_unit_must_stand_alone():
-    # "kem" không phải đơn vị "k": "2" là số trần = 2 VNĐ, không phải 2.000
-    assert extract_money("mua 2 kem") == 2
+    # "kem" không phải đơn vị "k"; "2" là số trần dính chữ nên không rõ nghĩa -> không nhận làm số tiền
+    assert extract_money("mua 2 kem") is None
 
 
 def test_extract_money_takes_first_amount_from_left():
@@ -101,8 +101,79 @@ def test_split_then_extract_money_for_each_part():
 
 def test_remove_money_keeps_the_rest_of_the_part():
     assert remove_money("phở 50k") == "phở"
-    assert remove_money("mua 2 kem") == "mua kem"
+    assert remove_money("2 banh mi 40k") == "2 banh mi"
+    assert remove_money("mua 2 kem") == "mua 2 kem"
     assert remove_money("ăn phở") == "ăn phở"
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("2 banh mi 40k", 40000),
+        ("ăn 2 tô phở 90k", 90000),
+        ("2 ly 90k", 90000),
+        ("ăn sáng 16/12 35k", 35000),
+        ("chuyển khoản 16/12/2026 500.000đ", 500000),
+    ],
+)
+def test_extract_money_prefers_amount_with_unit_over_quantity_and_date(text, expected):
+    assert extract_money(text) == expected
+
+
+@pytest.mark.parametrize("text", ["ăn sáng 16/12", "ăn 2 tô 3 ly", "mua 3 củ"])
+def test_extract_money_ambiguous_bare_numbers_return_none(text):
+    assert extract_money(text) is None
+
+
+def test_extract_money_single_bare_number_standing_alone_is_vnd():
+    assert extract_money("phở 35000") == 35000
+
+
+@pytest.mark.parametrize("text", ["1.500k", "12.5", "1.2.3"])
+def test_extract_money_unsupported_number_format_returns_none(text):
+    assert extract_money(text) is None
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("3 triệu", 3000000),
+        ("3 trieu", 3000000),
+        ("12 TR", 12000000),
+        ("1.5tr", 1500000),
+        ("12.5k", 12500),
+    ],
+)
+def test_extract_money_million_unit_and_decimal_formats(text, expected):
+    assert extract_money(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("1,5 triệu", 1500000),
+        ("2,25tr", 2250000),
+        ("12,5k", 12500),
+        ("35,000đ", 35000),
+        ("1,500,000đ", 1500000),
+    ],
+)
+def test_extract_money_comma_as_decimal_or_thousand_separator(text, expected):
+    assert extract_money(text) == expected
+
+
+def test_split_keeps_comma_between_digits_inside_number():
+    assert split_sentences("cà phê 35,000đ") == ["cà phê 35,000đ"]
+    assert split_sentences("cà phê 12,5k") == ["cà phê 12,5k"]
+
+
+def test_split_comma_next_to_non_digit_still_separates():
+    assert split_sentences("phở 50k,grab 35k") == ["phở 50k", "grab 35k"]
+    assert split_sentences("phở 50, grab 35k") == ["phở 50", "grab 35k"]
+
+
+def test_split_by_plus_sign():
+    assert split_sentences("ăn 50k + cà phê 25k") == ["ăn 50k", "cà phê 25k"]
 
 
 def test_match_category_unambiguous_keyword_has_full_confidence():
@@ -162,6 +233,31 @@ def test_parse_text_part_without_money_needs_manual_entry():
 
 def test_parse_text_unknown_words_keep_amount_but_no_category():
     assert parse_text("abc 50k") == [(50000, None, 0.0)]
+
+
+def test_parse_text_quantity_and_date_do_not_become_the_amount():
+    parts = parse_text("2 banh mi 40k, ăn sáng 16/12 35k")
+
+    assert [part.amount for part in parts] == [40000, 35000]
+
+
+def test_parse_text_ambiguous_part_needs_manual_entry():
+    assert parse_text("ăn sáng 16/12") == [(None, None, 0.0)]
+
+
+def test_parse_text_comma_inside_number_gives_single_item():
+    parts = parse_text("cà phê 35,000đ")
+
+    assert [(part.amount, part.category_name) for part in parts] == [(35000, "Ăn uống")]
+
+
+def test_parse_text_plus_sign_gives_two_items():
+    parts = parse_text("ăn 50k + cà phê 25k")
+
+    assert [(part.amount, part.category_name) for part in parts] == [
+        (50000, "Ăn uống"),
+        (25000, "Ăn uống"),
+    ]
 
 
 def test_parse_text_empty_text_returns_empty_list():

@@ -53,6 +53,7 @@ def test_parse_nl_example_sentence_returns_two_items():
         "rule",
     )
     assert items[1]["confidence"] == pytest.approx(0.75)
+    assert [item["text"] for item in items] == ["phở 50k", "grab 35k"]
     assert pool.fetch_args == ("user-1",)
 
 
@@ -67,6 +68,7 @@ def test_parse_nl_part_without_money_is_marked_with_null_amount():
         "category_id": None,
         "confidence": 0.0,
         "source": "rule",
+        "text": "xin chào",
     }
     assert response.json()["items"][1]["amount"] == 50000
 
@@ -105,7 +107,13 @@ def test_parse_nl_calls_gemini_when_whole_sentence_has_low_confidence(monkeypatc
     assert response.status_code == 200
     assert response.json() == {
         "items": [
-            {"amount": 2000000, "category_id": "sys_an_uong", "confidence": 0.8, "source": "gemini"}
+            {
+                "amount": 2000000,
+                "category_id": "sys_an_uong",
+                "confidence": 0.8,
+                "source": "gemini",
+                "text": None,
+            }
         ]
     }
 
@@ -147,7 +155,15 @@ def test_parse_nl_keeps_rule_result_when_gemini_returns_no_valid_item(monkeypatc
 
     assert response.status_code == 200
     assert response.json() == {
-        "items": [{"amount": None, "category_id": None, "confidence": 0.0, "source": "rule"}]
+        "items": [
+            {
+                "amount": None,
+                "category_id": None,
+                "confidence": 0.0,
+                "source": "rule",
+                "text": COMPLEX_SENTENCE,
+            }
+        ]
     }
 
 
@@ -166,7 +182,15 @@ def test_parse_nl_does_not_call_gemini_when_allow_gemini_is_false(monkeypatch):
 
     assert response.status_code == 200
     assert response.json() == {
-        "items": [{"amount": None, "category_id": None, "confidence": 0.0, "source": "rule"}]
+        "items": [
+            {
+                "amount": None,
+                "category_id": None,
+                "confidence": 0.0,
+                "source": "rule",
+                "text": COMPLEX_SENTENCE,
+            }
+        ]
     }
 
 
@@ -181,5 +205,41 @@ def test_parse_nl_does_not_call_gemini_when_allow_gemini_is_omitted(monkeypatch)
 
     assert response.status_code == 200
     assert response.json() == {
-        "items": [{"amount": None, "category_id": None, "confidence": 0.0, "source": "rule"}]
+        "items": [
+            {
+                "amount": None,
+                "category_id": None,
+                "confidence": 0.0,
+                "source": "rule",
+                "text": COMPLEX_SENTENCE,
+            }
+        ]
     }
+
+
+
+def test_parse_nl_ambiguous_amount_is_null_and_keeps_original_text():
+    client = TestClient(_build_test_app(FakeCategoryPool(WHITELIST)))
+
+    response = client.post("/api/v1/parse-nl", json={"text": "ăn sáng 16/12, phở 50k"})
+
+    assert response.status_code == 200
+    items = response.json()["items"]
+    assert (items[0]["amount"], items[0]["text"]) == (None, "ăn sáng 16/12")
+    assert (items[1]["amount"], items[1]["text"]) == (50000, "phở 50k")
+
+
+
+def test_parse_nl_quick_add_hint_sentence_returns_right_amounts():
+    # Câu gợi ý trong ô nhập nhanh của app (có dấu): số tiền phải là 30.000, 50.000 và 12.000.000
+    client = TestClient(_build_test_app(FakeCategoryPool(WHITELIST)))
+
+    response = client.post(
+        "/api/v1/parse-nl",
+        json={"text": "ăn sáng 30k, đổ xăng 50 nghìn, lương tháng này 12 triệu"},
+    )
+
+    assert response.status_code == 200
+    items = response.json()["items"]
+    assert [item["amount"] for item in items] == [30000, 50000, 12000000]
+    assert [item["text"] for item in items] == ["ăn sáng 30k", "đổ xăng 50 nghìn", "lương tháng này 12 triệu"]
