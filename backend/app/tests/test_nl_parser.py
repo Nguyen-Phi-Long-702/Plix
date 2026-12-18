@@ -134,6 +134,20 @@ def test_extract_money_unsupported_number_format_returns_none(text):
     assert extract_money(text) is None
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("3 triệu", 3000000),
+        ("3 trieu", 3000000),
+        ("12 TR", 12000000),
+        ("1.5tr", 1500000),
+        ("12.5k", 12500),
+    ],
+)
+def test_extract_money_million_unit_and_decimal_formats(text, expected):
+    assert extract_money(text) == expected
+
+
 def test_match_category_unambiguous_keyword_has_full_confidence():
     category, confidence = match_category("phở")
 

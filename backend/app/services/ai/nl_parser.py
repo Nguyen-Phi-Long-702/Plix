@@ -9,6 +9,7 @@ import asyncpg
 from app.services.ai.tfidf import CSV_PATH, tokenize
 
 THOUSAND_MULTIPLIER = 1000
+MILLION_MULTIPLIER = 1000000
 
 # Tách theo dấu phẩy và các liên từ phổ biến "và", "rồi" (chỉ khi đứng riêng thành 1 từ).
 _SPLIT_PATTERN = re.compile(r",|\b(?:và|rồi)\b", re.IGNORECASE)
@@ -17,12 +18,12 @@ _SPLIT_PATTERN = re.compile(r",|\b(?:và|rồi)\b", re.IGNORECASE)
 _DATE_PATTERN = re.compile(r"(?<!\d)\d{1,2}/\d{1,2}(?:/\d{2,4})?(?!\d)")
 
 # Một số (có thể có dấu chấm phân cách nghìn bên trong) và đơn vị đi kèm (nếu có).
-# Đơn vị: "k"/"nghìn"/"ngàn" (nhân 1.000), "đ"/"vnd" (VNĐ nguyên).
+# Đơn vị: "k"/"nghìn"/"ngàn" (nhân 1.000), "triệu"/"trieu"/"tr" (nhân 1.000.000), "đ"/"vnd" (VNĐ nguyên).
 # (?!\w) ở cuối đơn vị: đơn vị phải đứng riêng, không dính vào chữ phía sau
 # (ví dụ "2 kem" không được hiểu là "2k" + "em").
 _NUMBER_PATTERN = re.compile(
     r"(?P<number>\d+(?:\.\d+)*)"
-    r"(?:\s*(?P<unit>k|nghìn|ngàn|đ|vnd)(?!\w))?",
+    r"(?:\s*(?P<unit>k|nghìn|ngàn|triệu|trieu|tr|đ|vnd)(?!\w))?",
     re.IGNORECASE,
 )
 
@@ -33,6 +34,9 @@ _UNIT_MULTIPLIER = {
     "k": THOUSAND_MULTIPLIER,
     "nghìn": THOUSAND_MULTIPLIER,
     "ngàn": THOUSAND_MULTIPLIER,
+    "triệu": MILLION_MULTIPLIER,
+    "trieu": MILLION_MULTIPLIER,
+    "tr": MILLION_MULTIPLIER,
 }
 
 
@@ -46,7 +50,7 @@ def split_sentences(text: str) -> List[str]:
 def _number_to_amount(number: str, unit: Optional[str]) -> Optional[int]:
     """Đổi số + đơn vị thành VNĐ nguyên. Định dạng không rõ nghĩa: trả None (cần nhập tay).
     - Không đơn vị hoặc "đ"/"vnd": số nguyên, hoặc nhóm nghìn đúng 3 chữ số ("35.000", "1.500.000").
-    - Đơn vị k/nghìn/ngàn: chỉ số nguyên ("50k")."""
+    - Đơn vị k/nghìn/ngàn/triệu/tr: số nguyên hoặc thập phân 1-2 chữ số ("12.5k", "1.5tr")."""
     groups = number.split(".")
     multiplier = _UNIT_MULTIPLIER.get(unit.lower()) if unit else None
     if len(groups) == 1:
@@ -54,6 +58,8 @@ def _number_to_amount(number: str, unit: Optional[str]) -> Optional[int]:
     if multiplier is None:
         is_thousand_grouping = 1 <= len(groups[0]) <= 3 and all(len(group) == 3 for group in groups[1:])
         return int("".join(groups)) if is_thousand_grouping else None
+    if len(groups) == 2 and len(groups[1]) <= 2:
+        return int(groups[0]) * multiplier + int(groups[1]) * multiplier // 10 ** len(groups[1])
     return None
 
 
@@ -82,7 +88,7 @@ def _find_money(text: str) -> Optional[Tuple[Optional[int], "re.Match[str]"]]:
 
 
 def extract_money(text: str) -> Optional[int]:
-    """Tìm số tiền trong `text`, trả về VNĐ nguyên (ví dụ "50k" -> 50000).
+    """Tìm số tiền trong `text`, trả về VNĐ nguyên (ví dụ "50k" -> 50000, "3 triệu" -> 3000000).
     Không có số tiền nào hoặc có nhưng mơ hồ (nhiều số trần, số trần dính chữ, định dạng lạ): trả None."""
     found = _find_money(text)
     return None if found is None else found[0]
