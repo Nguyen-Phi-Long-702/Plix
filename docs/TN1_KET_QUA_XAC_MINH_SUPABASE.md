@@ -8,7 +8,7 @@
 - Nội dung mẫu cần đặt: tiêu đề trong thân thư "Đặt lại mật khẩu Plix" và dòng "Mã xác nhận (6 chữ số): {{ .Token }}", không còn `{{ .ConfirmationURL }}` (không áp dụng được, xem kết luận).
 - Email nhận được: có, sau khoảng 1 phút, hiển thị liên kết.
 - Kết luận: Không làm được: SMTP mặc định của Supabase không cho sửa mẫu email.
-- Thông báo trên Dashboard (chép ngắn) và ngày xem: [CẦN ĐIỀN]
+- Thông báo trên Dashboard (chép ngắn) và ngày xem: "Set up custom SMTP to edit templates. Emails will be sent using the default templates. Set up custom SMTP to edit their subject and body." (xem ngày 18/12/2026)
 - Phương án quay về theo R4: liên kết kèm deep link, ngoài 120 giờ.
 
 ## 2. CXM-02 — Thân yêu cầu, phản hồi và mã HTTP
@@ -255,3 +255,12 @@ Kết luận TN4-M04 sau khi sửa: Đạt.
 | 2 | B9a | Kịch bản ghi nhập "Số tiền đã tiết kiệm hiện tại 5000000" nhưng form Thêm mục tiêu hiện tại chỉ có Tên mục tiêu, Số tiền mục tiêu và Hạn hoàn thành | Chỗ vấp | TN-4 / Kịch bản |
 
 - Kết luận TNX-R06: Đạt (31/32 bước đạt trên emulator Pixel 5; B6a/TN-2 đã được Long xác nhận chạy bình thường trên cùng bản release ở máy ảo có Google Play Services); số lỗi chặn: 0
+
+## 15. Kiểm tra lại email khôi phục mật khẩu (TK02, báo cáo kiểm thử 16/12/2026)
+
+- Ngày kiểm tra: 18/12/2026
+- Người thực hiện: Nguyễn Đại Vương
+- Mẫu "Reset password" trên Dashboard: không sửa được; thông báo hiển thị: "Set up custom SMTP to edit templates. Emails will be sent using the default templates. Set up custom SMTP to edit their subject and body."
+- Nhà cung cấp SMTP: mặc định (Supabase built-in)
+- Gửi thử một lần từ app (Quên mật khẩu → Gửi mã) tới tài khoản thử: email chỉ có liên kết, nhận sau khoảng 5–10 giây
+- Kết luận: khớp CXM-01 và README giới hạn 15; không đổi mã hay cấu hình (chờ Long xử lý phần hiển thị/lời trên màn Quên mật khẩu ở phía FE)
