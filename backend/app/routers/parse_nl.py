@@ -14,7 +14,7 @@ from app.services.ai.gemini_fallback import (
     parse_with_gemini,
     should_call_gemini,
 )
-from app.services.ai.nl_parser import SOURCE_RULE, parse_quick_add
+from app.services.ai.nl_parser import SOURCE_RULE, parse_quick_add, split_sentences
 
 router = APIRouter()
 
@@ -45,6 +45,8 @@ async def parse_nl(
                     for item in gemini_items
                 ]
             )
+    # parse_quick_add trả đúng 1 kết quả cho mỗi phần của split_sentences, cùng thứ tự.
+    segments = split_sentences(body.text)
     return ParseNlResponse(
         items=[
             ParseNlItem(
@@ -52,7 +54,8 @@ async def parse_nl(
                 category_id=category_id,
                 confidence=confidence,
                 source=SOURCE_RULE,
+                text=segment,
             )
-            for amount, category_id, confidence in parsed
+            for (amount, category_id, confidence), segment in zip(parsed, segments)
         ]
     )

@@ -13,8 +13,12 @@ class ParseNlRequest(BaseModel):
 class ParseNlItem(BaseModel):
     amount: Optional[int] = None
     category_id: Optional[str] = None
+    # Điểm tin cậy của việc chọn category, KHÔNG phải độ chắc chắn của số tiền.
     confidence: float
     source: str
+    # Đoạn câu gốc (đã tách) của khoản này, để app hiển thị đối chiếu. Chỉ có khi source = "rule";
+    # Gemini không trả đoạn gốc nên là null.
+    text: Optional[str] = None
 
 
 class ParseNlResponse(BaseModel):
