@@ -172,6 +172,10 @@ def test_split_comma_next_to_non_digit_still_separates():
     assert split_sentences("phở 50, grab 35k") == ["phở 50", "grab 35k"]
 
 
+def test_split_by_plus_sign():
+    assert split_sentences("ăn 50k + cà phê 25k") == ["ăn 50k", "cà phê 25k"]
+
+
 def test_match_category_unambiguous_keyword_has_full_confidence():
     category, confidence = match_category("phở")
 
@@ -245,6 +249,15 @@ def test_parse_text_comma_inside_number_gives_single_item():
     parts = parse_text("cà phê 35,000đ")
 
     assert [(part.amount, part.category_name) for part in parts] == [(35000, "Ăn uống")]
+
+
+def test_parse_text_plus_sign_gives_two_items():
+    parts = parse_text("ăn 50k + cà phê 25k")
+
+    assert [(part.amount, part.category_name) for part in parts] == [
+        (50000, "Ăn uống"),
+        (25000, "Ăn uống"),
+    ]
 
 
 def test_parse_text_empty_text_returns_empty_list():

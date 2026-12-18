@@ -11,9 +11,9 @@ from app.services.ai.tfidf import CSV_PATH, tokenize
 THOUSAND_MULTIPLIER = 1000
 MILLION_MULTIPLIER = 1000000
 
-# Tách theo dấu phẩy và các liên từ phổ biến "và", "rồi" (chỉ khi đứng riêng thành 1 từ).
+# Tách theo dấu phẩy, dấu cộng và các liên từ phổ biến "và", "rồi" (chỉ khi đứng riêng thành 1 từ).
 # Dấu phẩy nằm giữa hai chữ số (ví dụ "35,000đ", "12,5k") là một phần của số, không tách.
-_SPLIT_PATTERN = re.compile(r"(?<!\d),|,(?!\d)|\b(?:và|rồi)\b", re.IGNORECASE)
+_SPLIT_PATTERN = re.compile(r"(?<!\d),|,(?!\d)|\+|\b(?:và|rồi)\b", re.IGNORECASE)
 
 # Ngày dạng "16/12" hoặc "16/12/2026": các số bên trong không phải số tiền.
 _DATE_PATTERN = re.compile(r"(?<!\d)\d{1,2}/\d{1,2}(?:/\d{2,4})?(?!\d)")
@@ -43,7 +43,7 @@ _UNIT_MULTIPLIER = {
 
 def split_sentences(text: str) -> List[str]:
     """Tách câu nhập nhanh thành các phần; mỗi phần là 1 giao dịch ứng viên.
-    Tách theo dấu phẩy (trừ dấu phẩy nằm giữa hai chữ số) và liên từ "và", "rồi";
+    Tách theo dấu phẩy (trừ dấu phẩy nằm giữa hai chữ số), dấu cộng và liên từ "và", "rồi";
     bỏ khoảng trắng thừa và phần rỗng."""
     parts = (part.strip() for part in _SPLIT_PATTERN.split(text))
     return [part for part in parts if part]
