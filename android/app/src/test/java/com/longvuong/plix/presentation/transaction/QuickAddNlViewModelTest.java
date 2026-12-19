@@ -159,7 +159,7 @@ public class QuickAddNlViewModelTest {
         assertEquals("sys_an_uong", first.categoryId);
         assertEquals(50_000L, first.amount);
         assertEquals("-50.000đ", first.amountText);
-        assertEquals("Độ tin cậy: 90%", first.detail);
+        assertEquals("Gợi ý danh mục · tin cậy 90%", first.detail);
         assertTrue(first.selected);
         assertFalse(first.needsCategory);
         assertFalse(first.income);
@@ -629,5 +629,31 @@ public class QuickAddNlViewModelTest {
         viewModel.onInputChanged("câu khác");
 
         assertTrue(viewModel.getParseState().getValue() instanceof UiState.Loading);
+    }
+
+    @Test
+    public void submit_success_tinyAmount_isNotSelectedAndAsksToCheck() {
+        List<ParseNlItem> items = new ArrayList<>();
+        items.add(new ParseNlItem(12L, luong, 0.9f)); //vd "lương 12 triệu" bị đọc thành 12đ
+        SuggestionListUiModel list = submitAndGetList(new Result.Success<>(items));
+
+        SuggestionItemUiModel first = list.items.get(0);
+        assertFalse(first.selected);
+        assertEquals("Số tiền chỉ 12đ — hãy kiểm tra trước khi lưu", first.detail);
+        assertFalse(list.canSave);
+    }
+
+    @Test
+    public void updateItem_afterTinyAmount_selectsRowAndShowsEdited() {
+        List<ParseNlItem> items = new ArrayList<>();
+        items.add(new ParseNlItem(12L, luong, 0.9f));
+        SuggestionListUiModel list = submitAndGetList(new Result.Success<>(items));
+
+        viewModel.updateItem(list.items.get(0).itemId, 12_000_000L, luong);
+
+        SuggestionItemUiModel edited = currentList().items.get(0);
+        assertTrue(edited.selected);
+        assertEquals("Đã chỉnh sửa", edited.detail);
+        assertTrue(currentList().canSave);
     }
 }

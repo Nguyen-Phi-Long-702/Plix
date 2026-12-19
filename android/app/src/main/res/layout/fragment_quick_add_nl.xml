@@ -36,7 +36,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="top"
-                    android:hint="vd: ăn sáng 30k, đổ xăng 50 nghìn, lương tháng này 12 triệu"
+                    android:hint="vd: ăn sáng 30k, đổ xăng 50k, grab 35k"
                     android:inputType="textCapSentences|textMultiLine"
                     android:minLines="3" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -45,7 +45,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_8"
-                android:text="Mỗi câu tách bởi dấu phẩy hoặc “và”/“rồi” sẽ được nhận diện thành 1 giao dịch riêng."
+                android:text="Mỗi câu tách bởi dấu phẩy hoặc “và”/“rồi” sẽ được nhận diện thành 1 giao dịch riêng. Hãy ghi số tiền dạng 50k hoặc 50.000đ."
                 android:textAppearance="@style/TextAppearance.Plix.Caption"
                 android:textColor="@color/text_tertiary" />
 

@@ -39,6 +39,7 @@ public class QuickAddNlViewModel extends ViewModel {
     private static final String NO_AMOUNT_TITLE = "Chưa rõ số tiền";
     private static final String NO_AMOUNT_DETAIL = "Không nhận diện được số tiền — nhập tay riêng phần này";
     private static final String EDITED_DETAIL = "Đã chỉnh sửa";
+    private static final long MIN_PLAUSIBLE_AMOUNT = 1000L; //số tiền dưới ngưỡng này (vd 2đ, 12đ) gần như chắc chắn đọc sai -> không tự tick, bắt người dùng kiểm tra
     private static final float LOW_CONFIDENCE_THRESHOLD = 0.4f; //dưới ngưỡng này không tự điền danh mục, giống quy tắc gợi ý ở màn thêm giao dịch
     private static final String DEFAULT_PAYMENT_METHOD = "cash"; //giống mặc định của màn thêm giao dịch
 
@@ -212,8 +213,9 @@ public class QuickAddNlViewModel extends ViewModel {
         for (ParseNlItem item : items) {
             boolean confident = item.category != null && item.confidence >= LOW_CONFIDENCE_THRESHOLD;
             boolean hasAmount = item.amount > 0; //Repository đổi amount null (câu không có số tiền) thành 0
+            boolean plausibleAmount = item.amount >= MIN_PLAUSIBLE_AMOUNT;
             drafts.add(new SuggestionDraft(UUID.randomUUID().toString(), item.amount,
-                    confident ? item.category : null, item.confidence, confident && hasAmount));
+                    confident ? item.category : null, item.confidence, confident && hasAmount && plausibleAmount));
         }
         if (drafts.isEmpty()) {
             parseState.setValue(new UiState.Empty<>());
@@ -248,8 +250,10 @@ public class QuickAddNlViewModel extends ViewModel {
             detail = EDITED_DETAIL;
         } else if (needsCategory) {
             detail = NO_CATEGORY_DETAIL;
+        } else if (draft.amount < MIN_PLAUSIBLE_AMOUNT) {
+            detail = "Số tiền chỉ " + formatCurrency(draft.amount) + " — hãy kiểm tra trước khi lưu";
         } else {
-            detail = "Độ tin cậy: " + Math.round(draft.confidence * 100) + "%";
+            detail = "Gợi ý danh mục · tin cậy " + Math.round(draft.confidence * 100) + "%"; //điểm này chỉ đánh giá danh mục, không đánh giá số tiền
         }
         if (needsAmount) {
             title = NO_AMOUNT_TITLE; //thiếu số tiền được ưu tiên hơn thiếu danh mục: phải nhập số tiền trước
