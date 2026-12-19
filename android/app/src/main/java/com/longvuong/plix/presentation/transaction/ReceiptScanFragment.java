@@ -33,7 +33,6 @@ public class ReceiptScanFragment extends Fragment {
     private static final String STATE_CAPTURE_TOKEN = "pendingCaptureToken";
     private static final String NO_CAMERA_MESSAGE = "Không tìm thấy ứng dụng máy ảnh trên thiết bị";
     private static final String NO_GALLERY_MESSAGE = "Không mở được thư viện ảnh trên thiết bị";
-    private static final String LOW_CONFIDENCE_MESSAGE = "Số tiền chưa chắc chắn, vui lòng kiểm tra";
 
     private ReceiptScanViewModel viewModel;
     private MaterialButton buttonCapture;
@@ -168,16 +167,14 @@ public class ReceiptScanFragment extends Fragment {
         }
     }
 
-    //Mở form Thêm giao dịch kèm dữ liệu điền sẵn (không tự lưu, AI-11); màn Quét bị bỏ khỏi back stack nhờ popUpTo trong nav_graph
+    //Mở form Thêm giao dịch kèm dữ liệu điền sẵn (không tự lưu, AI-11); màn Quét bị bỏ khỏi back stack nhờ popUpTo trong nav_graph.
+    //Cờ số tiền chưa chắc/ngày tự điền được form hiển thị thành banner cố định (OCR06, OCR07)
     private void openTransactionForm(ReceiptPrefill prefill) {
-        View content = requireActivity().findViewById(android.R.id.content);
         Bundle args = TransactionPrefillArgs.toBundle(prefill.getAmount(), prefill.getType(),
-                prefill.getOccurredAt(), prefill.getNote(), null, 0);
+                prefill.getOccurredAt(), prefill.getNote(), null, 0,
+                prefill.isLowConfidence(), prefill.isDateEstimated());
         NavHostFragment.findNavController(this)
                 .navigate(R.id.action_receiptScanFragment_to_addEditTransactionFragment, args);
-        if (prefill.isLowConfidence()) {
-            Snackbar.make(content, LOW_CONFIDENCE_MESSAGE, Snackbar.LENGTH_LONG).show();
-        }
     }
 
     private void showMessage(String message) {

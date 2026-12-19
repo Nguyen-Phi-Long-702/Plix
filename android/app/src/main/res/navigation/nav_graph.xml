@@ -105,6 +105,14 @@
                     android:name="prefillRecurringDay"
                     app:argType="integer"
                     android:defaultValue="0" />
+                <argument
+                    android:name="prefillAmountUncertain"
+                    app:argType="boolean"
+                    android:defaultValue="false" />
+                <argument
+                    android:name="prefillDateEstimated"
+                    app:argType="boolean"
+                    android:defaultValue="false" />
             </fragment>
             <fragment
                 android:id="@+id/transactionListFragment"

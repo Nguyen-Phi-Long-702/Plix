@@ -73,7 +73,8 @@ public class ReceiptTextParser {
             total = findFallbackMax(normalized);
             source = total != null ? TotalSource.FALLBACK_MAX : TotalSource.NONE;
         }
-        return new ReceiptParseResult(total, source, findDate(normalized, today), findStoreName(lines, normalized));
+        return new ReceiptParseResult(total, source, findDate(normalized, today), findStoreName(lines, normalized),
+                hasLargerAmount(normalized, total));
     }
 
     //NFD, bỏ dấu, đ thành d, chữ thường, gộp khoảng trắng. Ví dụ 'TỔNG CỘNG' và 'TONG CÔNG' đều thành 'tong cong'
@@ -148,6 +149,24 @@ public class ReceiptTextParser {
             }
         }
         return max;
+    }
+
+    //Có số tiền hợp lệ nào (ở dòng không bị loại) lớn hơn tổng đã chọn không: nếu có, các số trên hoá đơn xung đột nhau nên người dùng phải đối chiếu
+    private boolean hasLargerAmount(List<String> normalized, Long total) {
+        if (total == null) {
+            return false;
+        }
+        for (String line : normalized) {
+            if (containsAny(line, EXCLUDED_KEYWORDS)) {
+                continue;
+            }
+            for (Long amount : extractAmounts(line, hasTotalKeyword(line))) {
+                if (amount > total) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     //Các số tiền hợp lệ trên một dòng theo thứ tự xuất hiện; chữ số trần chỉ nhận khi allowBare (dòng có từ khoá tổng)

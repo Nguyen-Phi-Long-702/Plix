@@ -76,6 +76,7 @@ public class ReceiptScanViewModelTest {
         assertEquals(startOfDayMillis(LocalDate.of(2026, 11, 8)), prefill.getOccurredAt());
         assertEquals("HIGHLANDS COFFEE", prefill.getNote());
         assertFalse(prefill.isLowConfidence()); //HD1 có dòng Tổng cộng nên số tiền chắc chắn
+        assertFalse(prefill.isDateEstimated());
         assertEquals(Collections.singletonList(FakeReceiptRepository.DEFAULT_TOKEN), fakeReceiptRepository.deletedTokens);
     }
 
@@ -147,5 +148,34 @@ public class ReceiptScanViewModelTest {
 
         assertTrue(viewModel.getScanState().getValue() instanceof UiState.Success);
         assertTrue(fakeReceiptRepository.deletedTokens.isEmpty());
+    }
+
+    //OCR06: hoá đơn không có ngày -> điền hôm nay nhưng đánh dấu ngày tự điền
+    @Test
+    public void onImageCaptured_receiptWithoutDate_marksDateAsEstimated() {
+        fakeReceiptRepository.recognizeResult = new Result.Success<>(
+                Arrays.asList("QUAN COM TAM", "Tong cong 50.000"));
+
+        viewModel.onCaptureRequested();
+        viewModel.onImageCaptured(FakeReceiptRepository.DEFAULT_TOKEN, FakeReceiptRepository.DEFAULT_URI);
+
+        ReceiptPrefill prefill = ((UiState.Success<ReceiptPrefill>) viewModel.getScanState().getValue()).data;
+        assertTrue(prefill.isDateEstimated());
+        assertFalse(prefill.isLowConfidence());
+    }
+
+    //OCR07: nguồn là từ khoá nhưng còn số lớn hơn trên hoá đơn -> số tiền cần đối chiếu
+    @Test
+    public void onImageCaptured_largerAmountOnReceipt_marksAmountUncertain() {
+        fakeReceiptRepository.recognizeResult = new Result.Success<>(
+                Arrays.asList("CUA HANG ABC", "08/11/2026", "Tong cong 99.000", "Hang 32.757.000"));
+
+        viewModel.onCaptureRequested();
+        viewModel.onImageCaptured(FakeReceiptRepository.DEFAULT_TOKEN, FakeReceiptRepository.DEFAULT_URI);
+
+        ReceiptPrefill prefill = ((UiState.Success<ReceiptPrefill>) viewModel.getScanState().getValue()).data;
+        assertEquals(99_000L, prefill.getAmount());
+        assertTrue(prefill.isLowConfidence());
+        assertFalse(prefill.isDateEstimated());
     }
 }

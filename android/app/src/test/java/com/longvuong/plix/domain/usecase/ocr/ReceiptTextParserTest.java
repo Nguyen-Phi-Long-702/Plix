@@ -1,7 +1,9 @@
 package com.longvuong.plix.domain.usecase.ocr;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import com.longvuong.plix.domain.usecase.ocr.ReceiptParseResult.TotalSource;
 
@@ -344,5 +346,12 @@ public class ReceiptTextParserTest {
     @Test
     public void parse_storeName_noReliableLine_returnsNull() {
         assertNull(parse("Ngay tao 28/06/2023", "028 3822 1234", "Tong cong 10.000").storeName);
+    }
+
+    //OCR07
+    @Test
+    public void parse_largerAmountOnReceipt_setsHasLargerAmount() {
+        assertTrue(parse("Tong cong 99.000", "Hang 32.757.000").hasLargerAmount);
+        assertFalse(parse("Ca phe 45.000", "Tong cong 135.000", "Thanh toan 135.000").hasLargerAmount);
     }
 }

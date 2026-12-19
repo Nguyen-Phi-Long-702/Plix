@@ -14,11 +14,14 @@ public class ReceiptParseResult {
     public final TotalSource totalSource;
     public final LocalDate date;         //null khi không có ngày hợp lệ
     public final String storeName;       //null khi không tìm được tên cửa hàng
+    public final boolean hasLargerAmount; //true = trên hoá đơn còn số tiền lớn hơn tổng đã chọn (các số xung đột, cần đối chiếu)
 
-    public ReceiptParseResult(Long totalAmount, TotalSource totalSource, LocalDate date, String storeName) {
+    public ReceiptParseResult(Long totalAmount, TotalSource totalSource, LocalDate date, String storeName,
+                              boolean hasLargerAmount) {
         this.totalAmount = totalAmount;
         this.totalSource = totalSource;
         this.date = date;
         this.storeName = storeName;
+        this.hasLargerAmount = hasLargerAmount;
     }
 }

@@ -111,11 +111,13 @@ public class ReceiptScanViewModel extends ViewModel {
             scanState.setValue(new UiState.Error<>(NO_AMOUNT_MESSAGE));
             return;
         }
-        LocalDate date = parsed.date != null ? parsed.date : today;
+        boolean dateEstimated = parsed.date == null; //không có ngày hợp lệ: điền hôm nay nhưng phải báo cho người dùng kiểm tra (OCR06)
+        LocalDate date = dateEstimated ? today : parsed.date;
         long occurredAt = date.atStartOfDay(zone).toInstant().toEpochMilli();
-        boolean lowConfidence = parsed.totalSource == ReceiptParseResult.TotalSource.FALLBACK_MAX;
-        scanState.setValue(new UiState.Success<>(
-                new ReceiptPrefill(parsed.totalAmount, TYPE_EXPENSE, occurredAt, parsed.storeName, lowConfidence)));
+        boolean amountUncertain = parsed.totalSource == ReceiptParseResult.TotalSource.FALLBACK_MAX
+                || parsed.hasLargerAmount; //OCR07: không có dòng tổng, hoặc còn số lớn hơn số đã chọn
+        scanState.setValue(new UiState.Success<>(new ReceiptPrefill(
+                parsed.totalAmount, TYPE_EXPENSE, occurredAt, parsed.storeName, amountUncertain, dateEstimated)));
     }
 
     //Xoá ảnh chụp đang giữ (nếu có) đúng 1 lần rồi bỏ token
