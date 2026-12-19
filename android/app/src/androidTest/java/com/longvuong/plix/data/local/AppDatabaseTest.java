@@ -402,6 +402,18 @@ public class AppDatabaseTest {
     private static final long SIMILAR_DAY_START = 1_000_000L;
     private static final long SIMILAR_DAY_END = 2_000_000L; //đầu ngày kế tiếp, không thuộc khoảng
 
+    @Test
+    public void searchMatchesActiveCategoryOrNoteWithoutDuplicates() throws InterruptedException {
+        TransactionEntity food = similarCandidate("food", 45000, "sys_an_uong", 10L, false);
+        food.note = "Bữa trưa";
+        database.transactionDao().insert(food);
+        database.transactionDao().insert(similarCandidate("old", 30000, "sys_an_uong", 11L, true));
+        List<TransactionEntity> byName = getOrAwaitValue(database.transactionDao().searchByNote("Ăn uống"));
+        assertEquals(1, byName.size());
+        assertEquals("food", byName.get(0).id);
+        assertEquals(1, getOrAwaitValue(database.transactionDao().searchByNote("trưa")).size());
+    }
+
     private TransactionEntity similarCandidate(String id, long amount, String categoryId, long occurredAt, boolean isDeleted) {
         TransactionEntity entity = new TransactionEntity();
         entity.id = id;
