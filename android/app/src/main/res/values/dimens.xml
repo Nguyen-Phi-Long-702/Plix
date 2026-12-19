@@ -24,7 +24,7 @@
     <dimen name="home_content_bottom_padding">88dp</dimen>
     <dimen name="home_category_tile_size">42dp</dimen>
     <dimen name="home_month_icon_size">14dp</dimen>
-    <dimen name="home_progress_thickness">9dp</dimen>
+    <dimen name="home_progress_thickness">4dp</dimen>
 
     <!-- Form Thêm/Sửa giao dịch -->
     <dimen name="banner_icon_size">18dp</dimen>
