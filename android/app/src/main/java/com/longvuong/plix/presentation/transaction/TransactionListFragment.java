@@ -35,7 +35,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,11 +56,10 @@ public class TransactionListFragment extends Fragment {
     private Chip chipCategoryAll;
     private Chip chipDateRange;
     private TextInputEditText editSearch;
-    private Long selectedStartDate;
-    private Long selectedEndDate;
 
     private final Map<Integer, String> chipIdToCategoryId = new HashMap<>();
-    private boolean categoryChipsBuilt = false;
+    private TransactionFilterState currentFilter = TransactionFilterState.NONE; //bản sao trạng thái bộ lọc của ViewModel, dùng để vẽ giao diện
+    private boolean syncingFilterUi = false; //true khi đang đưa trạng thái từ ViewModel lên giao diện: bỏ qua sự kiện do chính việc đó sinh ra
 
     @Nullable
     @Override
@@ -86,6 +84,7 @@ public class TransactionListFragment extends Fragment {
             adapter.submitCategories(categories);
             buildCategoryChips(categories);
         });
+        viewModel.getFilterState().observe(getViewLifecycleOwner(), this::renderFilterState);
         viewModel.getDeleteState().observe(getViewLifecycleOwner(), this::renderDeleteState);
     }
 
@@ -161,19 +160,26 @@ public class TransactionListFragment extends Fragment {
     private void setupCategoryChips() {
         chipIdToCategoryId.put(chipCategoryAll.getId(), null);
         chipGroupCategory.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
+            if (syncingFilterUi || checkedIds.isEmpty()) {
                 return;
             }
             viewModel.setSelectedCategory(chipIdToCategoryId.get(checkedIds.get(0)));
         });
     }
 
+    //Dựng lại dãy chip từ đầu mỗi khi danh mục đổi hoặc view được tạo mới: xoá chip cũ (trừ "Tất cả") rồi thêm lại (GD07)
     private void buildCategoryChips(List<CategoryEntity> categories) {
-        if (categoryChipsBuilt || categories == null) {
+        if (categories == null) {
             return;
         }
-        categoryChipsBuilt = true;
-
+        syncingFilterUi = true;
+        for (int i = chipGroupCategory.getChildCount() - 1; i >= 0; i--) {
+            View child = chipGroupCategory.getChildAt(i);
+            if (child.getId() != chipCategoryAll.getId()) {
+                chipIdToCategoryId.remove(child.getId());
+                chipGroupCategory.removeViewAt(i);
+            }
+        }
         for (CategoryEntity category : categories) {
             Chip chip = (Chip) getLayoutInflater().inflate(R.layout.chip_filter_category, chipGroupCategory, false);
             chip.setId(View.generateViewId());
@@ -182,47 +188,84 @@ public class TransactionListFragment extends Fragment {
             chipGroupCategory.addView(chip);
             chipIdToCategoryId.put(chip.getId(), category.id);
         }
+        syncingFilterUi = false;
+
+        if (currentFilter.categoryId != null && !chipIdToCategoryId.containsValue(currentFilter.categoryId)) {
+            viewModel.setSelectedCategory(null); //danh mục đang lọc không còn (đã xoá): bỏ điều kiện này để không ẩn giao dịch mà giao diện không thể hiện
+            return;
+        }
+        syncCategoryChip();
+    }
+
+    //Tick đúng chip theo danh mục đang lọc trong ViewModel
+    private void syncCategoryChip() {
+        int chipId = chipCategoryAll.getId();
+        if (currentFilter.categoryId != null) {
+            for (Map.Entry<Integer, String> entry : chipIdToCategoryId.entrySet()) {
+                if (currentFilter.categoryId.equals(entry.getValue())) {
+                    chipId = entry.getKey();
+                    break;
+                }
+            }
+        }
+        syncingFilterUi = true;
+        chipGroupCategory.check(chipId);
+        syncingFilterUi = false;
+    }
+
+    //Vẽ lại ô tìm, chip danh mục và chip khoảng ngày từ trạng thái của ViewModel (GD06)
+    private void renderFilterState(TransactionFilterState filter) {
+        currentFilter = filter;
+
+        String typed = editSearch.getText() != null ? editSearch.getText().toString().trim() : "";
+        if (!typed.equals(filter.query)) {
+            syncingFilterUi = true;
+            editSearch.setText(filter.query);
+            syncingFilterUi = false;
+        }
+
+        if (filter.hasDateRange()) {
+            chipDateRange.setText(DateRangeLabelFormatter.format(
+                    toLocalDate(filter.startDate), toLocalDate(filter.endDate), LocalDate.now()));
+            chipDateRange.setCloseIconVisible(true);
+        } else {
+            chipDateRange.setText("Khoảng thời gian");
+            chipDateRange.setCloseIconVisible(false);
+        }
+        syncCategoryChip();
     }
 
     private void setupDateRangeChip() {
         chipDateRange.setOnClickListener(v -> openStartDatePicker());
-        chipDateRange.setOnCloseIconClickListener(v -> clearDateRange());
+        chipDateRange.setOnCloseIconClickListener(v -> viewModel.setDateRange(null, null));
     }
 
+    //Hai hộp chọn ngày có tiêu đề riêng để người dùng biết đang chọn ngày nào (GD03)
     private void openStartDatePicker() {
-        LocalDate initial = selectedStartDate != null ? toLocalDate(selectedStartDate) : LocalDate.now();
+        LocalDate initial = currentFilter.startDate != null ? toLocalDate(currentFilter.startDate) : LocalDate.now();
 
-        new DatePickerDialog(requireContext(), R.style.Theme_Plix_DatePicker, (picker, year, month, dayOfMonth) -> {
-            LocalDate startDate = LocalDate.of(year, month + 1, dayOfMonth);
-            openEndDatePicker(startDate);
-        }, initial.getYear(), initial.getMonthValue() - 1, initial.getDayOfMonth()).show();
+        DatePickerDialog dialog = new DatePickerDialog(requireContext(), R.style.Theme_Plix_DatePicker,
+                (picker, year, month, dayOfMonth) -> openEndDatePicker(LocalDate.of(year, month + 1, dayOfMonth)),
+                initial.getYear(), initial.getMonthValue() - 1, initial.getDayOfMonth());
+        dialog.setTitle("Từ ngày");
+        dialog.show();
     }
 
     private void openEndDatePicker(LocalDate startDate) {
-        new DatePickerDialog(requireContext(), R.style.Theme_Plix_DatePicker, (picker, year, month, dayOfMonth) -> {
-            LocalDate endDate = LocalDate.of(year, month + 1, dayOfMonth);
-            applyDateRange(startDate, endDate);
-        }, startDate.getYear(), startDate.getMonthValue() - 1, startDate.getDayOfMonth()).show();
+        DatePickerDialog dialog = new DatePickerDialog(requireContext(), R.style.Theme_Plix_DatePicker,
+                (picker, year, month, dayOfMonth) -> applyDateRange(startDate, LocalDate.of(year, month + 1, dayOfMonth)),
+                startDate.getYear(), startDate.getMonthValue() - 1, startDate.getDayOfMonth());
+        dialog.setTitle("Đến ngày");
+        dialog.show();
     }
 
     private void applyDateRange(LocalDate startDate, LocalDate endDate) {
         LocalDate actualStart = startDate.isAfter(endDate) ? endDate : startDate;
         LocalDate actualEnd = startDate.isAfter(endDate) ? startDate : endDate;
         ZoneId zone = ZoneId.systemDefault();
-        selectedStartDate = actualStart.atStartOfDay(zone).toInstant().toEpochMilli();
-        selectedEndDate = actualEnd.atTime(LocalTime.MAX).atZone(zone).toInstant().toEpochMilli();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM");
-        chipDateRange.setText(actualStart.format(formatter) + " - " + actualEnd.format(formatter));
-        chipDateRange.setCloseIconVisible(true);
-        viewModel.setDateRange(selectedStartDate, selectedEndDate);
-    }
-
-    private void clearDateRange() {
-        selectedStartDate = null;
-        selectedEndDate = null;
-        chipDateRange.setText("Khoảng thời gian");
-        chipDateRange.setCloseIconVisible(false);
-        viewModel.setDateRange(null, null);
+        viewModel.setDateRange(
+                actualStart.atStartOfDay(zone).toInstant().toEpochMilli(),
+                actualEnd.atTime(LocalTime.MAX).atZone(zone).toInstant().toEpochMilli());
     }
 
     private LocalDate toLocalDate(long epochMs) {
@@ -239,6 +282,9 @@ public class TransactionListFragment extends Fragment {
             }
             @Override
             public void afterTextChanged(Editable s) {
+                if (syncingFilterUi) {
+                    return;
+                }
                 viewModel.setSearchQuery(s.toString());
             }
         });
