@@ -25,8 +25,9 @@ _UNITS = rf"{_THOUSANDS}|{_MILLIONS}|{_DONG}"
 # Che ngày và các mốc lịch đơn lẻ nhưng giữ tiền trong "mỗi tháng 12 triệu".
 _DATE_PATTERN = re.compile(
     r"(?<!\d)\d{1,2}\s*/\s*\d{1,2}(?:\s*/\s*\d{2,4})?(?!\d)"
+    r"|(?<!\d)\d{1,2}-\d{1,2}-\d{4}(?!\d)"
     r"|\b(?:ngày|ngay|tháng|thang)\s+\d{1,2}(?:\s*/\s*\d{4})?"
-    rf"(?!\d|[.,]\d|\s*(?:{_UNITS}|tr\d+)\b)"
+    rf"(?!\d|[.,]\d|\s*[/\-]\s*\d|\s*(?:{_UNITS}|tr\d+)\b)"
     r"|\b(?:năm|nam)\s+(?:19|20)\d{2}\b",
     re.IGNORECASE,
 )

@@ -119,6 +119,12 @@ def test_invalid_compounds_and_calendar_numbers_are_not_money(text):
     assert extract_money(text) is None
 
 
+@pytest.mark.parametrize("date", ["ngày 12/05", "ngày 1 / 5 / 2026", "ngày 20-12-2026", "tháng 12/2026"])
+def test_calendar_prefix_keeps_full_date_out_of_amount(date):
+    assert extract_money(f"cà phê {date}") is None
+    assert extract_money(f"cà phê {date} 35000") == 35_000
+
+
 def test_month_marker_does_not_hide_a_real_payment():
     assert extract_money("tiền nhà tháng 12 2500000") == 2_500_000
     assert extract_money("lương mỗi tháng 12 triệu") == 12_000_000
