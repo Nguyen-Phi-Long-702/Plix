@@ -12,6 +12,10 @@ public class ParseNlResponseDto {
 
     public static class ParseNlItemDto {
         @Nullable
+        @SerializedName("text")
+        public String text;
+
+        @Nullable
         @SerializedName("amount")
         public Long amount; //null = câu không có số tiền hợp lệ, cần nhập tay
 

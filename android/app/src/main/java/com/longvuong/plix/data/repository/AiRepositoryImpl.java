@@ -225,18 +225,18 @@ public class AiRepositoryImpl implements AiRepository {
         List<ParseNlItem> items = new ArrayList<>();
         for (ParseNlResponseDto.ParseNlItemDto dto : dtoItems) {
             long amount = dto.amount != null ? dto.amount : 0L;
-            items.add(newParseNlItem(amount, dto.categoryId, dto.confidence));
+            items.add(newParseNlItem(amount, dto.categoryId, dto.confidence, dto.text));
         }
         return items;
     }
 
     //Tra category_id ra danh mục đầy đủ từ Room (Mục 12.1c); category_id null, không có hoặc đã bị xoá -> category = null
-    private ParseNlItem newParseNlItem(long amount, @Nullable String categoryId, float confidence) {
+    private ParseNlItem newParseNlItem(long amount, @Nullable String categoryId, float confidence, @Nullable String text) {
         CategoryEntity category = categoryId != null ? categoryDao.getById(categoryId) : null;
         if (category != null && category.isDeleted) {
             category = null;
         }
-        return new ParseNlItem(amount, category, confidence);
+        return new ParseNlItem(amount, category, confidence, text);
     }
 
     private Result<ForecastResult> mapForecastResponse(ForecastResponseDto dto) {

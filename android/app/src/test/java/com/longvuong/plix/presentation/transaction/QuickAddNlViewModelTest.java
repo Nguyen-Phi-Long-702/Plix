@@ -159,7 +159,7 @@ public class QuickAddNlViewModelTest {
         assertEquals("sys_an_uong", first.categoryId);
         assertEquals(50_000L, first.amount);
         assertEquals("-50.000đ", first.amountText);
-        assertEquals("Gợi ý danh mục · tin cậy 90%", first.detail);
+        assertEquals("", first.detail);
         assertTrue(first.selected);
         assertFalse(first.needsCategory);
         assertFalse(first.income);
@@ -167,6 +167,23 @@ public class QuickAddNlViewModelTest {
         SuggestionItemUiModel second = list.items.get(1);
         assertEquals("Di chuyển", second.title);
         assertEquals("-35.000đ", second.amountText);
+    }
+
+    @Test
+    public void submit_keepsEachSegmentThroughEditingAndFallsBackForBlankText() {
+        List<ParseNlItem> items = new ArrayList<>();
+        items.add(new ParseNlItem(30_000L, diChuyen, 1f, "  an sang 30k "));
+        items.add(new ParseNlItem(35_000L, diChuyen, 1f, "Grab 35k"));
+        items.add(new ParseNlItem(50_000L, anUong, 1f, "   "));
+        SuggestionListUiModel list = submitAndGetList(new Result.Success<>(items));
+        assertEquals("an sang 30k", list.items.get(0).text);
+        assertEquals("Grab 35k", list.items.get(1).text);
+        assertEquals("", list.items.get(2).text);
+        assertEquals("Ăn uống", list.items.get(2).title);
+        viewModel.updateItem(list.items.get(0).itemId, 30_000L, anUong);
+        assertEquals("an sang 30k", currentList().items.get(0).text);
+        viewModel.saveSelected();
+        assertEquals("Grab 35k", fakeTransactionRepository.insertedEntities.get(1).note);
     }
 
     @Test

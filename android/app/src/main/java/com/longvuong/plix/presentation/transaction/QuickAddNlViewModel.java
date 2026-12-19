@@ -215,7 +215,7 @@ public class QuickAddNlViewModel extends ViewModel {
             boolean hasAmount = item.amount > 0; //Repository đổi amount null (câu không có số tiền) thành 0
             boolean plausibleAmount = item.amount >= MIN_PLAUSIBLE_AMOUNT;
             drafts.add(new SuggestionDraft(UUID.randomUUID().toString(), item.amount,
-                    confident ? item.category : null, item.confidence, confident && hasAmount && plausibleAmount));
+                    confident ? item.category : null, item.text, confident && hasAmount && plausibleAmount));
         }
         if (drafts.isEmpty()) {
             parseState.setValue(new UiState.Empty<>());
@@ -253,7 +253,7 @@ public class QuickAddNlViewModel extends ViewModel {
         } else if (draft.amount < MIN_PLAUSIBLE_AMOUNT) {
             detail = "Số tiền chỉ " + formatCurrency(draft.amount) + " — hãy kiểm tra trước khi lưu";
         } else {
-            detail = "Gợi ý danh mục · tin cậy " + Math.round(draft.confidence * 100) + "%"; //điểm này chỉ đánh giá danh mục, không đánh giá số tiền
+            detail = "";
         }
         if (needsAmount) {
             title = NO_AMOUNT_TITLE; //thiếu số tiền được ưu tiên hơn thiếu danh mục: phải nhập số tiền trước
@@ -261,6 +261,7 @@ public class QuickAddNlViewModel extends ViewModel {
         }
         return new SuggestionItemUiModel(
                 draft.itemId,
+                draft.text,
                 draft.amount,
                 needsCategory ? null : draft.category.id,
                 title,
@@ -279,7 +280,7 @@ public class QuickAddNlViewModel extends ViewModel {
         entity.amount = draft.amount;
         entity.type = draft.category.type;
         entity.categoryId = draft.category.id;
-        entity.note = ""; //Endpoint /parse-nl chưa trả phần ghi chú cho từng giao dịch
+        entity.note = draft.text;
         entity.paymentMethod = DEFAULT_PAYMENT_METHOD;
         entity.occurredAt = now;
         entity.isRecurring = false;
@@ -316,15 +317,15 @@ public class QuickAddNlViewModel extends ViewModel {
         long amount;
         @Nullable
         CategoryEntity category;
-        final float confidence;
+        final String text;
         boolean selected;
         boolean edited;
 
-        SuggestionDraft(String itemId, long amount, @Nullable CategoryEntity category, float confidence, boolean selected) {
+        SuggestionDraft(String itemId, long amount, @Nullable CategoryEntity category, String text, boolean selected) {
             this.itemId = itemId;
             this.amount = amount;
             this.category = category;
-            this.confidence = confidence;
+            this.text = text;
             this.selected = selected;
         }
     }

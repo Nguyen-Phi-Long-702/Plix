@@ -10,83 +10,97 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:padding="@dimen/spacing_12">
 
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/checkSelected"
-            android:layout_width="wrap_content"
+        <TextView
+            android:id="@+id/textSuggestionNote"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:contentDescription="Chọn giao dịch này để lưu" />
-
-        <FrameLayout
-            android:id="@+id/layoutSuggestionIcon"
-            android:layout_width="@dimen/suggestion_icon_box_size"
-            android:layout_height="@dimen/suggestion_icon_box_size"
-            android:layout_marginStart="@dimen/spacing_4">
-
-            <ImageView
-                android:id="@+id/imageSuggestionIcon"
-                android:layout_width="@dimen/inline_icon_size"
-                android:layout_height="@dimen/inline_icon_size"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                tools:src="@drawable/ic_food" />
-        </FrameLayout>
+            android:layout_marginBottom="@dimen/spacing_4"
+            android:textAppearance="@style/TextAppearance.Plix.Body"
+            tools:text="Ăn sáng 30k" />
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/spacing_12"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/checkSelected"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Chọn giao dịch này để lưu" />
+
+            <FrameLayout
+                android:id="@+id/layoutSuggestionIcon"
+                android:layout_width="@dimen/suggestion_icon_box_size"
+                android:layout_height="@dimen/suggestion_icon_box_size"
+                android:layout_marginStart="@dimen/spacing_4">
+
+                <ImageView
+                    android:id="@+id/imageSuggestionIcon"
+                    android:layout_width="@dimen/inline_icon_size"
+                    android:layout_height="@dimen/inline_icon_size"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    tools:src="@drawable/ic_food" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_12"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textSuggestionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textAppearance="@style/TextAppearance.Plix.SectionTitle"
+                    tools:text="Ăn uống" />
+
+                <TextView
+                    android:id="@+id/textSuggestionDetail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:textAppearance="@style/TextAppearance.Plix.Caption"
+                    tools:text="Đã chỉnh sửa" />
+            </LinearLayout>
 
             <TextView
-                android:id="@+id/textSuggestionTitle"
-                android:layout_width="match_parent"
+                android:id="@+id/textSuggestionAmount"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="2"
+                android:layout_marginStart="@dimen/spacing_12"
                 android:textAppearance="@style/TextAppearance.Plix.SectionTitle"
-                tools:text="Ăn uống" />
+                tools:text="-50.000đ" />
 
-            <TextView
-                android:id="@+id/textSuggestionDetail"
-                android:layout_width="match_parent"
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipEnterAmount"
+                style="@style/Widget.Plix.Chip.Choice"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:textAppearance="@style/TextAppearance.Plix.Caption"
-                tools:text="Độ tin cậy: 90%" />
+                android:layout_marginStart="@dimen/spacing_8"
+                android:checkable="false"
+                android:text="Nhập tay"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/buttonEditSuggestion"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:layout_marginStart="@dimen/spacing_4"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Sửa giao dịch đề xuất"
+                android:padding="@dimen/spacing_12"
+                android:src="@drawable/ic_edit"
+                android:tint="@color/text_tertiary" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/textSuggestionAmount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/spacing_12"
-            android:textAppearance="@style/TextAppearance.Plix.SectionTitle"
-            tools:text="-50.000đ" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipEnterAmount"
-            style="@style/Widget.Plix.Chip.Choice"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/spacing_8"
-            android:checkable="false"
-            android:text="Nhập tay"
-            android:visibility="gone" />
-
-        <ImageButton
-            android:id="@+id/buttonEditSuggestion"
-            android:layout_width="@dimen/touch_target_min"
-            android:layout_height="@dimen/touch_target_min"
-            android:layout_marginStart="@dimen/spacing_4"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Sửa giao dịch đề xuất"
-            android:padding="@dimen/spacing_12"
-            android:src="@drawable/ic_edit"
-            android:tint="@color/text_tertiary" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

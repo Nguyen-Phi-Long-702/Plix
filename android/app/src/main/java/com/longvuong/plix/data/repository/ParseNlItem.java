@@ -12,7 +12,14 @@ public class ParseNlItem {
 
     public final float confidence;
 
+    public final String text;
+
     public ParseNlItem(long amount, @Nullable CategoryEntity category, float confidence) {
+        this(amount, category, confidence, null);
+    }
+
+    public ParseNlItem(long amount, @Nullable CategoryEntity category, float confidence, @Nullable String text) {
+        this.text = text == null ? "" : text.trim();
         this.amount = amount;
         this.category = category;
         this.confidence = confidence;

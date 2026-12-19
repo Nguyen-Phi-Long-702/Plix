@@ -66,6 +66,7 @@ public class SuggestedTransactionAdapter extends RecyclerView.Adapter<SuggestedT
         private final MaterialCheckBox checkSelected;
         private final View layoutIcon;
         private final ImageView imageIcon;
+        private final TextView textNote;
         private final TextView textTitle;
         private final TextView textDetail;
         private final TextView textAmount;
@@ -78,6 +79,7 @@ public class SuggestedTransactionAdapter extends RecyclerView.Adapter<SuggestedT
             checkSelected = itemView.findViewById(R.id.checkSelected);
             layoutIcon = itemView.findViewById(R.id.layoutSuggestionIcon);
             imageIcon = itemView.findViewById(R.id.imageSuggestionIcon);
+            textNote = itemView.findViewById(R.id.textSuggestionNote);
             textTitle = itemView.findViewById(R.id.textSuggestionTitle);
             textDetail = itemView.findViewById(R.id.textSuggestionDetail);
             textAmount = itemView.findViewById(R.id.textSuggestionAmount);
@@ -109,8 +111,11 @@ public class SuggestedTransactionAdapter extends RecyclerView.Adapter<SuggestedT
                 imageIcon.setImageTintList(ColorStateList.valueOf(typeColor));
             }
 
+            textNote.setText(item.text);
+            textNote.setVisibility(item.text.isEmpty() ? View.GONE : View.VISIBLE);
             textTitle.setText(item.title);
             textDetail.setText(item.detail);
+            textDetail.setVisibility(item.detail.isEmpty() ? View.GONE : View.VISIBLE);
             textDetail.setTextColor(ContextCompat.getColor(context,
                     needsCategoryOnly ? R.color.warn_strong : R.color.text_secondary));
 
