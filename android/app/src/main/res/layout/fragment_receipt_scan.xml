@@ -15,15 +15,9 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Quét hoá đơn"
-            android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_8"
             android:lineSpacingMultiplier="1.3"
-            android:text="Chụp hoặc chọn ảnh hoá đơn, Plix sẽ điền sẵn số tiền, ngày và tên cửa hàng để bạn kiểm tra"
+            android:text="@string/scan_intro"
             android:textAppearance="@style/TextAppearance.Plix.Caption" />
 
         <com.google.android.material.button.MaterialButton
@@ -32,7 +26,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_16"
-            android:text="Chụp ảnh" />
+            android:text="@string/scan_take"
+            app:icon="@drawable/ic_camera"
+            app:iconGravity="textStart" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonPickGallery"
@@ -40,7 +36,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_12"
-            android:text="Chọn từ thư viện" />
+            android:text="@string/scan_pick"
+            app:icon="@drawable/ic_gallery"
+            app:iconGravity="textStart" />
 
         <TextView
             android:id="@+id/textScanPrivacy"
@@ -48,8 +46,18 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_12"
             android:lineSpacingMultiplier="1.3"
-            android:text="Ảnh chỉ được đọc trên máy của bạn và không được gửi đi"
+            android:text="@string/scan_privacy"
             android:textAppearance="@style/TextAppearance.Plix.Caption" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_20"
+            android:background="@drawable/bg_ai_box"
+            android:padding="@dimen/spacing_16"
+            android:text="@string/scan_tip"
+            android:textAppearance="@style/TextAppearance.Plix.BodySmall"
+            android:textColor="@color/primary_dark" />
 
         <LinearLayout
             android:id="@+id/layoutScanLoading"
