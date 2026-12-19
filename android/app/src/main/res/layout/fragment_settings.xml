@@ -282,7 +282,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Bật gợi ý phân tích câu chữ khi Quick Add"
+                    android:text="@string/quick_add_setting"
                     android:textAppearance="@style/TextAppearance.Plix.Caption" />
             </LinearLayout>
 
@@ -754,7 +754,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Tối đa 1 lần/phút · chia sẻ qua ứng dụng khác"
+                    android:text="@string/export_share"
                     android:textAppearance="@style/TextAppearance.Plix.Caption" />
             </LinearLayout>
 

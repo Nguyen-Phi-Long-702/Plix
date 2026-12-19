@@ -118,7 +118,7 @@ public class SettingsFragment extends Fragment {
         viewModel.getLogoutState().observe(getViewLifecycleOwner(), this::renderLogoutState);
 
         TextView textAppVersion = view.findViewById(R.id.textAppVersion);
-        textAppVersion.setText("Plix v" + BuildConfig.VERSION_NAME);
+        textAppVersion.setText(getString(R.string.app_version, BuildConfig.VERSION_NAME));
     }
 
     //Nhóm Nhắc nhở (FIN-10, FIN-11, FIN-12, FIN-13): Fragment chỉ gắn view với ReminderSettingsViewModel; lưu cấu hình và xếp lịch do ViewModel làm

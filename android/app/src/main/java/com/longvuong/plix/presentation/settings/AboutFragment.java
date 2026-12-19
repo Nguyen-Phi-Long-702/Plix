@@ -35,11 +35,11 @@ public class AboutFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         TextView textGithubLink = view.findViewById(R.id.textGithubLink);
-        textGithubLink.setText(GITHUB_URL.replace("https://", ""));
+        textGithubLink.setText(R.string.github_project);
         view.findViewById(R.id.rowGithub).setOnClickListener(v -> openGithub());
 
         TextView textAboutVersion = view.findViewById(R.id.textAboutVersion);
-        textAboutVersion.setText(BuildConfig.VERSION_NAME);
+        textAboutVersion.setText(getString(R.string.app_version, BuildConfig.VERSION_NAME));
     }
 
     private void openGithub() {

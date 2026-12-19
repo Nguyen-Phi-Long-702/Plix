@@ -81,7 +81,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_4"
-                        android:text="Ứng dụng Android quản lý chi tiêu cá nhân, ứng dụng trí tuệ nhân tạo"
+                        android:text="@string/project_description"
                         android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
                 </LinearLayout>
 
@@ -133,7 +133,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_4"
-                        android:text="Ths.Võ Tuấn Kiệt"
+                        android:text="@string/advisor"
                         android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
                 </LinearLayout>
 
