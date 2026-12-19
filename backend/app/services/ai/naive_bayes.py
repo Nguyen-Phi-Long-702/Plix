@@ -10,9 +10,9 @@
 import csv
 import math
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
-from app.services.ai.tfidf import tokenize
+from app.services.ai.tfidf import TokenIndex, tokenize
 
 CSV_PATH = Path(__file__).resolve().parents[3] / "data" / "seed_categorization.csv"
 
@@ -26,6 +26,7 @@ class NaiveBayesClassifier:
         self._log_prior: Dict[str, float] = {}
         self._log_likelihood: Dict[str, Dict[str, float]] = {}
         self._vocabulary: Set[str] = set()
+        self._index: Optional[TokenIndex] = None
 
     def fit(self, documents: List[str], labels: List[str]) -> None:
         """Tính log-prior + log-likelihood (có Laplace smoothing) cho từng
@@ -40,6 +41,7 @@ class NaiveBayesClassifier:
 
         tokens_by_doc = [tokenize(document) for document in documents]
         self._vocabulary = {token for tokens in tokens_by_doc for token in tokens}
+        self._index = TokenIndex(self._vocabulary)
         vocabulary_size = len(self._vocabulary)
 
         doc_count_by_category: Dict[str, int] = {}
@@ -68,14 +70,20 @@ class NaiveBayesClassifier:
         """Trả về (category dự đoán, confidence). confidence = softmax của
         các điểm log-prior+log-likelihood — normalized score, không phải
         xác suất đã hiệu chỉnh."""
-        tokens = [token for token in tokenize(text) if token in self._vocabulary]
+        if self._index is None:
+            self._index = TokenIndex(self._vocabulary)
+        tokens = self._index.match(tokenize(text))
 
         scores: Dict[str, float] = {}
         for category, log_prior in self._log_prior.items():
             score = log_prior
             log_likelihood = self._log_likelihood[category]
-            for token in tokens:
-                score += log_likelihood[token]
+            for variants in tokens:
+                if len(variants) == 1:
+                    score += log_likelihood[variants[0]]
+                elif variants:
+                    # Một từ không dấu chỉ là một quan sát. Cộng xác suất các cách viết.
+                    score += math.log(sum(math.exp(log_likelihood[word]) for word in variants))
             scores[category] = score
 
         max_score = max(scores.values())

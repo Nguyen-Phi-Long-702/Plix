@@ -49,7 +49,9 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    body = ErrorResponse(error_code="VALIDATION_ERROR", message=str(exc.errors()))
+    missing = any(error.get("type") == "missing" for error in exc.errors())
+    message = "Thiếu thông tin bắt buộc." if missing else "Dữ liệu không hợp lệ."
+    body = ErrorResponse(error_code="VALIDATION_ERROR", message=message)
     return JSONResponse(status_code=422, content=body.model_dump())
 
 app.include_router(anomaly.router, prefix=API_PREFIX)

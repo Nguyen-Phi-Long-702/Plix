@@ -16,7 +16,7 @@ async def categorize(
 
     try:
         category_id, confidence = await classify_note(
-            request.app.state.db_pool, user_id, body.note
+            request.app.state.db_pool, user_id, body.note, body.type, require_match=True
         )
     except NoModelAvailableError:
         raise HTTPException(

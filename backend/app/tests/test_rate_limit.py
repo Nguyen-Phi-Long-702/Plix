@@ -26,6 +26,8 @@ def test_blocks_when_elapsed_seconds_less_than_cooldown(monkeypatch):
         assert False, "phải raise RetrainRateLimitedError"
     except RetrainRateLimitedError as error:
         assert error.retry_after_seconds == 3500
+        assert "huấn luyện lại" in str(error)
+        assert "retrain" not in str(error)
 
 def test_allows_when_elapsed_seconds_equal_to_cooldown(monkeypatch):
     monkeypatch.setattr(rate_limit_module, "RETRAIN_COOLDOWN_SECONDS", 3600)
@@ -37,4 +39,4 @@ def test_allows_when_elapsed_seconds_greater_than_cooldown(monkeypatch):
     monkeypatch.setattr(rate_limit_module, "RETRAIN_COOLDOWN_SECONDS", 3600)
     pool = FakeCooldownPool(elapsed_seconds=7200)
 
-    asyncio.run(check_retrain_cooldown(pool, "user-1")) 
+    asyncio.run(check_retrain_cooldown(pool, "user-1"))

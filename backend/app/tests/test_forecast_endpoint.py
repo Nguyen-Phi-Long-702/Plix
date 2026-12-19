@@ -71,6 +71,19 @@ def test_forecast_with_month_param_computes_that_month(monkeypatch):
     assert response.json() == {"status": "ok", "forecast_net_amount": 1018714}
 
 
+def test_forecast_excludes_future_transactions_but_includes_now(monkeypatch):
+    pool = FakeForecastPool(TRANSACTIONS + [
+        ("expense", 1000, NOW),
+        ("income", 9000000, NOW + 1),
+        ("expense", 50000, ms(2026, 10, 31)),
+        ("expense", 50000, ms(2026, 10, 31)),
+    ])
+    client = TestClient(_build_test_app(pool, monkeypatch))
+    response = client.get("/api/v1/forecast")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "forecast_net_amount": 43250}
+
+
 def test_forecast_returns_insufficient_data_with_null_amount(monkeypatch):
     pool = FakeForecastPool([])
     client = TestClient(_build_test_app(pool, monkeypatch))
