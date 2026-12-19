@@ -341,7 +341,7 @@
                                 android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
                         </LinearLayout>
 
-                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                        <com.longvuong.plix.presentation.budget.BudgetProgressIndicator
                             android:id="@+id/progressBudget"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
