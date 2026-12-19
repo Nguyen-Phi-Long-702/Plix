@@ -2,6 +2,7 @@ package com.longvuong.plix.presentation.transaction;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import androidx.lifecycle.LiveData;
@@ -11,6 +12,7 @@ import com.longvuong.plix.data.local.entity.BudgetEntity;
 import com.longvuong.plix.data.local.entity.TransactionEntity;
 import com.longvuong.plix.domain.usecase.budget.CalculateBudgetProgressUseCase;
 import com.longvuong.plix.presentation.budget.BudgetListViewModel;
+import com.longvuong.plix.presentation.common.UiState;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -22,6 +24,40 @@ import java.util.List;
 
 public class BudgetPeriodTest {
     @Rule public InstantTaskExecutorRule executor = new InstantTaskExecutorRule();
+
+    @Test
+    public void changingMonthWaitsForNewBudgetsEvenIfTransactionsChange() {
+        FakeTransactionRepository transactions = new FakeTransactionRepository();
+        FakeBudgetRepository budgets = new FakeBudgetRepository() {
+            @Override
+            public LiveData<List<BudgetEntity>> getActiveByPeriod(String period) {
+                return new MutableLiveData<>();
+            }
+        };
+        BudgetListViewModel model = new BudgetListViewModel(budgets, transactions, null,
+                new CalculateBudgetProgressUseCase(), null, null);
+        model.getBudgetListState().observeForever(state -> {});
+        model.shiftMonth(-1);
+        transactions.allTransactions.setValue(Collections.emptyList());
+        assertTrue(model.getBudgetListState().getValue() instanceof UiState.Loading);
+    }
+
+    @Test
+    public void waitsForTransactionsInsteadOfShowingFullLimitAsRemaining() {
+        FakeTransactionRepository transactions = new FakeTransactionRepository();
+        FakeBudgetRepository budgets = new FakeBudgetRepository();
+        BudgetEntity budget = new BudgetEntity();
+        budget.id = "budget";
+        budget.userId = "user";
+        budget.limitAmount = 100000;
+        budgets.activeBudgets.setValue(Collections.singletonList(budget));
+        BudgetListViewModel model = new BudgetListViewModel(budgets, transactions, null,
+                new CalculateBudgetProgressUseCase(), null, null);
+        model.getBudgetListState().observeForever(state -> {});
+        assertTrue(model.getBudgetListState().getValue() instanceof UiState.Loading);
+        transactions.allTransactions.setValue(Collections.singletonList(expense(YearMonth.parse(model.getPeriod()), 25000)));
+        assertEquals(25, model.getProgressByBudgetId().getValue().get("budget").percent);
+    }
 
     @Test
     public void changingMonthUsesOnlyThatPeriodsBudgetAndExpenses() {

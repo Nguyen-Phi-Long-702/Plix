@@ -42,8 +42,9 @@ public class BudgetListViewModel extends ViewModel {
     private final MutableLiveData<Map<String, BudgetProgress>> progressByBudgetId = new MutableLiveData<>(new HashMap<>());
     private final MutableLiveData<UiState<Void>> deleteState = new MutableLiveData<>();
 
-    private List<BudgetEntity> latestBudgets = new ArrayList<>();
-    private List<TransactionEntity> latestTransactions = new ArrayList<>();
+    // null = Room chưa trả dữ liệu. Danh sách rỗng là kết quả hợp lệ.
+    private List<BudgetEntity> latestBudgets;
+    private List<TransactionEntity> latestTransactions;
 
     @Inject
     public BudgetListViewModel(BudgetRepository budgetRepository,
@@ -69,6 +70,9 @@ public class BudgetListViewModel extends ViewModel {
     }
 
     private void recomputeAndPublish() {
+        if (latestBudgets == null || latestTransactions == null) {
+            return;
+        }
         Map<String, BudgetProgress> progressMap = new HashMap<>();
         long periodStart = CalculateBudgetProgressUseCase.periodStartAtMillis(getPeriod());
         long periodEnd = CalculateBudgetProgressUseCase.periodEndAtMillis(getPeriod());
@@ -86,7 +90,7 @@ public class BudgetListViewModel extends ViewModel {
     }
 
     public void shiftMonth(int offset) {
-        latestBudgets = new ArrayList<>();
+        latestBudgets = null;
         progressByBudgetId.setValue(new HashMap<>());
         budgetListState.setValue(new UiState.Loading<>());
         period.setValue(YearMonth.parse(getPeriod()).plusMonths(offset).toString());
