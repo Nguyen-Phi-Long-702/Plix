@@ -11,8 +11,10 @@ import androidx.work.WorkManager;
 import com.longvuong.plix.data.sync.DeletedCategoryNotice;
 import com.longvuong.plix.data.sync.SyncPreferences;
 import com.longvuong.plix.data.sync.SyncStatus;
+import com.longvuong.plix.data.sync.SyncTables;
 import com.longvuong.plix.data.sync.SyncWorker;
 import com.longvuong.plix.data.sync.SyncScheduler;
+import com.longvuong.plix.data.sync.SyncableEntity;
 import com.longvuong.plix.core.auth.AuthManager;
 import com.longvuong.plix.core.network.NetworkObserver;
 
@@ -30,15 +32,17 @@ public class SyncRepositoryImpl implements SyncRepository {
     private final DeletedCategoryNotice deletedCategoryNotice;
     private final NetworkObserver networkObserver;
     private final AuthManager authManager;
+    private final SyncTables syncTables;
     private final LiveData<SyncStatus> syncStatus;
 
     @Inject
-    public SyncRepositoryImpl(@ApplicationContext Context context, SyncPreferences syncPreferences, SyncScheduler syncScheduler, DeletedCategoryNotice deletedCategoryNotice, NetworkObserver networkObserver, AuthManager authManager) {
+    public SyncRepositoryImpl(@ApplicationContext Context context, SyncPreferences syncPreferences, SyncScheduler syncScheduler, DeletedCategoryNotice deletedCategoryNotice, NetworkObserver networkObserver, AuthManager authManager, SyncTables syncTables) {
         this.syncPreferences = syncPreferences;
         this.syncScheduler = syncScheduler;
         this.deletedCategoryNotice = deletedCategoryNotice;
         this.networkObserver = networkObserver;
         this.authManager = authManager;
+        this.syncTables = syncTables;
         LiveData<List<WorkInfo>> workInfos = WorkManager.getInstance(context).getWorkInfosByTagLiveData(SyncWorker.TAG);
         this.syncStatus = Transformations.map(workInfos, infos -> toSyncStatus(infos));
     }
@@ -76,6 +80,19 @@ public class SyncRepositoryImpl implements SyncRepository {
     public boolean isOnline() {
         //Chưa có giá trị thì coi như không có mạng, giống LogoutRepositoryImpl.isOnline
         return Boolean.TRUE.equals(networkObserver.getIsConnected().getValue());
+    }
+
+    @Override
+    public int countPendingChanges() {
+        String userId = authManager.getCurrentUserId();
+        if (userId == null) {
+            return 0;
+        }
+        int total = 0;
+        for (SyncableEntity<?, ?> table : syncTables.inSyncOrder()) {
+            total += table.getPendingSync(userId).size();
+        }
+        return total;
     }
 
     @Override

@@ -15,6 +15,7 @@ public class FakeSyncRepository implements SyncRepository {
     public long lastSuccessAt;
     public int requestSyncCalls;
     public int requestSyncNowCalls;
+    public int pendingChanges;
     private final MutableLiveData<Boolean> deletedCategoryNotice = new MutableLiveData<>(false);
 
     @Override
@@ -56,5 +57,10 @@ public class FakeSyncRepository implements SyncRepository {
     @Override
     public void onDeletedCategoryNoticeHandled() {
         //không dùng trong các test của TN-5
+    }
+
+    @Override
+    public int countPendingChanges() {
+        return pendingChanges;
     }
 }

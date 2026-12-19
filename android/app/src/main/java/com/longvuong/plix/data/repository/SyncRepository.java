@@ -22,4 +22,7 @@ public interface SyncRepository {
     LiveData<Boolean> getDeletedCategoryNotice();
 
     void onDeletedCategoryNoticeHandled();
+
+    //Số bản ghi trên máy đang chờ gửi lên máy chủ (cả 5 bảng); đọc Room nên chỉ gọi ở luồng nền. 0 khi chưa có người dùng
+    int countPendingChanges();
 }

@@ -57,7 +57,7 @@ public class SyncIndicatorMenuProvider implements MenuProvider {
         menuInflater.inflate(R.menu.menu_sync_indicator, menu);
         View actionView = menu.findItem(R.id.action_sync_status).getActionView();
         if (actionView != null) {
-            actionView.setOnClickListener(v -> showStatusDialog());
+            actionView.setOnClickListener(v -> viewModel.loadPendingCount(this::showStatusDialog));
         }
     }
 
@@ -110,7 +110,7 @@ public class SyncIndicatorMenuProvider implements MenuProvider {
         return animation;
     }
 
-    private void showStatusDialog() {
+    private void showStatusDialog(int pendingCount) {
         String message;
         switch (currentStatus) {
             case SYNCING:
@@ -126,6 +126,9 @@ public class SyncIndicatorMenuProvider implements MenuProvider {
                 break;
         }
         String lastSyncLine = "Đồng bộ lần cuối: " + LastSyncFormatter.format(viewModel.getLastSuccessAt(), ZoneId.systemDefault());
-        new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_Plix_MaterialAlertDialog).setTitle("Trạng thái đồng bộ").setMessage(message + "\n" + lastSyncLine).setPositiveButton("Đóng", null).show();
+        String pendingLine = pendingCount == 0
+                ? "Không có thay đổi nào đang chờ gửi."
+                : "Thay đổi trên máy chưa gửi lên máy chủ: " + pendingCount;
+        new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_Plix_MaterialAlertDialog).setTitle("Trạng thái đồng bộ").setMessage(message + "\n" + lastSyncLine + "\n" + pendingLine).setPositiveButton("Đóng", null).show();
     }
 }
