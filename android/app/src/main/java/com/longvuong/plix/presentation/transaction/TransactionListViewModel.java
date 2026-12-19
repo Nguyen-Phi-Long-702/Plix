@@ -38,10 +38,11 @@ public class TransactionListViewModel extends ViewModel {
     private final MutableLiveData<UiState<Void>> deleteState = new MutableLiveData<>();
     private List<TransactionEntity> latestRawTransactions = new ArrayList<>();
     private String selectedCategoryId;
+    private String selectedType;
     private Long selectedStartDate;
     private Long selectedEndDate;
     private String currentSearchQuery = "";
-    private List<TransactionEntity> latestSearchResults = new ArrayList<>(); //kết quả tìm theo ghi chú gần nhất (chưa lọc danh mục/ngày)
+    private List<TransactionEntity> latestSearchResults = new ArrayList<>(); //kết quả tìm theo ghi chú hoặc danh mục gần nhất (chưa lọc danh mục/ngày)
     private final MutableLiveData<TransactionFilterState> filterState = new MutableLiveData<>(TransactionFilterState.NONE);
 
     @Inject
@@ -106,6 +107,11 @@ public class TransactionListViewModel extends ViewModel {
         return filterState;
     }
 
+    public void setSelectedType(@Nullable String type) {
+        selectedType = type;
+        onFilterChanged();
+    }
+
     public void setSelectedCategory(@Nullable String categoryId) {
         this.selectedCategoryId = categoryId;
         onFilterChanged();
@@ -126,9 +132,10 @@ public class TransactionListViewModel extends ViewModel {
         } //có từ khoá: chờ kết quả tìm kiếm của Room rồi mới vẽ lại
     }
 
-    //Xoá cả ba điều kiện lọc (từ khoá, danh mục, khoảng ngày)
+    // Xoá toàn bộ điều kiện lọc.
     public void clearFilters() {
         selectedCategoryId = null;
+        selectedType = null;
         selectedStartDate = null;
         selectedEndDate = null;
         currentSearchQuery = "";
@@ -143,13 +150,13 @@ public class TransactionListViewModel extends ViewModel {
 
     private void publishFilterState() {
         filterState.setValue(new TransactionFilterState(
-                selectedCategoryId, selectedStartDate, selectedEndDate, currentSearchQuery));
+                selectedCategoryId, selectedStartDate, selectedEndDate, currentSearchQuery, selectedType));
     }
 
-    //Nguồn = toàn bộ giao dịch (không tìm kiếm) hoặc kết quả tìm theo ghi chú (có từ khoá); luôn lọc tiếp theo danh mục và ngày
+    //Nguồn = toàn bộ giao dịch (không tìm kiếm) hoặc kết quả tìm theo ghi chú hoặc danh mục (có từ khoá); luôn lọc tiếp theo danh mục và ngày
     private void publishFilteredResult() {
         List<TransactionEntity> source = currentSearchQuery.isEmpty() ? latestRawTransactions : latestSearchResults;
-        publish(filterTransactionsUseCase.execute(source, selectedCategoryId, selectedStartDate, selectedEndDate));
+        publish(filterTransactionsUseCase.execute(source, selectedCategoryId, selectedStartDate, selectedEndDate, selectedType));
     }
 
     private void publish(List<TransactionEntity> list) {

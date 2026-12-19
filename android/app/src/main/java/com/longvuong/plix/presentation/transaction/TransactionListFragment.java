@@ -50,10 +50,12 @@ public class TransactionListFragment extends Fragment {
     private TransactionAdapter adapter;
     private RecyclerView recyclerTransactions;
     private View layoutStateLoading;
+    private final Runnable showLoading = () -> layoutStateLoading.setVisibility(View.VISIBLE);
     private View viewEmptyState;
     private View layoutFilterEmpty;
     private ExpandableFabView fabExpandable;
     private ChipGroup chipGroupCategory;
+    private ChipGroup chipGroupType;
     private Chip chipCategoryAll;
     private Chip chipDateRange;
     private TextInputEditText editSearch;
@@ -75,6 +77,14 @@ public class TransactionListFragment extends Fragment {
         bindViews(view);
         setupRecyclerView();
         setupCategoryChips();
+        chipGroupType = view.findViewById(R.id.chipGroupType);
+        chipGroupType.setOnCheckedStateChangeListener((group, ids) -> {
+            if (!syncingFilterUi && !ids.isEmpty()) {
+                int id = ids.get(0);
+                viewModel.setSelectedType(id == R.id.chipExpense ? "expense"
+                        : id == R.id.chipIncome ? "income" : null);
+            }
+        });
         setupDateRangeChip();
         setupSearchField();
         setupFab();
@@ -219,6 +229,10 @@ public class TransactionListFragment extends Fragment {
     //Vẽ lại ô tìm, chip danh mục và chip khoảng ngày từ trạng thái của ViewModel (GD06)
     private void renderFilterState(TransactionFilterState filter) {
         currentFilter = filter;
+        syncingFilterUi = true;
+        chipGroupType.check("expense".equals(filter.type) ? R.id.chipExpense
+                : "income".equals(filter.type) ? R.id.chipIncome : R.id.chipAllTypes);
+        syncingFilterUi = false;
 
         String typed = editSearch.getText() != null ? editSearch.getText().toString().trim() : "";
         if (!typed.equals(filter.query)) {
@@ -320,6 +334,7 @@ public class TransactionListFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        layoutStateLoading.removeCallbacks(showLoading);
         swipeRefresh.removeCallbacks(refreshTimeoutRunnable);
         super.onDestroyView();
     }
@@ -327,7 +342,12 @@ public class TransactionListFragment extends Fragment {
     private void renderState(UiState<List<TransactionListItem>> state) {
         boolean empty = state instanceof UiState.Empty;
         boolean filtering = currentFilter.isActive(); //rỗng do bộ lọc khác với tài khoản chưa có giao dịch (GD08)
-        layoutStateLoading.setVisibility(state instanceof UiState.Loading ? View.VISIBLE : View.GONE);
+        layoutStateLoading.removeCallbacks(showLoading);
+        if (state instanceof UiState.Loading) {
+            layoutStateLoading.postDelayed(showLoading, 180L);
+        } else {
+            layoutStateLoading.setVisibility(View.GONE);
+        }
         viewEmptyState.setVisibility(empty && !filtering ? View.VISIBLE : View.GONE);
         layoutFilterEmpty.setVisibility(empty && filtering ? View.VISIBLE : View.GONE);
         recyclerTransactions.setVisibility(state instanceof UiState.Success ? View.VISIBLE : View.GONE);

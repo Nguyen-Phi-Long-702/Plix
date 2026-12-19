@@ -139,6 +139,28 @@ public class TransactionListViewModelTest {
         return rows;
     }
 
+    @Test
+    public void typeFilterCombinesWithSearchCategoryAndDateAndClears() {
+        LocalDate today = LocalDate.now();
+        TransactionEntity expense = transactionIn("tx-1", "food", today);
+        TransactionEntity income = transactionIn("tx-2", "other", today);
+        income.type = "income";
+        allTransactions.setValue(Arrays.asList(expense, income));
+        viewModel.setSearchQuery("Grab");
+        searchResults.setValue(Arrays.asList(expense, income));
+        viewModel.setDateRange(0L, Long.MAX_VALUE);
+        viewModel.setSelectedType("income");
+        assertEquals(1, rowCount());
+        assertEquals("income", viewModel.getFilterState().getValue().type);
+        viewModel.setSelectedCategory("food");
+        assertTrue(viewModel.getTransactionListState().getValue() instanceof UiState.Empty);
+        viewModel.setSelectedType("expense");
+        assertEquals(1, rowCount());
+        viewModel.clearFilters();
+        assertTrue(!viewModel.getFilterState().getValue().isActive());
+        assertEquals(2, rowCount());
+    }
+
     //GD01: từ khoá + danh mục phải có hiệu lực cùng lúc
     @Test
     public void search_thenSelectCategory_keepsOnlyMatchingCategory() {

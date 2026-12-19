@@ -9,12 +9,20 @@ public final class TransactionFilterState {
     @Nullable
     public final String categoryId;
     @Nullable
+    public final String type;
+    @Nullable
     public final Long startDate; //mili giây, đầu ngày
     @Nullable
     public final Long endDate;   //mili giây, cuối ngày
     public final String query;   //đã cắt khoảng trắng, "" = không tìm kiếm
 
     public TransactionFilterState(@Nullable String categoryId, @Nullable Long startDate, @Nullable Long endDate, String query) {
+        this(categoryId, startDate, endDate, query, null);
+    }
+
+    public TransactionFilterState(@Nullable String categoryId, @Nullable Long startDate,
+                                  @Nullable Long endDate, String query, @Nullable String type) {
+        this.type = type;
         this.categoryId = categoryId;
         this.startDate = startDate;
         this.endDate = endDate;
@@ -27,6 +35,6 @@ public final class TransactionFilterState {
 
     //true = có ít nhất một điều kiện lọc đang bật
     public boolean isActive() {
-        return categoryId != null || startDate != null || endDate != null || !query.isEmpty();
+        return type != null || categoryId != null || startDate != null || endDate != null || !query.isEmpty();
     }
 }

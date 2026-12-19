@@ -16,12 +16,17 @@ public class FilterTransactionsUseCase {
     }
 
     public List<TransactionEntity> execute(List<TransactionEntity> transactions, String categoryId, Long startDate, Long endDate) {
+        return execute(transactions, categoryId, startDate, endDate, null);
+    }
+
+    public List<TransactionEntity> execute(List<TransactionEntity> transactions, String categoryId,
+                                           Long startDate, Long endDate, String type) {
         List<TransactionEntity> result = new ArrayList<>();
         if (transactions == null) {
             return result;
         }
         for (TransactionEntity transaction : transactions) {
-            if (transaction.isDeleted) {
+            if (transaction.isDeleted || (type != null && !type.equals(transaction.type))) {
                 continue;
             }
             if (categoryId != null && !categoryId.equals(transaction.categoryId)) {
