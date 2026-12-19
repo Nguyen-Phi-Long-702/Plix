@@ -12,6 +12,7 @@ import android.net.Uri;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
@@ -56,6 +57,7 @@ public class SettingsFragment extends Fragment {
     private View imageExportChevron;
     private ProgressBar progressExportCsv;
     private View rowLogout;
+    private AlertDialog logoutDialog;
     private ProgressBar progressLogout;
 
     @Nullable
@@ -233,6 +235,15 @@ public class SettingsFragment extends Fragment {
         startActivity(Intent.createChooser(sendIntent, "Chia sẻ file CSV"));
     }
 
+    @Override
+    public void onDestroyView() {
+        if (logoutDialog != null) {
+            logoutDialog.dismiss();
+            logoutDialog = null;
+        }
+        super.onDestroyView();
+    }
+
     private void renderLogoutState(UiState<LogoutOutcome> state) {
         boolean loading = state instanceof UiState.Loading;
         rowLogout.setEnabled(!loading);
@@ -240,7 +251,8 @@ public class SettingsFragment extends Fragment {
         if (state instanceof UiState.Success) {
             LogoutOutcome outcome = ((UiState.Success<LogoutOutcome>) state).data;
             if (!outcome.isLoggedOut) {
-                LogoutConfirmationDialog.show(requireContext(), outcome.pendingCount, viewModel::cancelLogout, viewModel::confirmLogoutAnyway);
+                logoutDialog = LogoutConfirmationDialog.show(requireContext(), outcome.pendingCount,
+                        viewModel::cancelLogout, () -> viewModel.confirmLogout(outcome));
             }
             //Đã đăng xuất: MainActivity tự đưa người dùng về màn hình đăng nhập (luồng "cần đăng nhập lại" có sẵn)
         } else if (state instanceof UiState.Error) {

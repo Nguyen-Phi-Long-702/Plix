@@ -14,7 +14,7 @@ public final class LogoutConfirmationDialog {
     private LogoutConfirmationDialog() {
     }
 
-    public static void show(Context context, int pendingCount, Runnable onCancel, Runnable onConfirm) {
+    public static AlertDialog show(Context context, int pendingCount, Runnable onCancel, Runnable onConfirm) {
         boolean pending = pendingCount > 0;
         AlertDialog dialog = new MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_Plix_MaterialAlertDialog)
                 .setTitle(pending ? R.string.logout_pending : R.string.logout)
@@ -27,5 +27,6 @@ public final class LogoutConfirmationDialog {
                 .show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setTextColor(ContextCompat.getColor(context, R.color.budget_progress_danger));
+        return dialog;
     }
 }

@@ -16,7 +16,8 @@ public interface LogoutRepository {
     void pushAllPending(long timeoutMillis);
 
     //Đăng xuất thật: chờ SyncWorker xong rồi xoá dữ liệu cục bộ của người dùng, con trỏ đồng bộ và token
-    void clearLocalSession();
+    // Trả về số thay đổi cần xác nhận lại nếu có thêm dữ liệu khi hộp thoại đang mở.
+    int clearLocalSession(int confirmedPendingCount);
 
     //Người dùng huỷ đăng xuất: bật lại đồng bộ nền đã bị huỷ ở cancelRunningSync()
     void resumeSync();

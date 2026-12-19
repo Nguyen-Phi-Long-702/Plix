@@ -108,13 +108,16 @@ public class SettingsViewModel extends ViewModel {
         });
     }
 
-    //Người dùng chọn "Vẫn đăng xuất (mất thay đổi chưa đồng bộ)"
-    public void confirmLogoutAnyway() {
+    public void confirmLogout(LogoutOutcome shown) {
+        UiState<LogoutOutcome> state = logoutState.getValue();
+        if (!(state instanceof UiState.Success) || ((UiState.Success<LogoutOutcome>) state).data != shown
+                || shown.isLoggedOut) {
+            return;
+        }
         logoutState.setValue(new UiState.Loading<>());
         appExecutors.networkIO().execute(() -> {
             try {
-                logoutUseCase.confirmLogoutAnyway();
-                logoutState.postValue(new UiState.Success<>(LogoutOutcome.loggedOut()));
+                logoutState.postValue(new UiState.Success<>(logoutUseCase.confirm(shown.pendingCount)));
             } catch (Exception e) {
                 logoutState.postValue(new UiState.Error<>(LOGOUT_ERROR_MESSAGE));
             }

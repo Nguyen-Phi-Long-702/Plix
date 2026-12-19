@@ -27,9 +27,9 @@ public class LogoutUseCase {
         return LogoutOutcome.needsConfirmation(logoutRepository.countPendingChanges());
     }
 
-    //Bước 4: người dùng chọn "Vẫn đăng xuất (mất thay đổi chưa đồng bộ)"
-    public void confirmLogoutAnyway() {
-        logoutRepository.clearLocalSession();
+    public LogoutOutcome confirm(int confirmedPendingCount) {
+        int pending = logoutRepository.clearLocalSession(confirmedPendingCount);
+        return pending > 0 ? LogoutOutcome.needsConfirmation(pending) : LogoutOutcome.loggedOut();
     }
 
     //Bước 4: người dùng chọn "Huỷ, để tôi thử lại sau" -> không đăng xuất, không xoá gì, bật lại đồng bộ nền

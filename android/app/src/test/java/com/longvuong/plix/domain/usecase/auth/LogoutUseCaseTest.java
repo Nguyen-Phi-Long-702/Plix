@@ -2,6 +2,7 @@ package com.longvuong.plix.domain.usecase.auth;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -86,10 +87,27 @@ public class LogoutUseCaseTest {
         assertFalse(fakeRepository.calls.contains("clear"));
     }
 
-    //Chọn "Vẫn đăng xuất (mất thay đổi chưa đồng bộ)"
     @Test
-    public void confirmLogoutAnyway_clearsLocalSession() {
-        useCase.confirmLogoutAnyway();
+    public void newlyPendingChangesRequireFreshConfirmation() {
+        LogoutOutcome first = useCase.start();
+        fakeRepository.pendingCount = 2;
+        LogoutOutcome warning = useCase.confirm(first.pendingCount);
+        assertFalse(warning.isLoggedOut);
+        assertEquals(2, warning.pendingCount);
+        assertFalse(fakeRepository.calls.contains("clear"));
+        assertTrue(useCase.confirm(warning.pendingCount).isLoggedOut);
+    }
+
+    @Test
+    public void confirmingWithoutPendingChangesLogsOut() {
+        assertTrue(useCase.confirm(0).isLoggedOut);
+    }
+
+    // Chọn "Vẫn đăng xuất" sau khi đã đọc cảnh báo.
+    @Test
+    public void confirmingUnchangedWarningClearsLocalSession() {
+        fakeRepository.pendingCount = 3;
+        assertTrue(useCase.confirm(3).isLoggedOut);
 
         assertEquals(Collections.singletonList("clear"), fakeRepository.calls);
     }

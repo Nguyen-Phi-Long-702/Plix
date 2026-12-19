@@ -36,8 +36,10 @@ class FakeLogoutRepository implements LogoutRepository {
     }
 
     @Override
-    public void clearLocalSession() {
+    public int clearLocalSession(int confirmedPendingCount) {
+        if (pendingCount > confirmedPendingCount) return pendingCount;
         calls.add("clear");
+        return 0;
     }
 
     @Override

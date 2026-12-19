@@ -70,6 +70,10 @@ public class LogoutRepositoryImpl implements LogoutRepository {
         if (userId == null) {
             return 0;
         }
+        return countPendingChanges(userId);
+    }
+
+    private int countPendingChanges(String userId) {
         int total = 0;
         for (SyncableEntity<?, ?> table : syncTables.inSyncOrder()) {
             total += table.getPendingSync(userId).size();
@@ -131,19 +135,28 @@ public class LogoutRepositoryImpl implements LogoutRepository {
     }
 
     @Override
-    public void clearLocalSession() {
+    public int clearLocalSession(int confirmedPendingCount) {
         cancelRunningSync();
         syncLock.lock(); //giữ khoá suốt lúc xoá: không SyncWorker nào chen vào ghi dữ liệu của người dùng cũ
         try {
             String userId = authManager.getCurrentUserId();
             if (userId != null) {
-                appDatabase.runInTransaction(() -> {
+                // Đếm và xoá trong cùng giao dịch Room để không bỏ sót thay đổi mới.
+                int needsConfirmation = appDatabase.runInTransaction(() -> {
+                    int pending = countPendingChanges(userId);
+                    if (pending > confirmedPendingCount) {
+                        return pending;
+                    }
                     appDatabase.transactionDao().deleteAllByUserId(userId);
                     appDatabase.categoryDao().deleteAllByUserId(userId);
                     appDatabase.budgetDao().deleteAllByUserId(userId);
                     appDatabase.goalDao().deleteAllByUserId(userId);
                     appDatabase.correctionDao().deleteAllByUserId(userId);
+                    return 0;
                 });
+                if (needsConfirmation > 0) {
+                    return needsConfirmation;
+                }
                 syncPreferences.clearPullCursors(userId);
                 syncPreferences.clearLastSuccessAt(userId);
             }
@@ -154,9 +167,10 @@ public class LogoutRepositoryImpl implements LogoutRepository {
             Timber.d("Đã đăng xuất và xoá dữ liệu cục bộ của phiên");
         } finally {
             syncLock.unlock();
+            // Kể cả khi phải hỏi lại hoặc Room báo lỗi, không để đồng bộ bị tắt.
+            syncScheduler.schedulePeriodicSync();
         }
-        //Đã huỷ SyncWorker định kỳ ở trên, đăng ký lại để lần đăng nhập sau không phải chờ tới khi mở lại app
-        syncScheduler.schedulePeriodicSync();
+        return 0;
     }
 
     @Override
