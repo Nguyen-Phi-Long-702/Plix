@@ -291,6 +291,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardTrend"
                 style="@style/Widget.Plix.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -331,7 +332,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="@dimen/spacing_4"
-                            android:text="Thu nhập"
+                            android:text="Thu còn lại sau chi"
                             android:textAppearance="@style/TextAppearance.Plix.Caption" />
 
                         <View
@@ -348,6 +349,13 @@
                             android:text="Chi tiêu"
                             android:textAppearance="@style/TextAppearance.Plix.Caption" />
                     </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutTrendRows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:orientation="vertical" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

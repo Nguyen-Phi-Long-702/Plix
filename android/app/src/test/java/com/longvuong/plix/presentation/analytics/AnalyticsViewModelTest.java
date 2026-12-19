@@ -210,6 +210,7 @@ public class AnalyticsViewModelTest {
         assertEquals("T" + YearMonth.now().getMonthValue(), bar.label);
         assertEquals(1_000_000L, bar.expenseAmount);
         assertEquals(9_000_000L, bar.remainingAmount);
+        assertEquals(10_000_000L, bar.incomeAmount);
     }
 
     @Test
@@ -222,10 +223,11 @@ public class AnalyticsViewModelTest {
 
         assertEquals(1_500_000L, bar.expenseAmount);
         assertEquals(0L, bar.remainingAmount);
+        assertEquals(1_000_000L, bar.incomeAmount);
     }
 
     @Test
-    public void success_threeMonths_monthBarsAreSortedByMonth() {
+    public void success_threeMonths_hasOneBarPerMonthIncludingEmptyOnes() { //ST02: tháng không có giao dịch vẫn có cột (bằng 0)
         loadData(Arrays.asList(
                 transaction("t1", "expense", 100_000L, "sys_an_uong", thisMonth()),
                 transaction("t2", "expense", 200_000L, "sys_an_uong", lastMonth())));
@@ -233,9 +235,25 @@ public class AnalyticsViewModelTest {
 
         List<AnalyticsUiModel.MonthBar> bars = successModel().monthBars;
 
-        assertEquals(2, bars.size());
-        assertEquals(200_000L, bars.get(0).expenseAmount);
-        assertEquals(100_000L, bars.get(1).expenseAmount);
+        assertEquals(3, bars.size());
+        assertEquals(0L, bars.get(0).expenseAmount); //hai tháng trước: trống
+        assertEquals(200_000L, bars.get(1).expenseAmount);
+        assertEquals(100_000L, bars.get(2).expenseAmount);
+    }
+
+    @Test
+    public void success_trendChartShownOnlyForThreeAndSixMonths() {
+        loadData(Collections.singletonList(transaction("t1", "expense", 100_000L, "sys_an_uong", thisMonth())));
+
+        assertTrue(!successModel().showTrendChart); //mặc định là tháng này
+
+        viewModel.setRangePreset(AnalyticsViewModel.RANGE_3_MONTHS);
+        assertTrue(successModel().showTrendChart);
+        assertEquals(3, successModel().monthBars.size());
+
+        viewModel.setRangePreset(AnalyticsViewModel.RANGE_6_MONTHS);
+        assertTrue(successModel().showTrendChart);
+        assertEquals(6, successModel().monthBars.size());
     }
 
     @Test

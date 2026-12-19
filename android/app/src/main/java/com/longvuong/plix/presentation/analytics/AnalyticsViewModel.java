@@ -116,13 +116,15 @@ public class AnalyticsViewModel extends ViewModel {
 
         AnalyticsSummary summary = aggregateAnalyticsUseCase.execute(filtered);
         String centerLabel = shortRangeName(selectedRangePreset, toLocalDate(range[1]));
+        boolean showTrendChart = RANGE_3_MONTHS.equals(selectedRangePreset) || RANGE_6_MONTHS.equals(selectedRangePreset);
         analyticsState.setValue(new UiState.Success<>(new AnalyticsUiModel(
                 buildCategorySlices(summary),
-                buildMonthBars(summary.monthlyTrend),
+                buildMonthBars(summary.monthlyTrend, range),
                 summary.totalIncome,
                 summary.totalExpense,
                 summary.savingsRatePercent,
-                centerLabel)));
+                centerLabel,
+                showTrendChart)));
     }
 
     //Gộp theo tên (danh mục không tìm thấy gộp vào "Chưa phân loại"), sắp giảm dần; quá 5 danh mục thì 4 danh mục lớn nhất + 1 lát "Còn lại"
@@ -158,14 +160,21 @@ public class AnalyticsViewModel extends ViewModel {
         return new AnalyticsUiModel.CategorySlice(label, amount, percent, colorIndex);
     }
 
-    //Mỗi cột cao bằng max(thu, chi): phần dưới là chi, phần trên là thu còn lại (0 nếu chi vượt thu)
-    private List<AnalyticsUiModel.MonthBar> buildMonthBars(List<MonthlyTrend> monthlyTrend) {
-        List<AnalyticsUiModel.MonthBar> bars = new ArrayList<>();
+    //Mỗi tháng trong khoảng đang xem có đúng một cột, tháng không có giao dịch = 0 (vẫn hiện đúng vị trí) (ST02).
+    //Cột cao bằng max(thu, chi): phần dưới là chi, phần trên là thu còn lại (0 nếu chi vượt thu); thu thật giữ riêng ở incomeAmount (ST01)
+    private List<AnalyticsUiModel.MonthBar> buildMonthBars(List<MonthlyTrend> monthlyTrend, long[] range) {
+        Map<YearMonth, MonthlyTrend> byMonth = new HashMap<>();
         for (MonthlyTrend item : monthlyTrend) {
+            byMonth.put(YearMonth.parse(item.yearMonth), item);
+        }
+        List<AnalyticsUiModel.MonthBar> bars = new ArrayList<>();
+        YearMonth last = YearMonth.from(toLocalDate(range[1]));
+        for (YearMonth month = YearMonth.from(toLocalDate(range[0])); !month.isAfter(last); month = month.plusMonths(1)) {
+            MonthlyTrend item = byMonth.get(month);
+            long income = item != null ? item.incomeAmount : 0L;
+            long expense = item != null ? item.expenseAmount : 0L;
             bars.add(new AnalyticsUiModel.MonthBar(
-                    "T" + YearMonth.parse(item.yearMonth).getMonthValue(),
-                    item.expenseAmount,
-                    Math.max(item.incomeAmount - item.expenseAmount, 0L)));
+                    "T" + month.getMonthValue(), expense, Math.max(income - expense, 0L), income));
         }
         return bars;
     }

@@ -20,13 +20,15 @@ public class AnalyticsUiModel {
 
     public static class MonthBar {
         public final String label;
-        public final long expenseAmount; //phần chi, vẽ ở dưới
+        public final long expenseAmount;   //phần chi, vẽ ở dưới
         public final long remainingAmount; //phần thu còn lại sau khi chi, vẽ ở trên; bằng 0 khi chi ≥ thu
+        public final long incomeAmount;    //thu thật của tháng, dùng để liệt kê số dưới biểu đồ (không vẽ trực tiếp)
 
-        public MonthBar(String label, long expenseAmount, long remainingAmount) {
+        public MonthBar(String label, long expenseAmount, long remainingAmount, long incomeAmount) {
             this.label = label;
             this.expenseAmount = expenseAmount;
             this.remainingAmount = remainingAmount;
+            this.incomeAmount = incomeAmount;
         }
     }
 
@@ -36,14 +38,16 @@ public class AnalyticsUiModel {
     public final long totalExpense;
     public final int savingsRatePercent;
     public final String centerLabel;
+    public final boolean showTrendChart; //true khi khoảng đang xem có từ hai tháng trở lên (3 hoặc 6 tháng)
 
     public AnalyticsUiModel(List<CategorySlice> categorySlices, List<MonthBar> monthBars, long totalIncome,
-                            long totalExpense, int savingsRatePercent, String centerLabel) {
+                            long totalExpense, int savingsRatePercent, String centerLabel, boolean showTrendChart) {
         this.categorySlices = categorySlices;
         this.monthBars = monthBars;
         this.totalIncome = totalIncome;
         this.totalExpense = totalExpense;
         this.savingsRatePercent = savingsRatePercent;
         this.centerLabel = centerLabel;
+        this.showTrendChart = showTrendChart;
     }
 }

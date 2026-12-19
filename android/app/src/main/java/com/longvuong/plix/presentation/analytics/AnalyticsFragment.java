@@ -98,6 +98,8 @@ public class AnalyticsFragment extends Fragment {
     private PieChart pieChartCategory;
     private LinearLayout layoutCategoryLegend;
     private BarChart barChartTrend;
+    private View cardTrend;
+    private LinearLayout layoutTrendRows;
     private TextView textTotalIncome;
     private TextView textTotalExpense;
     private TextView textSavingsRate;
@@ -150,6 +152,8 @@ public class AnalyticsFragment extends Fragment {
         pieChartCategory = view.findViewById(R.id.pieChartCategory);
         layoutCategoryLegend = view.findViewById(R.id.layoutCategoryLegend);
         barChartTrend = view.findViewById(R.id.barChartTrend);
+        cardTrend = view.findViewById(R.id.cardTrend);
+        layoutTrendRows = view.findViewById(R.id.layoutTrendRows);
         textTotalIncome = view.findViewById(R.id.textTotalIncome);
         textTotalExpense = view.findViewById(R.id.textTotalExpense);
         textSavingsRate = view.findViewById(R.id.textSavingsRate);
@@ -243,7 +247,11 @@ public class AnalyticsFragment extends Fragment {
             renderCategoryPie(model);
             renderCategoryLegend(model.categorySlices);
         }
-        renderTrendBars(model.monthBars);
+        cardTrend.setVisibility(model.showTrendChart ? View.VISIBLE : View.GONE); //một mốc thời gian thì không có "xu hướng" để vẽ (UI04)
+        if (model.showTrendChart) {
+            renderTrendBars(model.monthBars);
+            renderTrendRows(model.monthBars);
+        }
         textTotalIncome.setText(formatCurrency(model.totalIncome));
         textTotalExpense.setText(formatCurrency(model.totalExpense));
         textSavingsRate.setText(model.savingsRatePercent + "%");
@@ -311,6 +319,17 @@ public class AnalyticsFragment extends Fragment {
         xAxis.setValueFormatter(new IndexAxisValueFormatter(labels));
         barChartTrend.setData(barData);
         barChartTrend.invalidate();
+    }
+
+    //Liệt kê số thu/chi thật của từng tháng dưới biểu đồ để đọc được giá trị (ST01, ST02)
+    private void renderTrendRows(List<AnalyticsUiModel.MonthBar> bars) {
+        layoutTrendRows.removeAllViews();
+        for (AnalyticsUiModel.MonthBar bar : bars) {
+            TextView row = new TextView(requireContext());
+            row.setTextAppearance(R.style.TextAppearance_Plix_Caption);
+            row.setText(bar.label + ": thu " + formatCurrency(bar.incomeAmount) + " · chi " + formatCurrency(bar.expenseAmount));
+            layoutTrendRows.addView(row);
+        }
     }
 
     private void renderForecastState(UiState<ForecastUiModel> state) {
