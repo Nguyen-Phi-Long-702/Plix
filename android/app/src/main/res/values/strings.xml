@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Plix</string>
     <string name="logout">Đăng xuất</string>
     <string name="logout_question">Bạn muốn đăng xuất khỏi Plix?</string>
@@ -43,10 +43,10 @@
     <string name="close_menu">Đóng</string>
     <string name="quick_add">Nhập nhanh (AI)</string>
     <string name="add_transaction">Thêm giao dịch</string>
-    <string name="character_counter_content_description">Đã nhập %1$d trên %2$d ký tự</string>
-    <string name="character_counter_overflowed_content_description">Đã vượt giới hạn, %1$d trên %2$d ký tự</string>
-    <string name="error_icon_content_description">Lỗi</string>
-    <string name="password_toggle_content_description">Hiện hoặc ẩn mật khẩu</string>
+    <string name="character_counter_content_description" tools:override="true">Đã nhập %1$d trên %2$d ký tự</string>
+    <string name="character_counter_overflowed_content_description" tools:override="true">Đã vượt giới hạn, %1$d trên %2$d ký tự</string>
+    <string name="error_icon_content_description" tools:override="true">Lỗi</string>
+    <string name="plix_password_toggle">Hiện hoặc ẩn mật khẩu</string>
     <string name="scan_intro">Chụp hoặc chọn ảnh hoá đơn. Plix sẽ điền số tiền, ngày và tên cửa hàng để bạn kiểm tra.</string>
     <string name="scan_take">Chụp ảnh</string>
     <string name="scan_pick">Chọn từ thư viện</string>
@@ -80,4 +80,10 @@
     <string name="remaining">Còn lại</string>
     <string name="plans">Kế hoạch</string>
     <string name="comparison_new">Mới · %1$s</string>
+    <string name="filter_empty_help">Thử đổi từ khoá, loại giao dịch, danh mục hoặc khoảng thời gian.</string>
+    <string name="suggestion_note_label">Ghi chú</string>
+    <string name="suggestion_note_hint">Thêm ghi chú nếu cần</string>
+    <string name="suggestion_edit">Sửa giao dịch đề xuất</string>
+    <string name="suggestion_select">Chọn giao dịch %1$s để lưu</string>
+    <string name="suggestion_edit_label">Sửa giao dịch đề xuất %1$s</string>
 </resources>

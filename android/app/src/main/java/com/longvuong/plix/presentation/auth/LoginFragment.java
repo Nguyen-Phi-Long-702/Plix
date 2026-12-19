@@ -63,6 +63,8 @@ public class LoginFragment extends Fragment {
         errors.bind(AuthField.PASSWORD, view.findViewById(R.id.inputPassword));
         viewModel.getAuthState().observe(getViewLifecycleOwner(), state -> {
             boolean loading = state instanceof UiState.Loading;
+            textGoRegister.setEnabled(!loading);
+            textForgotPassword.setEnabled(!loading);
             editEmail.setEnabled(!loading);
             editPassword.setEnabled(!loading);
             buttonLogin.setEnabled(!loading);

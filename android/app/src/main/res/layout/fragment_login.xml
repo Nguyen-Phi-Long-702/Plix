@@ -94,7 +94,7 @@
             app:startIconDrawable="@drawable/ic_lock"
             app:startIconTint="@color/text_secondary"
             app:endIconMode="password_toggle"
-            app:endIconContentDescription="@string/password_toggle_content_description">
+            app:endIconContentDescription="@string/plix_password_toggle">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editPassword"
@@ -111,15 +111,6 @@
             android:layout_gravity="end"
             android:layout_marginTop="@dimen/spacing_8"
             android:text="Quên mật khẩu?" />
-
-        <TextView
-            android:id="@+id/textError"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_12"
-            android:textAppearance="@style/TextAppearance.Plix.Caption"
-            android:textColor="?attr/colorError"
-            android:visibility="gone" />
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -143,6 +134,16 @@
                 app:indicatorColor="@color/primary"
                 app:indicatorSize="@dimen/spacing_24" />
         </FrameLayout>
+
+        <TextView
+            android:id="@+id/textError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:textAppearance="@style/TextAppearance.Plix.Caption"
+            android:textColor="?attr/colorError"
+            android:accessibilityLiveRegion="polite"
+            android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"

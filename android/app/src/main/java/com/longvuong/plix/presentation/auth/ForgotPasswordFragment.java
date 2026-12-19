@@ -84,7 +84,7 @@ public class ForgotPasswordFragment extends Fragment {
         //Gửi lại mã dùng email đã nhập ở bước 1 (ViewModel giữ trong SavedStateHandle)
         textResendCode.setOnClickListener(v -> viewModel.requestCode(viewModel.getEmail()));
 
-        //Cắt khoảng trắng hai đầu như màn Đăng nhập và Đăng ký, để mật khẩu đặt lại đăng nhập được
+        // Chỉ bỏ khoảng trắng quanh mã xác nhận.
         buttonResetPassword.setOnClickListener(v -> viewModel.resetPassword(
                 editRecoveryCode.getText().toString().trim(),
                 editNewPassword.getText().toString(),
@@ -110,10 +110,10 @@ public class ForgotPasswordFragment extends Fragment {
 
         viewModel.getRequestCodeState().observe(getViewLifecycleOwner(), state -> {
             boolean loading = state instanceof UiState.Loading;
-            setBusy(loading);
+            setBusy(viewModel.isBusy());
             buttonSendCode.setText(loading ? "" : sendCodeLabel); //đang gửi: chữ nhường chỗ cho vòng xoay
             progressSendCode.setVisibility(loading ? View.VISIBLE : View.GONE);
-            errors.render(state, viewModel.getErrorField());
+            errors.render(viewModel.currentError(), viewModel.getErrorField());
 
             if (state instanceof UiState.Success) {
                 startResendCountdown(); //gửi mã hoặc gửi lại mã thành công: bắt đầu khoá 60 giây
@@ -122,10 +122,10 @@ public class ForgotPasswordFragment extends Fragment {
 
         viewModel.getResetState().observe(getViewLifecycleOwner(), state -> {
             boolean loading = state instanceof UiState.Loading;
-            setBusy(loading);
+            setBusy(viewModel.isBusy());
             buttonResetPassword.setText(loading ? "" : resetLabel);
             progressResetPassword.setVisibility(loading ? View.VISIBLE : View.GONE);
-            errors.render(state, viewModel.getErrorField());
+            errors.render(viewModel.currentError(), viewModel.getErrorField());
 
             if (state instanceof UiState.Success) {
                 SnackbarHelper.showSuccess(this, "Đã đặt lại mật khẩu, vui lòng đăng nhập");

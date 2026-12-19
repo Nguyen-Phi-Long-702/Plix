@@ -63,6 +63,7 @@ public class RegisterFragment extends Fragment {
         errors.bind(AuthField.CONFIRM, view.findViewById(R.id.inputConfirmPassword));
         viewModel.getAuthState().observe(getViewLifecycleOwner(), state -> {
             boolean loading = state instanceof UiState.Loading;
+            textGoLogin.setEnabled(!loading);
             editEmail.setEnabled(!loading);
             editPassword.setEnabled(!loading);
             editConfirmPassword.setEnabled(!loading);

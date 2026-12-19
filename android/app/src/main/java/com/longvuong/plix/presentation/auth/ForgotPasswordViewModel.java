@@ -97,6 +97,8 @@ public class ForgotPasswordViewModel extends ViewModel {
 
     //Bước 1 (cũng dùng để gửi lại mã): kiểm tra email rồi nhờ Supabase gửi mã 6 chữ số
     public void requestCode(String email) {
+        if (isBusy()) return;
+        clearError();
         Result<Void> validation = formValidator.validateRecoveryEmail(email);
         if (validation instanceof Result.Error) {
             errorField = AuthField.EMAIL;
@@ -125,7 +127,21 @@ public class ForgotPasswordViewModel extends ViewModel {
     }
 
     //Bước 2: kiểm tra mã và mật khẩu mới trên máy rồi đặt lại mật khẩu; thành công vẫn chưa đăng nhập (người dùng quay về màn Đăng nhập)
+    boolean isBusy() {
+        return requestCodeState.getValue() instanceof UiState.Loading
+                || resetState.getValue() instanceof UiState.Loading;
+    }
+
+    UiState<Void> currentError() {
+        UiState<Void> reset = resetState.getValue();
+        if (reset instanceof UiState.Error) return reset;
+        UiState<Void> request = requestCodeState.getValue();
+        return request instanceof UiState.Error ? request : null;
+    }
+
     public void resetPassword(String code, String newPassword, String confirm) {
+        if (isBusy()) return;
+        clearError();
         Result<Void> codeValidation = formValidator.validateRecoveryCode(code);
         if (codeValidation instanceof Result.Error) {
             errorField = AuthField.CODE;

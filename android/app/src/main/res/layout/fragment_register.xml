@@ -87,7 +87,7 @@
             app:startIconDrawable="@drawable/ic_lock"
             app:startIconTint="@color/text_secondary"
             app:endIconMode="password_toggle"
-            app:endIconContentDescription="@string/password_toggle_content_description">
+            app:endIconContentDescription="@string/plix_password_toggle">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editPassword"
@@ -115,7 +115,7 @@
             app:startIconDrawable="@drawable/ic_lock"
             app:startIconTint="@color/text_secondary"
             app:endIconMode="password_toggle"
-            app:endIconContentDescription="@string/password_toggle_content_description">
+            app:endIconContentDescription="@string/plix_password_toggle">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editConfirmPassword"
@@ -132,15 +132,6 @@
             android:text="Mật khẩu và xác nhận phải trùng khớp."
             android:textAppearance="@style/TextAppearance.Plix.Caption"
             android:textColor="@color/text_tertiary" />
-
-        <TextView
-            android:id="@+id/textError"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_12"
-            android:textAppearance="@style/TextAppearance.Plix.Caption"
-            android:textColor="?attr/colorError"
-            android:visibility="gone" />
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -164,6 +155,16 @@
                 app:indicatorColor="@color/primary"
                 app:indicatorSize="@dimen/spacing_24" />
         </FrameLayout>
+
+        <TextView
+            android:id="@+id/textError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:textAppearance="@style/TextAppearance.Plix.Caption"
+            android:textColor="?attr/colorError"
+            android:accessibilityLiveRegion="polite"
+            android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"

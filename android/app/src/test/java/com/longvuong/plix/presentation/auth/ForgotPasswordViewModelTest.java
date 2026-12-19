@@ -31,6 +31,16 @@ public class ForgotPasswordViewModelTest {
     }
 
     @Test
+    public void resendClearsPreviousResetErrorBeforeRecreatingForm() {
+        viewModel.requestCode("a@b.c");
+        viewModel.resetPassword("", "password", "password");
+        assertTrue(viewModel.getResetState().getValue() instanceof UiState.Error);
+        viewModel.requestCode("a@b.c");
+        assertFalse(viewModel.getResetState().getValue() instanceof UiState.Error);
+        assertNull(viewModel.getErrorField());
+    }
+
+    @Test
     public void recoveryTrimsEmailAndCodeOnlyAndClearsFieldErrors() {
         viewModel.requestCode(" a@b.c ");
         viewModel.resetPassword(" ", " secret ", " secret ");
@@ -41,6 +51,18 @@ public class ForgotPasswordViewModelTest {
         assertEquals("a@b.c", fakeAuthManager.lastEmail);
         assertEquals("123456", fakeAuthManager.lastCode);
         assertEquals(" secret ", fakeAuthManager.lastNewPassword);
+    }
+
+    @Test
+    public void resettingAfterFailedResendKeepsOnlyTheLatestError() {
+        viewModel.requestCode("a@b.c");
+        fakeAuthManager.errorMessage = "Lỗi gửi lại mã";
+        viewModel.requestCode("a@b.c");
+        assertError("Lỗi gửi lại mã", viewModel.currentError());
+        viewModel.resetPassword("", "password", "password");
+        assertEquals(AuthField.CODE, viewModel.getErrorField());
+        assertFalse(viewModel.getRequestCodeState().getValue() instanceof UiState.Error);
+        assertEquals(viewModel.getResetState().getValue(), viewModel.currentError());
     }
 
     private void assertError(String expectedMessage, UiState<Void> state) {
