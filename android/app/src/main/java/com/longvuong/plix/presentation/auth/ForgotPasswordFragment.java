@@ -92,6 +92,11 @@ public class ForgotPasswordFragment extends Fragment {
 
         textBackToLogin.setOnClickListener(v -> navigateToLogin());
 
+        AuthErrors errors = new AuthErrors(textRecoveryError, viewModel::clearError);
+        errors.bind(AuthField.EMAIL, view.findViewById(R.id.inputRecoverEmail));
+        errors.bind(AuthField.CODE, view.findViewById(R.id.inputRecoveryCode));
+        errors.bind(AuthField.PASSWORD, view.findViewById(R.id.inputNewPassword));
+        errors.bind(AuthField.CONFIRM, view.findViewById(R.id.inputConfirmNewPassword));
         viewModel.getStep().observe(getViewLifecycleOwner(), step -> {
             boolean enterCode = step == ForgotPasswordViewModel.Step.ENTER_CODE;
             layoutStepEmail.setVisibility(enterCode ? View.GONE : View.VISIBLE);
@@ -108,7 +113,7 @@ public class ForgotPasswordFragment extends Fragment {
             setBusy(loading);
             buttonSendCode.setText(loading ? "" : sendCodeLabel); //đang gửi: chữ nhường chỗ cho vòng xoay
             progressSendCode.setVisibility(loading ? View.VISIBLE : View.GONE);
-            showError(state instanceof UiState.Error ? ((UiState.Error<Void>) state).message : null);
+            errors.render(state, viewModel.getErrorField());
 
             if (state instanceof UiState.Success) {
                 startResendCountdown(); //gửi mã hoặc gửi lại mã thành công: bắt đầu khoá 60 giây
@@ -120,7 +125,7 @@ public class ForgotPasswordFragment extends Fragment {
             setBusy(loading);
             buttonResetPassword.setText(loading ? "" : resetLabel);
             progressResetPassword.setVisibility(loading ? View.VISIBLE : View.GONE);
-            showError(state instanceof UiState.Error ? ((UiState.Error<Void>) state).message : null);
+            errors.render(state, viewModel.getErrorField());
 
             if (state instanceof UiState.Success) {
                 SnackbarHelper.showSuccess(this, "Đã đặt lại mật khẩu, vui lòng đăng nhập");
@@ -189,10 +194,7 @@ public class ForgotPasswordFragment extends Fragment {
     }
 
     //Thông báo lỗi dùng chung cho cả hai bước; message = null thì ẩn
-    private void showError(@Nullable String message) {
-        textRecoveryError.setVisibility(message != null ? View.VISIBLE : View.GONE);
-        textRecoveryError.setText(message);
-    }
+
 
     //Về màn Đăng nhập và bỏ màn Quên mật khẩu khỏi back stack (cùng kết quả với action_forgotPassword_to_login ở DP_02 mục 1.6)
     private void navigateToLogin() {

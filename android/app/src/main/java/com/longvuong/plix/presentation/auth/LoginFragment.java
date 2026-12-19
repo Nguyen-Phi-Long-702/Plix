@@ -58,17 +58,18 @@ public class LoginFragment extends Fragment {
         textForgotPassword.setOnClickListener(v ->
                 Navigation.findNavController(view).navigate(R.id.action_login_to_forgotPassword));
 
+        AuthErrors errors = new AuthErrors(textError, viewModel::clearError);
+        errors.bind(AuthField.EMAIL, view.findViewById(R.id.inputEmail));
+        errors.bind(AuthField.PASSWORD, view.findViewById(R.id.inputPassword));
         viewModel.getAuthState().observe(getViewLifecycleOwner(), state -> {
             boolean loading = state instanceof UiState.Loading;
+            editEmail.setEnabled(!loading);
+            editPassword.setEnabled(!loading);
             buttonLogin.setEnabled(!loading);
             buttonLogin.setText(loading ? "" : loginLabel); //đang xử lý: nút bị vô hiệu, chữ nhường chỗ cho vòng xoay
             progressLogin.setVisibility(loading ? View.VISIBLE : View.GONE);
 
-            boolean hasError = state instanceof UiState.Error;
-            textError.setVisibility(hasError ? View.VISIBLE : View.GONE);
-            if (hasError) {
-                textError.setText(((UiState.Error<Void>) state).message);
-            }
+            errors.render(state, viewModel.getErrorField());
 
             if (state instanceof UiState.Success) {
                 Navigation.findNavController(view).navigate(

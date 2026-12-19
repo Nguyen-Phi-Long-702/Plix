@@ -58,6 +58,7 @@
             android:textAppearance="@style/TextAppearance.Plix.Label" />
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/inputEmail"
             style="@style/Widget.Plix.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -82,6 +83,7 @@
             android:textAppearance="@style/TextAppearance.Plix.Label" />
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/inputPassword"
             style="@style/Widget.Plix.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -24,6 +24,19 @@ public class AuthViewModel extends ViewModel {
     private final FormValidator formValidator;
     private final MutableLiveData<UiState<Void>> authState = new MutableLiveData<>();
 
+    private AuthField errorField;
+
+    AuthField getErrorField() {
+        return errorField;
+    }
+
+    void clearError() {
+        if (authState.getValue() instanceof UiState.Error) {
+            errorField = null;
+            authState.setValue(new UiState.Empty<>());
+        }
+    }
+
     @Inject
     public AuthViewModel(AuthManager authManager, SyncRepository syncRepository, FormValidator formValidator) {
         this.authManager = authManager;
@@ -39,6 +52,7 @@ public class AuthViewModel extends ViewModel {
         if (!validateRequired(email, password)) {
             return;
         }
+        errorField = null;
         authState.setValue(new UiState.Loading<>());
         authManager.login(email, password, new AuthManager.AuthCallback() {
             @Override
@@ -59,9 +73,11 @@ public class AuthViewModel extends ViewModel {
             return;
         }
         if (!password.equals(confirmPassword)) {
+            errorField = AuthField.CONFIRM;
             authState.setValue(new UiState.Error<>(PASSWORD_MISMATCH_MESSAGE));
             return;
         }
+        errorField = null;
         authState.setValue(new UiState.Loading<>());
         authManager.register(email, password, new AuthManager.AuthCallback() {
             @Override
@@ -80,11 +96,13 @@ public class AuthViewModel extends ViewModel {
     private boolean validateRequired(String email, String password) {
         Result<Void> emailResult = formValidator.validateAuthEmail(email);
         if (emailResult instanceof Result.Error) {
+            errorField = AuthField.EMAIL;
             authState.setValue(new UiState.Error<>(((Result.Error<Void>) emailResult).message));
             return false;
         }
         Result<Void> passwordResult = formValidator.validateAuthPassword(password);
         if (passwordResult instanceof Result.Error) {
+            errorField = AuthField.PASSWORD;
             authState.setValue(new UiState.Error<>(((Result.Error<Void>) passwordResult).message));
             return false;
         }

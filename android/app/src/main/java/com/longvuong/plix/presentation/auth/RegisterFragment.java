@@ -57,17 +57,20 @@ public class RegisterFragment extends Fragment {
         textGoLogin.setOnClickListener(v ->
                 Navigation.findNavController(view).navigate(R.id.action_register_to_login));
 
+        AuthErrors errors = new AuthErrors(textError, viewModel::clearError);
+        errors.bind(AuthField.EMAIL, view.findViewById(R.id.inputEmail));
+        errors.bind(AuthField.PASSWORD, view.findViewById(R.id.inputPassword));
+        errors.bind(AuthField.CONFIRM, view.findViewById(R.id.inputConfirmPassword));
         viewModel.getAuthState().observe(getViewLifecycleOwner(), state -> {
             boolean loading = state instanceof UiState.Loading;
+            editEmail.setEnabled(!loading);
+            editPassword.setEnabled(!loading);
+            editConfirmPassword.setEnabled(!loading);
             buttonRegister.setEnabled(!loading);
             buttonRegister.setText(loading ? "" : registerLabel); //đang xử lý: nút bị vô hiệu, chữ nhường chỗ cho vòng xoay
             progressRegister.setVisibility(loading ? View.VISIBLE : View.GONE);
 
-            boolean hasError = state instanceof UiState.Error;
-            textError.setVisibility(hasError ? View.VISIBLE : View.GONE);
-            if (hasError) {
-                textError.setText(((UiState.Error<Void>) state).message);
-            }
+            errors.render(state, viewModel.getErrorField());
 
             if (state instanceof UiState.Success) {
                 Navigation.findNavController(view).navigate(

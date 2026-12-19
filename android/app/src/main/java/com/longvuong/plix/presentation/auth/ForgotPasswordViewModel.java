@@ -36,6 +36,22 @@ public class ForgotPasswordViewModel extends ViewModel {
     //null = chưa đặt lại lần nào; Loading = đang đặt lại; Success = đã đặt lại mật khẩu (chưa đăng nhập); Error = thông báo lỗi tiếng Việt
     private final MutableLiveData<UiState<Void>> resetState = new MutableLiveData<>();
 
+    private AuthField errorField;
+
+    AuthField getErrorField() {
+        return errorField;
+    }
+
+    void clearError() {
+        errorField = null;
+        if (requestCodeState.getValue() instanceof UiState.Error) {
+            requestCodeState.setValue(new UiState.Empty<>());
+        }
+        if (resetState.getValue() instanceof UiState.Error) {
+            resetState.setValue(new UiState.Empty<>());
+        }
+    }
+
     @Inject
     public ForgotPasswordViewModel(SavedStateHandle savedStateHandle, AuthManager authManager, FormValidator formValidator) {
         this.savedStateHandle = savedStateHandle;
@@ -83,10 +99,12 @@ public class ForgotPasswordViewModel extends ViewModel {
     public void requestCode(String email) {
         Result<Void> validation = formValidator.validateRecoveryEmail(email);
         if (validation instanceof Result.Error) {
+            errorField = AuthField.EMAIL;
             requestCodeState.setValue(new UiState.Error<>(((Result.Error<Void>) validation).message));
             return;
         }
         String trimmedEmail = email.trim();
+        errorField = null;
         requestCodeState.setValue(new UiState.Loading<>());
         authManager.requestPasswordRecovery(trimmedEmail, new AuthManager.ActionCallback() {
             @Override
@@ -110,14 +128,17 @@ public class ForgotPasswordViewModel extends ViewModel {
     public void resetPassword(String code, String newPassword, String confirm) {
         Result<Void> codeValidation = formValidator.validateRecoveryCode(code);
         if (codeValidation instanceof Result.Error) {
+            errorField = AuthField.CODE;
             resetState.setValue(new UiState.Error<>(((Result.Error<Void>) codeValidation).message));
             return;
         }
         Result<Void> passwordValidation = formValidator.validateNewPassword(newPassword, confirm);
         if (passwordValidation instanceof Result.Error) {
+            errorField = newPassword == null || newPassword.isEmpty() ? AuthField.PASSWORD : AuthField.CONFIRM;
             resetState.setValue(new UiState.Error<>(((Result.Error<Void>) passwordValidation).message));
             return;
         }
+        errorField = null;
         resetState.setValue(new UiState.Loading<>());
         authManager.resetPasswordWithCode(getEmail(), code.trim(), newPassword, new AuthManager.ActionCallback() {
             @Override
