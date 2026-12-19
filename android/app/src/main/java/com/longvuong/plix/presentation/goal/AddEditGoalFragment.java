@@ -14,6 +14,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -54,6 +55,8 @@ public class AddEditGoalFragment extends Fragment {
     private AmountTextWatcher targetAmountWatcher;
     private AmountTextWatcher currentAmountWatcher;
     private boolean formPopulated = false;
+    private boolean suppressNameValidation = false; //true khi đang điền sẵn tên từ ViewModel: chưa phải người dùng gõ nên không báo lỗi
+    private TextView textLockedHint;
 
     @Nullable
     @Override
@@ -93,6 +96,7 @@ public class AddEditGoalFragment extends Fragment {
         inputLayoutCurrentAmount = view.findViewById(R.id.inputLayoutCurrentAmount);
         editCurrentAmount = view.findViewById(R.id.editCurrentAmount);
         textGoalInfo = view.findViewById(R.id.textGoalInfo);
+        textLockedHint = view.findViewById(R.id.textLockedHint);
         buttonSave = view.findViewById(R.id.buttonSave);
     }
 
@@ -108,6 +112,9 @@ public class AddEditGoalFragment extends Fragment {
 
             @Override
             public void afterTextChanged(Editable s) {
+                if (suppressNameValidation) {
+                    return; //chỉ báo lỗi sau khi người dùng thật sự gõ (MT01)
+                }
                 viewModel.setName(s.toString());
                 Result<Void> validation = viewModel.validateNameField(s.toString());
                 inputLayoutName.setError(validation instanceof Result.Error ? ((Result.Error<Void>) validation).message : null);
@@ -216,11 +223,18 @@ public class AddEditGoalFragment extends Fragment {
         }
         formPopulated = true;
 
+        suppressNameValidation = true;
         editName.setText(viewModel.getName());
+        suppressNameValidation = false;
         targetAmountWatcher.setAmount(viewModel.getTargetAmount());
         editDeadline.setText(formatDate(viewModel.getDeadline()));
 
         if (viewModel.isEditMode()) {
+            textLockedHint.setVisibility(View.VISIBLE);
+            int lockedColor = ContextCompat.getColor(requireContext(), R.color.text_secondary);
+            editName.setTextColor(lockedColor); //trình bày như giá trị chỉ đọc
+            editTargetAmount.setTextColor(lockedColor);
+            editDeadline.setTextColor(lockedColor);
             editName.setEnabled(false);
             editTargetAmount.setEnabled(false);
             editDeadline.setEnabled(false);
