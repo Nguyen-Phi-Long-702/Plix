@@ -1,0 +1,5 @@
+<resources>
+    <!-- Một số máy Android 10 giữ biểu tượng trắng dù đã bật windowLightStatusBar.
+         Nền này đủ tương phản với cả hai màu biểu tượng. -->
+    <color name="status_bar">#228A79</color>
+</resources>

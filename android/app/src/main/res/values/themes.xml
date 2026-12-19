@@ -22,7 +22,7 @@
         <item name="android:textColorHint">@color/text_tertiary</item>
 
         <!-- Thanh trạng thái sáng, không cho hệ thống tự đảo màu -->
-        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:statusBarColor">@color/status_bar</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
 
@@ -43,6 +43,8 @@
     </style>
     <!-- Theme chỉ áp cho MainActivity lúc khởi động; hết splash hệ thống tự chuyển sang Theme.Plix -->
     <style name="Theme.Plix.Starting" parent="Theme.SplashScreen">
+        <item name="android:statusBarColor">@color/status_bar</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="windowSplashScreenBackground">@color/primary</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.Plix</item>

@@ -22,6 +22,7 @@
     <color name="primary_tint">#E5F8F5</color>
     <color name="background">#F4F7F5</color>
     <color name="surface">#FFFFFF</color>
+    <color name="status_bar">@color/surface</color>
     <color name="surface_alt">#ECF1EE</color>
     <color name="border">#DEE6E1</color>
     <color name="border_strong">#C7D2CB</color>
