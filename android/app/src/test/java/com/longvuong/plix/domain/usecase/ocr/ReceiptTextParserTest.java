@@ -293,6 +293,39 @@ public class ReceiptTextParserTest {
         assertEquals(Long.valueOf(90_000L), result.totalAmount);
     }
 
+    @Test
+    public void spacedGroupsOnTotalLineOrFollowingLineAreOneAmount() {
+        ReceiptParseResult receipt = parse("99 000", "Tiền chiết khấu", "29 700",
+                "Tíên Thanh Toán :", "69 300", "Khách đưa", "99 000");
+        assertEquals(Long.valueOf(69_300), receipt.totalAmount);
+        assertEquals(TotalSource.KEYWORD, receipt.totalSource);
+        assertEquals(Long.valueOf(69_300), parse("Tổng tiền 69 300 đ").totalAmount);
+        assertEquals(Long.valueOf(32_757_000), parse("TONG CỘNG: UND32,757, 000").totalAmount);
+        assertEquals(Long.valueOf(1_234_567), parse("Tổng cộng: 1\u00a0234\u202f567 VND").totalAmount);
+        assertEquals(Long.valueOf(32_757_000), parse("Tổng cộng", "VND32,757,000").totalAmount);
+    }
+
+    @Test
+    public void spacedNumbersWithoutReliableContextAreNotJoined() {
+        assertNull(parse("ĐT 090 123 456").totalAmount);
+        assertNull(parse("Tổng cộng", "090 123 456").totalAmount);
+        assertNull(parse("Tổng cộng", "69 30").totalAmount);
+        assertNull(parse("Tổng cộng", "2023 06 28 18:15").totalAmount);
+        assertEquals(Long.valueOf(350_000), parse("1 350.000").totalAmount);
+    }
+
+    @Test
+    public void damagedTotalDoesNotFallBackToAnUnrelatedPrice() {
+        for (String line : Arrays.asList("TONG CÔNG: UND32,75?,000", "TỔNG CỘNG 32,7?7,000")) {
+            ReceiptParseResult result = parse("99.000 VND", line);
+            assertNull(result.totalAmount);
+            assertEquals(TotalSource.NONE, result.totalSource);
+        }
+        assertNull(parse("99.000 VND", "Tổng cộng", "32,75?,000").totalAmount);
+        assertEquals(Long.valueOf(32_757_000),
+                parse("99.000 VND", "TONG CÔNG: VND32,757,000").totalAmount);
+    }
+
     //OCR01
     @Test
     public void parse_paymentCodeLine_isNotTreatedAsTotal() {

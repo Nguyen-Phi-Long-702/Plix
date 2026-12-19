@@ -42,6 +42,13 @@ public class ReceiptTextParser {
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
+    // Dấu cách giữa nhóm nghìn chỉ có nghĩa khi ở dòng tổng hoặc ngay sau nhãn tổng.
+    private static final Pattern SPACED_MONEY = Pattern.compile(
+            "(?<![\\d.,])([1-9]\\d{0,2}(?: \\d{3})+)(?: *(?:vnd|d|dong))?$");
+    private static final Pattern CURRENCY_PREFIX = Pattern.compile("^vnd\\s*");
+    private static final Pattern GROUP_SPACING = Pattern.compile("(?<=\\d)([.,]) +(?=\\d{3}(?!\\d))");
+    private static final Pattern DAMAGED_MONEY = Pattern.compile("[\\d?\\uFFFD]+(?:[., ]+[\\d?\\uFFFD]+)*");
+
     //dd/MM/yyyy, dd-MM-yyyy, dd.MM.yyyy, dd/MM/yy; chạy trên dòng đã chuẩn hoá
     private static final Pattern DATE_PATTERN = Pattern.compile(
             "(?<!\\d)(\\d{1,2})[/.\\-](\\d{1,2})[/.\\-](\\d{4}|\\d{2})(?!\\d)");
@@ -67,6 +74,11 @@ public class ReceiptTextParser {
             normalized.add(normalize(line));
         }
 
+        // Không thay tổng bị khuyết chữ số bằng giá hàng hoặc số tiền ở nền ảnh.
+        if (damagedTotal(normalized) != null) {
+            return new ReceiptParseResult(null, TotalSource.NONE, findDate(normalized, today),
+                    findStoreName(lines, normalized), false);
+        }
         Long total = findKeywordTotal(normalized);
         TotalSource source = TotalSource.KEYWORD;
         if (total == null) {
@@ -79,7 +91,7 @@ public class ReceiptTextParser {
 
     //NFD, bỏ dấu, đ thành d, chữ thường, gộp khoảng trắng. Ví dụ 'TỔNG CỘNG' và 'TONG CÔNG' đều thành 'tong cong'
     private static String normalize(String line) {
-        String decomposed = Normalizer.normalize(line, Normalizer.Form.NFD);
+        String decomposed = Normalizer.normalize(line.replace('\u00a0', ' ').replace('\u202f', ' '), Normalizer.Form.NFD);
         String withoutMarks = MARKS.matcher(decomposed).replaceAll("");
         String withoutD = withoutMarks.replace('đ', 'd').replace('Đ', 'D'); //đ không tách dấu được bằng NFD
         return WHITESPACE.matcher(withoutD.toLowerCase(Locale.ROOT)).replaceAll(" ").trim();
@@ -96,6 +108,27 @@ public class ReceiptTextParser {
 
     private static boolean hasTotalKeyword(String line) {
         return containsAny(line, TOTAL_KEYWORDS_P1) || containsAny(line, TOTAL_KEYWORDS_P2);
+    }
+
+    // Giữ vị trí dấu hỏi để đối chiếu với kết quả đọc lại, không tự đoán chữ số.
+    private static String damagedTotal(List<String> normalized) {
+        for (int i = 0; i < normalized.size(); i++) {
+            String line = normalized.get(i);
+            if (line.indexOf('?') < 0 && line.indexOf('\uFFFD') < 0) {
+                continue;
+            }
+            if (!hasTotalKeyword(line) && (i == 0 || !hasTotalKeyword(normalized.get(i - 1)))) {
+                continue;
+            }
+            Matcher matcher = DAMAGED_MONEY.matcher(line);
+            while (matcher.find()) {
+                String token = matcher.group().replace('\uFFFD', '?').replaceAll("[., ]", "");
+                if (token.length() >= MIN_BARE_DIGITS && token.contains("?")) {
+                    return token;
+                }
+            }
+        }
+        return null;
     }
 
     //Tổng tiền theo từ khoá: thử mức ưu tiên 1 trước, không ra mới thử mức 2
@@ -121,7 +154,7 @@ public class ReceiptTextParser {
             if (linePriority != priority) {
                 continue;
             }
-            List<Long> sameLine = extractAmounts(line, true);
+            List<Long> sameLine = extractAmounts(joinSpacedTotal(line), true);
             if (!sameLine.isEmpty()) {
                 return sameLine.get(sameLine.size() - 1); //token tiền cuối cùng trên dòng
             }
@@ -185,7 +218,8 @@ public class ReceiptTextParser {
     //Dòng kế tiếp chỉ được nhận khi cả dòng là một token tiền. Số trần (vd "167000") được nhận nếu không giống mã:
     //không bắt đầu bằng 0 (số điện thoại) và không quá MAX_NEXT_LINE_BARE_DIGITS chữ số
     private Long amountOfWholeLine(String line) {
-        Matcher matcher = MONEY_TOKEN.matcher(prepare(line).trim());
+        String amount = CURRENCY_PREFIX.matcher(prepare(line).trim()).replaceFirst("");
+        Matcher matcher = MONEY_TOKEN.matcher(joinSpacedTotal(amount));
         if (!matcher.matches()) {
             return null;
         }
@@ -197,11 +231,20 @@ public class ReceiptTextParser {
         return toAmount(matcher, true);
     }
 
+    private static String joinSpacedTotal(String line) {
+        Matcher match = SPACED_MONEY.matcher(line);
+        if (!match.find()) {
+            return line;
+        }
+        return line.substring(0, match.start()) + match.group().replace(" ", "");
+    }
+
     //Bỏ ngày khỏi dòng trước khi tìm số tiền để '2026' hay '11.202' trong ngày không bị hiểu là tiền,
     //rồi bỏ phần thập phân ",00" để "167.000,00" còn "167.000"
     private static String prepare(String line) {
         String withoutDates = DATE_PATTERN.matcher(line).replaceAll(" ");
-        return ZERO_DECIMALS.matcher(withoutDates).replaceAll("");
+        String grouped = GROUP_SPACING.matcher(withoutDates).replaceAll("$1");
+        return ZERO_DECIMALS.matcher(grouped).replaceAll("");
     }
 
     private Long toAmount(Matcher matcher, boolean allowBare) {
