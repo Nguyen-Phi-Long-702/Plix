@@ -141,7 +141,7 @@
                                 android:layout_height="@dimen/home_month_icon_size"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_arrow_up"
-                                android:tint="@color/income_on_dark" />
+                                app:tint="@color/income_on_dark" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -183,7 +183,7 @@
                                 android:layout_height="@dimen/home_month_icon_size"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_arrow_down"
-                                android:tint="@color/expense_on_dark" />
+                                app:tint="@color/expense_on_dark" />
 
                             <TextView
                                 android:layout_width="wrap_content"

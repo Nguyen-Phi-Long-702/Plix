@@ -71,7 +71,7 @@
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_sparkle"
-                            android:tint="@color/primary_dark" />
+                            app:tint="@color/primary_dark" />
                     </FrameLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -116,7 +116,7 @@
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_plus"
-                            android:tint="@color/primary_dark" />
+                            app:tint="@color/primary_dark" />
                     </FrameLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -160,7 +160,7 @@
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_camera"
-                            android:tint="@color/primary_dark" />
+                            app:tint="@color/primary_dark" />
                     </FrameLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
