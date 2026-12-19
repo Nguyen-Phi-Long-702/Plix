@@ -121,6 +121,9 @@ public class SuggestedTransactionAdapter extends RecyclerView.Adapter<SuggestedT
             chipEnterAmount.setVisibility(needsAmount ? View.VISIBLE : View.GONE);
             chipEnterAmount.setOnClickListener(v -> actionListener.onEditSuggestion(item));
             buttonEdit.setVisibility(needsAmount ? View.GONE : View.VISIBLE);
+            String suggestionLabel = (item.title + " " + item.amountText).trim(); //dòng thiếu số tiền có amountText rỗng
+            buttonEdit.setContentDescription("Sửa giao dịch đề xuất " + suggestionLabel);
+            checkSelected.setContentDescription("Chọn giao dịch " + suggestionLabel + " để lưu");
             buttonEdit.setOnClickListener(v -> actionListener.onEditSuggestion(item));
 
             //Gỡ listener cũ trước khi đặt trạng thái tick, tránh việc setChecked của dòng được tái sử dụng lại gọi ngược về ViewModel

@@ -117,6 +117,7 @@ public class GoalAdapter extends RecyclerView.Adapter<GoalAdapter.GoalViewHolder
             }
 
             itemView.setOnClickListener(v -> actionListener.onGoalClick(goal));
+            buttonDeleteGoal.setContentDescription("Xoá mục tiêu " + goal.name);
             buttonDeleteGoal.setOnClickListener(v -> actionListener.onDeleteGoal(goal));
         }
 

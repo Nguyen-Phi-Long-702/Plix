@@ -143,6 +143,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
                 textProjection.setVisibility(View.GONE);
             }
             itemView.setOnClickListener(v -> actionListener.onBudgetClick(budget));
+            buttonDeleteBudget.setContentDescription("Xoá ngân sách " + name);
             buttonDeleteBudget.setOnClickListener(v -> actionListener.onDeleteBudget(budget, name));
         }
 

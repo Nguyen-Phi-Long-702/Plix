@@ -128,6 +128,8 @@ public class CategoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             int visibility = isOwnedByCurrentUser ? View.VISIBLE : View.GONE;
             buttonEdit.setVisibility(visibility);
             buttonDelete.setVisibility(visibility);
+            buttonEdit.setContentDescription("Sửa danh mục " + category.name);
+            buttonDelete.setContentDescription("Xoá danh mục " + category.name);
             buttonEdit.setOnClickListener(v -> actionListener.onEditCategory(category));
             buttonDelete.setOnClickListener(v -> actionListener.onDeleteCategory(category));
 

@@ -145,6 +145,7 @@ public class TransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             viewDivider.setVisibility(showDivider ? View.VISIBLE : View.GONE);
 
             itemView.setOnClickListener(v -> actionListener.onEditTransaction(transaction));
+            buttonDelete.setContentDescription("Xoá giao dịch " + categoryLabel(transaction, categoryNamesById) + " " + formatCurrency(transaction.amount));
             buttonDelete.setOnClickListener(v -> actionListener.onDeleteTransaction(transaction));
         }
 
