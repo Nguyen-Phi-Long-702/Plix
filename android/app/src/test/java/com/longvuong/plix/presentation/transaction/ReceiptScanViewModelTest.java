@@ -80,6 +80,17 @@ public class ReceiptScanViewModelTest {
         assertEquals(Collections.singletonList(FakeReceiptRepository.DEFAULT_TOKEN), fakeReceiptRepository.deletedTokens);
     }
 
+    @Test
+    public void recoveredAmountStillRequiresConfirmation() {
+        fakeReceiptRepository.recognizeResult = new Result.Success<>(Arrays.asList(
+                "TỔNG CỘNG: 32,75?,000", "", "TỔNG CỘNG: 32,757,000"));
+        viewModel.onCaptureRequested();
+        viewModel.onImageCaptured(FakeReceiptRepository.DEFAULT_TOKEN, FakeReceiptRepository.DEFAULT_URI);
+        ReceiptPrefill prefill = ((UiState.Success<ReceiptPrefill>) viewModel.getScanState().getValue()).data;
+        assertEquals(32_757_000L, prefill.getAmount());
+        assertTrue(prefill.isLowConfidence());
+    }
+
     /**
      * TN2-U21
      * OCR không đọc được số tiền (['CUA HANG ABC']): state = Error('Không đọc được số tiền trên hoá đơn') kèm canEnterManually = true; ảnh tạm bị xoá.

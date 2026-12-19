@@ -75,12 +75,17 @@ public class ReceiptTextParser {
         }
 
         // Không thay tổng bị khuyết chữ số bằng giá hàng hoặc số tiền ở nền ảnh.
-        if (damagedTotal(normalized) != null) {
-            return new ReceiptParseResult(null, TotalSource.NONE, findDate(normalized, today),
-                    findStoreName(lines, normalized), false);
-        }
+        int damaged = damagedTotalLine(normalized);
         Long total = findKeywordTotal(normalized);
         TotalSource source = TotalSource.KEYWORD;
+        if (damaged >= 0) {
+            // Chỉ tin dòng tổng đọc lại khi khớp toàn bộ chữ số đã nhìn rõ ở lượt đầu.
+            if (total == null || !agreesWithMask(damageMask(normalized.get(damaged)), total)) {
+                return new ReceiptParseResult(null, TotalSource.NONE, findDate(normalized, today),
+                        findStoreName(lines, normalized), false);
+            }
+            source = TotalSource.RECHECKED;
+        }
         if (total == null) {
             total = findFallbackMax(normalized);
             source = total != null ? TotalSource.FALLBACK_MAX : TotalSource.NONE;
@@ -111,24 +116,46 @@ public class ReceiptTextParser {
     }
 
     // Giữ vị trí dấu hỏi để đối chiếu với kết quả đọc lại, không tự đoán chữ số.
-    private static String damagedTotal(List<String> normalized) {
-        for (int i = 0; i < normalized.size(); i++) {
-            String line = normalized.get(i);
+    public static int damagedTotalLine(List<String> lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
             if (line.indexOf('?') < 0 && line.indexOf('\uFFFD') < 0) {
                 continue;
             }
-            if (!hasTotalKeyword(line) && (i == 0 || !hasTotalKeyword(normalized.get(i - 1)))) {
-                continue;
+            if ((isTotalLabel(line) || (i > 0 && isTotalLabel(lines.get(i - 1)))) && damageMask(line) != null) {
+                return i;
             }
-            Matcher matcher = DAMAGED_MONEY.matcher(line);
-            while (matcher.find()) {
-                String token = matcher.group().replace('\uFFFD', '?').replaceAll("[., ]", "");
-                if (token.length() >= MIN_BARE_DIGITS && token.contains("?")) {
-                    return token;
-                }
+        }
+        return -1;
+    }
+
+    private static boolean isTotalLabel(String line) {
+        String normalized = normalize(line);
+        return hasTotalKeyword(normalized) && !containsAny(normalized, EXCLUDED_KEYWORDS);
+    }
+
+    private static String damageMask(String line) {
+        Matcher matcher = DAMAGED_MONEY.matcher(normalize(line));
+        while (matcher.find()) {
+            String token = matcher.group().replace('\uFFFD', '?').replaceAll("[., ]", "");
+            if (token.length() >= MIN_BARE_DIGITS && token.contains("?")) {
+                return token;
             }
         }
         return null;
+    }
+
+    private static boolean agreesWithMask(String mask, long total) {
+        String digits = Long.toString(total);
+        if (digits.length() != mask.length() || mask.indexOf('?') != mask.lastIndexOf('?')) {
+            return false;
+        }
+        for (int i = 0; i < digits.length(); i++) {
+            if (mask.charAt(i) != '?' && mask.charAt(i) != digits.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     //Tổng tiền theo từ khoá: thử mức ưu tiên 1 trước, không ra mới thử mức 2
@@ -151,7 +178,7 @@ public class ReceiptTextParser {
                 continue;
             }
             int linePriority = containsAny(line, TOTAL_KEYWORDS_P1) ? 1 : (containsAny(line, TOTAL_KEYWORDS_P2) ? 2 : 0);
-            if (linePriority != priority) {
+            if (linePriority != priority || damageMask(line) != null) {
                 continue;
             }
             List<Long> sameLine = extractAmounts(joinSpacedTotal(line), true);

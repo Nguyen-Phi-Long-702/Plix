@@ -123,8 +123,9 @@ public class ReceiptScanViewModel extends ViewModel {
         boolean dateEstimated = parsed.date == null; //không có ngày hợp lệ: điền hôm nay nhưng phải báo cho người dùng kiểm tra (OCR06)
         LocalDate date = dateEstimated ? today : parsed.date;
         long occurredAt = date.atStartOfDay(zone).toInstant().toEpochMilli();
-        boolean amountUncertain = parsed.totalSource == ReceiptParseResult.TotalSource.FALLBACK_MAX
-                || parsed.hasLargerAmount; //OCR07: không có dòng tổng, hoặc còn số lớn hơn số đã chọn
+        // Vẫn yêu cầu đối chiếu nếu cần quét lại, dùng giá dự phòng hoặc có số lớn hơn.
+        boolean amountUncertain = parsed.totalSource != ReceiptParseResult.TotalSource.KEYWORD
+                || parsed.hasLargerAmount;
         thumbnail = null;
         scanState.setValue(new UiState.Success<>(new ReceiptPrefill(
                 parsed.totalAmount, TYPE_EXPENSE, occurredAt, parsed.storeName, amountUncertain, dateEstimated)));

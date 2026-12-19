@@ -326,6 +326,18 @@ public class ReceiptTextParserTest {
                 parse("99.000 VND", "TONG CÔNG: VND32,757,000").totalAmount);
     }
 
+    @Test
+    public void secondReadingMustMatchAllVisibleDigitsOnTotalLine() {
+        String first = "TONG CÔNG: UND32,75?,000";
+        ReceiptParseResult result = parse("99.000 VND", first, "", "TỔNG CỘNG: VND32,757, 000");
+        assertEquals(Long.valueOf(32_757_000), result.totalAmount);
+        assertEquals(TotalSource.RECHECKED, result.totalSource);
+        assertNull(parse(first, "TỔNG CỘNG: 32.657.000").totalAmount);
+        assertNull(parse(first, "TỔNG CỘNG: 32.757").totalAmount);
+        assertNull(parse(first, "Hàng 32.757.000").totalAmount);
+        assertNull(parse("Tổng cộng: 32,7??,000", "TỔNG CỘNG: 32.757.000").totalAmount);
+    }
+
     //OCR01
     @Test
     public void parse_paymentCodeLine_isNotTreatedAsTotal() {

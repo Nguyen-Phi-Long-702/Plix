@@ -6,6 +6,7 @@ import java.time.LocalDate;
 public class ReceiptParseResult {
     public enum TotalSource {
         KEYWORD,      //tổng tiền lấy từ dòng có từ khoá tổng
+        RECHECKED,    //tổng được đối chiếu sau khi đọc lại, vẫn cần người dùng xác nhận
         FALLBACK_MAX, //không có từ khoá tổng, lấy số tiền lớn nhất trên hoá đơn (chưa chắc chắn)
         NONE          //không đọc được số tiền nào
     }
