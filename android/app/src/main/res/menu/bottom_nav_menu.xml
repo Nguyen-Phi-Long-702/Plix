@@ -9,7 +9,7 @@
     <item
         android:id="@+id/budgetGoalGraph"
         android:icon="@drawable/ic_wallet"
-        android:title="Ngân sách" />
+        android:title="Kế hoạch" />
 
     <item
         android:id="@+id/analyticsGraph"
