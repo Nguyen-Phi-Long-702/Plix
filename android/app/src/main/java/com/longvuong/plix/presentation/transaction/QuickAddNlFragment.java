@@ -2,6 +2,8 @@ package com.longvuong.plix.presentation.transaction;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -112,6 +114,20 @@ public class QuickAddNlFragment extends Fragment {
             String text = editQuickText.getText() != null ? editQuickText.getText().toString() : "";
             viewModel.submit(text);
         });
+        editQuickText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                viewModel.onInputChanged(s.toString());
+            }
+        });
     }
 
     private void setupRecyclerView() {
@@ -161,6 +177,9 @@ public class QuickAddNlFragment extends Fragment {
 
     private void renderParseState(UiState<SuggestionListUiModel> state) {
         parsing = state instanceof UiState.Loading;
+        if (!(state instanceof UiState.Success)) {
+            canSave = false; //không còn danh sách kết quả thì không có gì để lưu
+        }
         boolean aiBusy = Boolean.TRUE.equals(viewModel.getAiBusy().getValue());
         textError.setVisibility(state instanceof UiState.Error && !aiBusy ? View.VISIBLE : View.GONE);
         textEmptyResult.setVisibility(state instanceof UiState.Empty ? View.VISIBLE : View.GONE);

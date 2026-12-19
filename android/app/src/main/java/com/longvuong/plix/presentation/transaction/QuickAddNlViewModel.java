@@ -57,6 +57,8 @@ public class QuickAddNlViewModel extends ViewModel {
     //true = lần phân tích gần nhất báo "AI đang bận" (dịch vụ dự phòng Gemini lỗi/hết hạn mức) -> UI hiện thông báo kèm lối nhập tay
     private final MutableLiveData<Boolean> aiBusy = new MutableLiveData<>(false);
     private final List<SuggestionDraft> drafts = new ArrayList<>();
+    //Câu (đã cắt khoảng trắng hai đầu) mà kết quả hiện tại được phân tích ra. Chữ trong ô khác câu này -> kết quả đã cũ
+    private String lastSubmittedText = "";
 
     //true = đang mất mạng -> màn hình hiện khối "Cần có kết nối mạng" thay cho nội dung. Chỉ true khi bộ theo dõi mạng báo đúng false (chưa có thông tin thì coi như còn mạng, giống kiểm tra trong submit)
     private final LiveData<Boolean> offline;
@@ -105,6 +107,7 @@ public class QuickAddNlViewModel extends ViewModel {
             return; //đang phân tích hoặc đang lưu, bỏ qua lần bấm thứ hai
         }
         aiBusy.setValue(false); //bắt đầu lần phân tích mới -> gỡ thông báo "AI đang bận" của lần trước
+        lastSubmittedText = "";
         if (!Boolean.TRUE.equals(aiRepository.observeQuickAddEnabled().getValue())) {
             parseState.setValue(new UiState.Error<>(QUICK_ADD_DISABLED_MESSAGE)); //đã tắt trong Cài đặt -> không gọi NL/Gemini
             return;
@@ -118,11 +121,28 @@ public class QuickAddNlViewModel extends ViewModel {
             parseState.setValue(new UiState.Error<>(EMPTY_TEXT_MESSAGE));
             return;
         }
+        lastSubmittedText = trimmed;
         saveState.setValue(null); //câu mới -> xoá kết quả lưu cũ (nếu lần lưu trước bị lỗi)
         drafts.clear();
         parseState.setValue(new UiState.Loading<>());
         boolean allowGemini = Boolean.TRUE.equals(aiRepository.observeGeminiFallbackEnabled().getValue());
         aiRepository.parseNl(trimmed, allowGemini, this::onParseResult);
+    }
+
+    //Người dùng sửa chữ trong ô nhập. Chữ khác câu đã phân tích -> bỏ kết quả cũ, buộc phân tích lại (NL05).
+    //Chữ trùng câu đã phân tích (ví dụ hệ thống khôi phục lại ô sau khi xoay màn hình) thì giữ nguyên kết quả
+    public void onInputChanged(String text) {
+        if (isBusy() || parseState.getValue() == null) {
+            return;
+        }
+        if (text.trim().equals(lastSubmittedText)) {
+            return;
+        }
+        drafts.clear();
+        lastSubmittedText = "";
+        aiBusy.setValue(false);
+        saveState.setValue(null);
+        parseState.setValue(null);
     }
 
     //Tick/bỏ tick một dòng. Dòng chưa có danh mục thì không cho tick (phải sửa và chọn danh mục trước)

@@ -601,4 +601,33 @@ public class QuickAddNlViewModelTest {
             viewModel.getOffline().removeObserver(observer);
         }
     }
+
+    @Test
+    public void onInputChanged_afterSuccess_differentText_clearsResultAndNothingIsSaved() {
+        submitAndGetList(twoItemsResult());
+
+        viewModel.onInputChanged("phở 60k, grab 35k");
+        viewModel.saveSelected();
+
+        assertNull(viewModel.getParseState().getValue());
+        assertEquals(0, fakeTransactionRepository.insertedEntities.size());
+    }
+
+    @Test
+    public void onInputChanged_sameTextAsSubmitted_keepsResult() {
+        submitAndGetList(twoItemsResult()); //câu đã gửi là "phở 50k, grab 35k"
+
+        viewModel.onInputChanged("  phở 50k, grab 35k ");
+
+        assertTrue(viewModel.getParseState().getValue() instanceof UiState.Success);
+    }
+
+    @Test
+    public void onInputChanged_whileParsing_isIgnored() {
+        viewModel.submit("phở 50k");
+
+        viewModel.onInputChanged("câu khác");
+
+        assertTrue(viewModel.getParseState().getValue() instanceof UiState.Loading);
+    }
 }
