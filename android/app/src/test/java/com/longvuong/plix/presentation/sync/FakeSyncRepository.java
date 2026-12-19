@@ -12,6 +12,7 @@ public class FakeSyncRepository implements SyncRepository {
     public final MutableLiveData<SyncStatus> syncStatus = new MutableLiveData<>(SyncStatus.IDLE);
     public String lastSyncError;
     public boolean online = true;
+    public long lastSuccessAt;
     public int requestSyncCalls;
     public int requestSyncNowCalls;
     private final MutableLiveData<Boolean> deletedCategoryNotice = new MutableLiveData<>(false);
@@ -39,7 +40,7 @@ public class FakeSyncRepository implements SyncRepository {
 
     @Override
     public long getLastSuccessAt() {
-        return 0L;
+        return lastSuccessAt;
     }
 
     @Override

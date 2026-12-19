@@ -10,10 +10,12 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import com.longvuong.plix.data.local.entity.BudgetEntity;
 import com.longvuong.plix.data.local.entity.CategoryEntity;
 import com.longvuong.plix.data.local.entity.TransactionEntity;
+import com.longvuong.plix.data.sync.SyncStatus;
 import com.longvuong.plix.domain.usecase.analytics.AggregateAnalyticsUseCase;
 import com.longvuong.plix.domain.usecase.budget.CalculateBudgetProgressUseCase;
 import com.longvuong.plix.domain.usecase.transaction.FilterTransactionsUseCase;
 import com.longvuong.plix.presentation.common.UiState;
+import com.longvuong.plix.presentation.sync.FakeSyncRepository;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -33,6 +35,7 @@ public class HomeViewModelTest {
     private FakeAiRepository fakeAiRepository;
     private FakeTransactionRepository fakeTransactionRepository;
     private FakeBudgetRepository fakeBudgetRepository;
+    private FakeSyncRepository fakeSyncRepository;
     private HomeViewModel viewModel;
 
     @Before
@@ -43,9 +46,11 @@ public class HomeViewModelTest {
         FakeCategoryRepository fakeCategoryRepository = new FakeCategoryRepository(Arrays.asList(
                 category("sys_an_uong", "Ăn uống", "expense"),
                 category("sys_di_chuyen", "Di chuyển", "expense")));
+        fakeSyncRepository = new FakeSyncRepository();
+        fakeSyncRepository.lastSuccessAt = 1_000L; //mặc định coi như tài khoản đã đồng bộ xong ít nhất một lần
         viewModel = new HomeViewModel(fakeAiRepository, fakeTransactionRepository, fakeBudgetRepository,
                 fakeCategoryRepository, new FilterTransactionsUseCase(), new AggregateAnalyticsUseCase(),
-                new CalculateBudgetProgressUseCase());
+                new CalculateBudgetProgressUseCase(), fakeSyncRepository);
         viewModel.getQuickAddVisible().observeForever(visible -> { }); //MediatorLiveData chỉ cập nhật khi có người quan sát
         viewModel.getHomeState().observeForever(state -> { });
     }
@@ -299,5 +304,39 @@ public class HomeViewModelTest {
     private static String currentMonthLabel() {
         YearMonth month = YearMonth.now();
         return "Tháng " + month.getMonthValue() + "/" + month.getYear();
+    }
+
+    //TK03: tài khoản chưa đồng bộ lần nào, Room rỗng -> vẫn đang tải, không báo "chưa có giao dịch"
+    @Test
+    public void homeState_noTransactionsAndFirstSyncPending_staysLoadingThenEmptyWhenSyncDone() {
+        fakeSyncRepository.lastSuccessAt = 0L;
+        fakeSyncRepository.syncStatus.setValue(SyncStatus.SYNCING);
+
+        fakeTransactionRepository.allTransactions.setValue(new ArrayList<>());
+        assertTrue(viewModel.getHomeState().getValue() instanceof UiState.Loading);
+
+        fakeSyncRepository.lastSuccessAt = 2_000L; //đồng bộ xong, máy chủ thật sự không có dữ liệu
+        fakeSyncRepository.syncStatus.setValue(SyncStatus.IDLE);
+        assertTrue(viewModel.getHomeState().getValue() instanceof UiState.Empty);
+    }
+
+    @Test
+    public void homeState_noTransactionsAndSyncFailed_isEmptyNotLoadingForever() {
+        fakeSyncRepository.lastSuccessAt = 0L;
+        fakeSyncRepository.syncStatus.setValue(SyncStatus.ERROR);
+
+        fakeTransactionRepository.allTransactions.setValue(new ArrayList<>());
+
+        assertTrue(viewModel.getHomeState().getValue() instanceof UiState.Empty);
+    }
+
+    @Test
+    public void homeState_noTransactionsAndOffline_isEmpty() {
+        fakeSyncRepository.lastSuccessAt = 0L;
+        fakeSyncRepository.online = false;
+
+        fakeTransactionRepository.allTransactions.setValue(new ArrayList<>());
+
+        assertTrue(viewModel.getHomeState().getValue() instanceof UiState.Empty);
     }
 }

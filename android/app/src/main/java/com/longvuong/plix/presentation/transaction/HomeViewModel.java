@@ -10,7 +10,9 @@ import com.longvuong.plix.data.local.entity.TransactionEntity;
 import com.longvuong.plix.data.repository.AiRepository;
 import com.longvuong.plix.data.repository.BudgetRepository;
 import com.longvuong.plix.data.repository.CategoryRepository;
+import com.longvuong.plix.data.repository.SyncRepository;
 import com.longvuong.plix.data.repository.TransactionRepository;
+import com.longvuong.plix.data.sync.SyncStatus;
 import com.longvuong.plix.domain.usecase.analytics.AggregateAnalyticsUseCase;
 import com.longvuong.plix.domain.usecase.analytics.AnalyticsSummary;
 import com.longvuong.plix.domain.usecase.budget.BudgetProgress;
@@ -37,6 +39,7 @@ public class HomeViewModel extends ViewModel {
     private final FilterTransactionsUseCase filterTransactionsUseCase;
     private final AggregateAnalyticsUseCase aggregateAnalyticsUseCase;
     private final CalculateBudgetProgressUseCase calculateBudgetProgressUseCase;
+    private final SyncRepository syncRepository;
 
     private final String currentPeriod = YearMonth.now().toString();
 
@@ -48,6 +51,7 @@ public class HomeViewModel extends ViewModel {
     private List<TransactionEntity> latestTransactions;
     private List<BudgetEntity> latestBudgets;
     private List<CategoryEntity> latestCategories;
+    private SyncStatus latestSyncStatus = SyncStatus.IDLE;
 
     @Inject
     public HomeViewModel(AiRepository aiRepository,
@@ -56,11 +60,13 @@ public class HomeViewModel extends ViewModel {
                          CategoryRepository categoryRepository,
                          FilterTransactionsUseCase filterTransactionsUseCase,
                          AggregateAnalyticsUseCase aggregateAnalyticsUseCase,
-                         CalculateBudgetProgressUseCase calculateBudgetProgressUseCase) {
+                         CalculateBudgetProgressUseCase calculateBudgetProgressUseCase,
+                         SyncRepository syncRepository) {
         this.aiRepository = aiRepository;
         this.filterTransactionsUseCase = filterTransactionsUseCase;
         this.aggregateAnalyticsUseCase = aggregateAnalyticsUseCase;
         this.calculateBudgetProgressUseCase = calculateBudgetProgressUseCase;
+        this.syncRepository = syncRepository;
 
         quickAddVisible.addSource(aiRepository.observeQuickAddEnabled(), enabled -> updateQuickAddVisible());
         quickAddVisible.addSource(aiRepository.observeConnectivity(), isConnected -> updateQuickAddVisible());
@@ -77,6 +83,10 @@ public class HomeViewModel extends ViewModel {
         homeState.addSource(categoryRepository.getActiveCategories(), categories -> {
             latestCategories = categories != null ? categories : new ArrayList<>();
             publishHomeState();
+        });
+        homeState.addSource(syncRepository.getSyncStatus(), status -> {
+            latestSyncStatus = status != null ? status : SyncStatus.IDLE;
+            publishHomeState(); //đồng bộ đổi trạng thái (xong/lỗi) thì quyết định lại giữa Loading và Empty
         });
     }
 
@@ -99,7 +109,7 @@ public class HomeViewModel extends ViewModel {
             return; //chờ đủ cả 3 nguồn để màn hình không nháy dữ liệu thiếu
         }
         if (latestTransactions.isEmpty()) {
-            homeState.setValue(new UiState.Empty<>());
+            homeState.setValue(isFirstSyncPending() ? new UiState.Loading<>() : new UiState.Empty<>());
             return;
         }
 
@@ -171,5 +181,13 @@ public class HomeViewModel extends ViewModel {
     private String formatMonthLabel() {
         YearMonth month = YearMonth.parse(currentPeriod);
         return "Tháng " + month.getMonthValue() + "/" + month.getYear();
+    }
+
+    //Lần đồng bộ đầu của tài khoản chưa xong: Room rỗng chưa có nghĩa là tài khoản rỗng (TK03). Có lỗi đồng bộ hoặc mất mạng thì
+    //không chờ nữa để không treo màn hình
+    private boolean isFirstSyncPending() {
+        return syncRepository.getLastSuccessAt() == 0L
+                && latestSyncStatus != SyncStatus.ERROR
+                && syncRepository.isOnline();
     }
 }
