@@ -649,7 +649,7 @@ public class AddEditTransactionFragment extends Fragment {
                 showSuggestionCard(R.drawable.bg_ai_box_low, R.drawable.ic_warning,
                         R.color.budget_progress_warning, R.color.warn_strong);
                 textSuggestionTitle.setText(suggestion.label);
-                textSuggestionDetail.setText("Vui lòng kiểm tra lại danh mục.");
+                textSuggestionDetail.setText("Plix chưa đủ căn cứ để gợi ý danh mục từ ghi chú này. Danh mục bạn chọn được giữ nguyên.");
                 layoutSuggestionActions.setVisibility(View.GONE);
             } else {
                 showSuggestionCard(R.drawable.bg_ai_box, R.drawable.ic_sparkle, R.color.primary, R.color.text_secondary);

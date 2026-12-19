@@ -216,7 +216,7 @@ public class AddEditTransactionViewModelTest {
         UiState<CategorySuggestionUiModel> state = viewModel.getCategorySuggestionState().getValue();
         assertTrue(state instanceof UiState.Success);
         CategorySuggestionUiModel model = ((UiState.Success<CategorySuggestionUiModel>) state).data;
-        assertEquals("Độ tin cậy thấp · 10%", model.label);
+        assertEquals("Gợi ý danh mục: độ tin cậy thấp · 10%", model.label);
         assertTrue(model.lowConfidence);
     }
 

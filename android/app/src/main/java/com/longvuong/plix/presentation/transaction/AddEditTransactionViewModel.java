@@ -688,7 +688,7 @@ public class AddEditTransactionViewModel extends ViewModel {
 
     private String formatSuggestionLabel(String categoryName, int confidencePercent, boolean lowConfidence) {
         if (lowConfidence) {
-            return "Độ tin cậy thấp · " + confidencePercent + "%"; //confidence<0.4 -> đổi hẳn nhãn, không hiện tên category đoán được
+            return "Gợi ý danh mục: độ tin cậy thấp · " + confidencePercent + "%"; //confidence<0.4 -> đổi hẳn nhãn, không hiện tên category đoán được
         }
         return categoryName + " · " + confidencePercent + "%";
     }
