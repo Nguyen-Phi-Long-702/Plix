@@ -41,6 +41,8 @@ public class TransactionListViewModel extends ViewModel {
     private Long selectedStartDate;
     private Long selectedEndDate;
     private String currentSearchQuery = "";
+    private List<TransactionEntity> latestSearchResults = new ArrayList<>(); //kết quả tìm theo ghi chú gần nhất (chưa lọc danh mục/ngày)
+    private final MutableLiveData<TransactionFilterState> filterState = new MutableLiveData<>(TransactionFilterState.NONE);
 
     @Inject
     public TransactionListViewModel(TransactionRepository transactionRepository,
@@ -72,8 +74,9 @@ public class TransactionListViewModel extends ViewModel {
                 });
 
         transactionListState.addSource(searchResultsSource, results -> {
+            latestSearchResults = results != null ? results : new ArrayList<>();
             if (!currentSearchQuery.isEmpty()) {
-                publish(results);
+                publishFilteredResult(); //kết quả tìm kiếm vẫn phải lọc tiếp theo danh mục và ngày đang chọn (GD01)
             }
         });
 
@@ -99,33 +102,54 @@ public class TransactionListViewModel extends ViewModel {
         return categoryRepository.getActiveCategories();
     }
 
+    public LiveData<TransactionFilterState> getFilterState() {
+        return filterState;
+    }
+
     public void setSelectedCategory(@Nullable String categoryId) {
         this.selectedCategoryId = categoryId;
-        if (currentSearchQuery.isEmpty()) {
-            publishFilteredResult();
-        }
+        onFilterChanged();
     }
 
     public void setDateRange(@Nullable Long startDate, @Nullable Long endDate) {
         this.selectedStartDate = startDate;
         this.selectedEndDate = endDate;
-        if (currentSearchQuery.isEmpty()) {
-            publishFilteredResult();
-        }
+        onFilterChanged();
     }
 
     public void setSearchQuery(@Nullable String query) {
         currentSearchQuery = query != null ? query.trim() : "";
         searchQueryTrigger.setValue(currentSearchQuery);
+        publishFilterState();
         if (currentSearchQuery.isEmpty()) {
             publishFilteredResult();
-        }
+        } //có từ khoá: chờ kết quả tìm kiếm của Room rồi mới vẽ lại
     }
 
+    //Xoá cả ba điều kiện lọc (từ khoá, danh mục, khoảng ngày)
+    public void clearFilters() {
+        selectedCategoryId = null;
+        selectedStartDate = null;
+        selectedEndDate = null;
+        currentSearchQuery = "";
+        searchQueryTrigger.setValue("");
+        onFilterChanged();
+    }
+
+    private void onFilterChanged() {
+        publishFilterState();
+        publishFilteredResult();
+    }
+
+    private void publishFilterState() {
+        filterState.setValue(new TransactionFilterState(
+                selectedCategoryId, selectedStartDate, selectedEndDate, currentSearchQuery));
+    }
+
+    //Nguồn = toàn bộ giao dịch (không tìm kiếm) hoặc kết quả tìm theo ghi chú (có từ khoá); luôn lọc tiếp theo danh mục và ngày
     private void publishFilteredResult() {
-        List<TransactionEntity> filtered = filterTransactionsUseCase.execute(
-                latestRawTransactions, selectedCategoryId, selectedStartDate, selectedEndDate);
-        publish(filtered);
+        List<TransactionEntity> source = currentSearchQuery.isEmpty() ? latestRawTransactions : latestSearchResults;
+        publish(filterTransactionsUseCase.execute(source, selectedCategoryId, selectedStartDate, selectedEndDate));
     }
 
     private void publish(List<TransactionEntity> list) {
