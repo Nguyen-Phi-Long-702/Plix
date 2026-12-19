@@ -30,7 +30,7 @@ def test_item_with_category_outside_whitelist_is_dropped():
     assert validate_gemini_items(raw, WHITELIST) == [ValidatedItem(35000, "sys_di_chuyen", 0.7)]
 
 
-@pytest.mark.parametrize("amount", ['"50k"', "0", "-5000", "true", "50000.5", "null"])
+@pytest.mark.parametrize("amount", ['"50k"', "0", "-5000", "true", "50000.5", "null", "1000000000000"])
 def test_item_with_invalid_amount_is_dropped(amount):
     raw = '{"items": [{"amount": %s, "category": "Ăn uống", "confidence": 0.9}]}' % amount
 

@@ -6,25 +6,27 @@ from typing import Dict, List, NamedTuple, Optional, Tuple
 
 import asyncpg
 
-from app.services.ai.tfidf import CSV_PATH, tokenize
+from app.services.ai.tfidf import CSV_PATH, TokenIndex, tokenize
 
 THOUSAND_MULTIPLIER = 1000
 MILLION_MULTIPLIER = 1000000
+# Cùng giới hạn VNĐ với FormValidator.MAX_AMOUNT của Android.
+MAX_AMOUNT = 999_999_999_999
 
 # Tách theo dấu phẩy, dấu cộng và các liên từ phổ biến "và", "rồi" (chỉ khi đứng riêng thành 1 từ).
 # Dấu phẩy nằm giữa hai chữ số (ví dụ "35,000đ", "12,5k") là một phần của số, không tách.
 _SPLIT_PATTERN = re.compile(r"(?<!\d),|,(?!\d)|\+|\b(?:và|rồi)\b", re.IGNORECASE)
 
 # Ngày dạng "16/12" hoặc "16/12/2026": các số bên trong không phải số tiền.
-_DATE_PATTERN = re.compile(r"(?<!\d)\d{1,2}/\d{1,2}(?:/\d{2,4})?(?!\d)")
+_DATE_PATTERN = re.compile(r"(?<!\d)\d{1,2}\s*/\s*\d{1,2}(?:\s*/\s*\d{2,4})?(?!\d)")
 
 # Một số (có thể có dấu chấm/phẩy bên trong) và đơn vị đi kèm (nếu có).
 # Đơn vị: "k"/"nghìn"/"ngàn" (nhân 1.000), "triệu"/"trieu"/"tr" (nhân 1.000.000), "đ"/"vnd" (VNĐ nguyên).
 # (?!\w) ở cuối đơn vị: đơn vị phải đứng riêng, không dính vào chữ phía sau
 # (ví dụ "2 kem" không được hiểu là "2k" + "em").
 _NUMBER_PATTERN = re.compile(
-    r"(?P<number>\d+(?:[.,]\d+)*)"
-    r"(?:\s*(?P<unit>k|nghìn|ngàn|triệu|trieu|tr|đ|vnd)(?!\w))?",
+    r"(?P<negative>[-−]\s*)?(?P<number>\d+(?:[.,]\d+)*)"
+    r"(?:\s*(?P<unit>k|nghìn|nghin|ngàn|ngan|triệu|trieu|tr|đ|vnd)(?!\w))?",
     re.IGNORECASE,
 )
 
@@ -35,6 +37,8 @@ _UNIT_MULTIPLIER = {
     "k": THOUSAND_MULTIPLIER,
     "nghìn": THOUSAND_MULTIPLIER,
     "ngàn": THOUSAND_MULTIPLIER,
+    "nghin": THOUSAND_MULTIPLIER,
+    "ngan": THOUSAND_MULTIPLIER,
     "triệu": MILLION_MULTIPLIER,
     "trieu": MILLION_MULTIPLIER,
     "tr": MILLION_MULTIPLIER,
@@ -53,6 +57,9 @@ def _number_to_amount(number: str, unit: Optional[str]) -> Optional[int]:
     """Đổi số + đơn vị thành VNĐ nguyên. Định dạng không rõ nghĩa: trả None (cần nhập tay).
     - Không đơn vị hoặc "đ"/"vnd": số nguyên, hoặc nhóm nghìn đúng 3 chữ số ("35.000", "1,500,000").
     - Đơn vị k/nghìn/ngàn/triệu/tr: số nguyên hoặc thập phân 1-2 chữ số ("12,5k", "1.5tr")."""
+    # Chặn chuỗi chữ số rất dài trước khi gọi int().
+    if len(number) > len(f"{MAX_AMOUNT:,}"):
+        return None
     groups = re.split(r"[.,]", number)
     multiplier = _UNIT_MULTIPLIER.get(unit.lower()) if unit else None
     if len(groups) == 1:
@@ -71,22 +78,21 @@ def _find_money(text: str) -> Optional[Tuple[Optional[int], "re.Match[str]"]]:
     Quy tắc: bỏ các số nằm trong ngày (16/12); nếu có số kèm đơn vị thì lấy số kèm đơn vị đầu tiên
     (số lượng như "2 tô" bị bỏ qua); nếu không thì chỉ chấp nhận đúng 1 số trần đứng riêng
     (không có chữ ngay sau), còn lại là mơ hồ -> số tiền None."""
-    date_spans = [match.span() for match in _DATE_PATTERN.finditer(text)]
-    candidates = [
-        match
-        for match in _NUMBER_PATTERN.finditer(text)
-        if not any(start <= match.start() < end for start, end in date_spans)
-    ]
+    # Giữ nguyên vị trí để remove_money vẫn cắt đúng đoạn trong câu gốc.
+    masked = _DATE_PATTERN.sub(lambda date: " " * len(date[0]), text)
+    candidates = list(_NUMBER_PATTERN.finditer(masked))
     if not candidates:
         return None
     with_unit = [match for match in candidates if match.group("unit")]
-    if with_unit:
-        chosen = with_unit[0]
-        return _number_to_amount(chosen.group("number"), chosen.group("unit")), chosen
-    chosen = candidates[0]
-    if len(candidates) > 1 or _LETTER_AFTER_PATTERN.match(text, chosen.end()):
+    chosen = (with_unit or candidates)[0]
+    if chosen.group("negative"):
         return None, chosen
-    return _number_to_amount(chosen.group("number"), None), chosen
+    if not with_unit and (len(candidates) > 1 or _LETTER_AFTER_PATTERN.match(text, chosen.end())):
+        return None, chosen
+    amount = _number_to_amount(chosen.group("number"), chosen.group("unit"))
+    if amount is None or not 1 <= amount <= MAX_AMOUNT:
+        return None, chosen
+    return amount, chosen
 
 
 def extract_money(text: str) -> Optional[int]:
@@ -94,6 +100,19 @@ def extract_money(text: str) -> Optional[int]:
     Không có số tiền nào hoặc có nhưng mơ hồ (nhiều số trần, số trần dính chữ, định dạng lạ): trả None."""
     found = _find_money(text)
     return None if found is None else found[0]
+
+
+def needs_manual_amount(text: str) -> bool:
+    """Khi chưa đọc được tiền, vẫn cho Gemini xử lý số lượng như '2 ly hết ba chục'."""
+    if _DATE_PATTERN.search(text):
+        return True
+    for match in _NUMBER_PATTERN.finditer(text):
+        if match.group("negative") or match.group("unit"):
+            return True
+        amount = _number_to_amount(match.group("number"), None)
+        if amount is None or not 1 <= amount <= MAX_AMOUNT:
+            return True
+    return False
 
 
 def remove_money(text: str) -> str:
@@ -107,7 +126,7 @@ def remove_money(text: str) -> str:
 
 
 @lru_cache(maxsize=1)
-def _load_keyword_dictionary() -> Dict[str, Dict[str, int]]:
+def _load_keyword_dictionary() -> Tuple[Dict[str, Dict[str, int]], TokenIndex]:
     """Từ điển từ khoá xây từ seed_categorization.csv (dùng chung với seed của TF-IDF/Naive Bayes):
     {từ: {tên category: số note của category đó có chứa từ này}}."""
     dictionary: Dict[str, Dict[str, int]] = {}
@@ -116,30 +135,27 @@ def _load_keyword_dictionary() -> Dict[str, Dict[str, int]]:
             for token in set(tokenize(row["note"])):
                 counts = dictionary.setdefault(token, {})
                 counts[row["category"]] = counts.get(row["category"], 0) + 1
-    return dictionary
+    return dictionary, TokenIndex(dictionary)
 
 
 def match_category(text: str) -> Tuple[Optional[str], float]:
     """Khớp từ khoá của `text` (đã bỏ số tiền) với từ điển; trả (tên category, confidence).
     Mỗi từ khớp chia 1 điểm cho các category theo tỷ lệ số note của category đó chứa từ này.
     Category có tổng điểm cao nhất thắng (bằng điểm: category xuất hiện trước trong từ điển).
-    confidence = điểm của category thắng / số từ khớp, nằm trong [0, 1]: từ khoá chỉ thuộc 1
-    category -> 1.0; từ khoá lẫn nhiều category -> thấp hơn. Không từ nào khớp: (None, 0.0)."""
-    dictionary = _load_keyword_dictionary()
+    Chia cho cả số từ chưa biết để một từ khớp lẻ tẻ không tạo confidence 100%."""
+    dictionary, index = _load_keyword_dictionary()
     scores: Dict[str, float] = {}
-    matched_tokens = 0
-    for token in dict.fromkeys(tokenize(text)):
-        counts = dictionary.get(token)
-        if counts is None:
-            continue
-        matched_tokens += 1
-        total = sum(counts.values())
-        for category_name, count in counts.items():
-            scores[category_name] = scores.get(category_name, 0.0) + count / total
-    if matched_tokens == 0:
+    words = tokenize(_DATE_PATTERN.sub(" ", text))
+    tokens = list(dict.fromkeys(t for t in words if not t.isdigit()))
+    for variants in index.match(tokens):
+        total = sum(sum(dictionary[word].values()) for word in variants)
+        for word in variants:
+            for category_name, count in dictionary[word].items():
+                scores[category_name] = scores.get(category_name, 0.0) + count / total
+    if not scores:
         return None, 0.0
     best = max(scores, key=scores.get)
-    return best, scores[best] / matched_tokens
+    return best, scores[best] / len(tokens)
 
 
 class ParsedPart(NamedTuple):
@@ -166,18 +182,21 @@ def parse_text(text: str) -> List[ParsedPart]:
 SOURCE_RULE = "rule"
 
 
-async def load_category_id_by_name(pool: asyncpg.Pool, user_id: str) -> Dict[str, str]:
+async def load_category_id_by_name(
+    pool: asyncpg.Pool, user_id: str, transaction_type: Optional[str] = None
+) -> Dict[str, str]:
     """Whitelist category của user (category hệ thống + category của chính user, chưa xoá):
     {tên category: category_id}. Trùng tên: lấy category hệ thống (query xếp user_id NULL lên trước)."""
-    rows = await pool.fetch(
-        """
+    query = """
         SELECT id, name FROM categories
         WHERE is_deleted = false
           AND (user_id IS NULL OR user_id = $1)
-        ORDER BY user_id NULLS FIRST
-        """,
-        user_id,
-    )
+    """
+    args = [user_id]
+    if transaction_type is not None:
+        query += " AND type = $2"
+        args.append(transaction_type)
+    rows = await pool.fetch(query + " ORDER BY user_id NULLS FIRST", *args)
     category_id_by_name: Dict[str, str] = {}
     for row in rows:
         category_id_by_name.setdefault(row["name"], row["id"])
@@ -185,13 +204,14 @@ async def load_category_id_by_name(pool: asyncpg.Pool, user_id: str) -> Dict[str
 
 
 async def parse_quick_add(
-    pool: asyncpg.Pool, user_id: str, text: str
+    pool: asyncpg.Pool, user_id: str, text: str, transaction_type: Optional[str] = None
 ) -> List[Tuple[Optional[int], Optional[str], float]]:
     """Parse câu nhập nhanh, đổi tên category sang category_id theo whitelist của user
     (category hệ thống + category của chính user, chưa xoá). Tên không có trong whitelist: None."""
     parts = parse_text(text)
-    category_id_by_name = await load_category_id_by_name(pool, user_id)
-    return [
-        (part.amount, category_id_by_name.get(part.category_name), part.confidence)
-        for part in parts
-    ]
+    category_id_by_name = await load_category_id_by_name(pool, user_id, transaction_type)
+    items = []
+    for part in parts:
+        category_id = category_id_by_name.get(part.category_name)
+        items.append((part.amount, category_id, part.confidence if category_id else 0.0))
+    return items

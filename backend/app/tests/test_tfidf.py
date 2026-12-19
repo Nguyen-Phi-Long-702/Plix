@@ -54,6 +54,22 @@ def test_transform_empty_text_returns_empty_vector():
     assert vectorizer.transform("") == {}
 
 
+def test_folded_and_decomposed_vietnamese_match_training_features():
+    vectorizer = TfidfVectorizer()
+    vectorizer.fit(["ĐỔ XĂNG", "cà phê"])
+    expected = {"đổ": math.log(2) / 2, "xăng": math.log(2) / 2}
+    assert vectorizer.transform("do xang") == pytest.approx(expected)
+    assert vectorizer.transform("đo\u0302\u0309 xa\u0306ng") == pytest.approx(expected)
+    vectorizer.fit(["do xang", "ca phe"])
+    assert vectorizer.transform("đổ xăng") == pytest.approx({"do": math.log(2) / 2, "xang": math.log(2) / 2})
+
+
+def test_mixed_training_vocabulary_keeps_unaccented_notes_searchable():
+    vectorizer = TfidfVectorizer()
+    vectorizer.fit(["do xang", "phở bò"])
+    assert set(vectorizer.transform("đổ xăng")) == {"do", "xang"}
+
+
 def test_fit_raises_on_empty_documents():
     vectorizer = TfidfVectorizer()
 
