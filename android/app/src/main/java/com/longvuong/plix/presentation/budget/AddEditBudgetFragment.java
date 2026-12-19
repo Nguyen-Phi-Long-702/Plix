@@ -26,6 +26,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import com.longvuong.plix.presentation.common.ActionBarTitle;
 import com.longvuong.plix.presentation.common.AmountTextWatcher;
 import com.longvuong.plix.presentation.common.CategoryIconMapper;
 import com.longvuong.plix.R;
@@ -79,7 +80,7 @@ public class AddEditBudgetFragment extends Fragment {
                 ? getArguments().getString(AddEditBudgetViewModel.ARG_BUDGET_ID)
                 : null;
         viewModel.init(budgetId);
-        requireActivity().setTitle(viewModel.isEditMode() ? "Sửa ngân sách" : "Thêm ngân sách");
+        ActionBarTitle.set(this, viewModel.isEditMode() ? "Sửa ngân sách" : "Thêm ngân sách");
         bindViews(view);
         setupScopeToggle();
         setupPeriodField();

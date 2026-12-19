@@ -23,6 +23,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import com.longvuong.plix.presentation.common.ActionBarTitle;
 import com.longvuong.plix.presentation.common.AmountTextWatcher;
 import com.longvuong.plix.R;
 import com.longvuong.plix.core.error.Result;
@@ -66,7 +67,7 @@ public class AddEditGoalFragment extends Fragment {
         viewModel = new ViewModelProvider(this).get(AddEditGoalViewModel.class);
         String goalId = getArguments() != null ? getArguments().getString(AddEditGoalViewModel.ARG_GOAL_ID) : null;
         viewModel.init(goalId);
-        requireActivity().setTitle(viewModel.isEditMode() ? "Sửa mục tiêu" : "Thêm mục tiêu");
+        ActionBarTitle.set(this, viewModel.isEditMode() ? "Sửa mục tiêu" : "Thêm mục tiêu");
         bindViews(view);
         setupNameField();
         setupTargetAmountField();

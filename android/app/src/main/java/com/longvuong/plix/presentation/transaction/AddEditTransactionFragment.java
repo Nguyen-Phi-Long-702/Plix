@@ -45,6 +45,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.longvuong.plix.R;
 import com.longvuong.plix.core.error.Result;
 import com.longvuong.plix.data.local.entity.CategoryEntity;
+import com.longvuong.plix.presentation.common.ActionBarTitle;
 import com.longvuong.plix.presentation.common.CategoryIconMapper;
 import com.longvuong.plix.presentation.common.PaymentMethodUi;
 import com.longvuong.plix.presentation.common.SnackbarHelper;
@@ -128,7 +129,7 @@ public class AddEditTransactionFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         viewModel = new ViewModelProvider(this).get(AddEditTransactionViewModel.class);
-        requireActivity().setTitle(viewModel.isEditMode() ? "Sửa giao dịch" : "Thêm giao dịch");
+        ActionBarTitle.set(this, viewModel.isEditMode() ? "Sửa giao dịch" : "Thêm giao dịch");
 
         bindViews(view);
         setupTypeToggle();
