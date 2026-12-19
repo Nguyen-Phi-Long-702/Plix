@@ -27,7 +27,7 @@ public class CategoryManagementViewModel extends ViewModel {
     private final FormValidator formValidator;
     private final AuthManager authManager;
     private final MediatorLiveData<UiState<List<CategoryListItem>>> categoryListState = new MediatorLiveData<>();
-    private final MutableLiveData<UiState<Void>> formState = new MutableLiveData<>();
+    private final MutableLiveData<UiState<String>> formState = new MutableLiveData<>(); //Success mang theo câu thông báo hiển thị
     @Inject
     public CategoryManagementViewModel(CategoryRepository categoryRepository,
                                        CategoryUseCase categoryUseCase,
@@ -50,7 +50,7 @@ public class CategoryManagementViewModel extends ViewModel {
         return categoryListState;
     }
 
-    public LiveData<UiState<Void>> getFormState() {
+    public LiveData<UiState<String>> getFormState() {
         return formState;
     }
 
@@ -77,7 +77,7 @@ public class CategoryManagementViewModel extends ViewModel {
         entity.updatedAt = System.currentTimeMillis();
         entity.syncStatus = "pending";
         entity.isDeleted = false;
-        categoryUseCase.addCategory(entity, result -> formState.setValue(toUiState(result)));
+        categoryUseCase.addCategory(entity, result -> formState.setValue(toUiState(result, "Đã lưu danh mục")));
     }
 
     public void updateCategory(CategoryEntity existing, String newName, String newType) {
@@ -90,7 +90,7 @@ public class CategoryManagementViewModel extends ViewModel {
         existing.type = newType;
         existing.updatedAt = System.currentTimeMillis();
         existing.syncStatus = "pending";
-        categoryUseCase.updateCategory(existing, userId, result -> formState.setValue(toUiState(result)));
+        categoryUseCase.updateCategory(existing, userId, result -> formState.setValue(toUiState(result, "Đã lưu thay đổi")));
     }
 
     public void deleteCategory(CategoryEntity existing) {
@@ -99,12 +99,12 @@ public class CategoryManagementViewModel extends ViewModel {
             formState.setValue(new UiState.Error<>("Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại"));
             return;
         }
-        categoryUseCase.deleteCategory(existing, userId, result -> formState.setValue(toUiState(result)));
+        categoryUseCase.deleteCategory(existing, userId, result -> formState.setValue(toUiState(result, "Đã xoá danh mục")));
     }
 
-    private UiState<Void> toUiState(Result<Void> result) {
+    private UiState<String> toUiState(Result<Void> result, String successMessage) {
         if (result instanceof Result.Success) {
-            return new UiState.Success<>(null);
+            return new UiState.Success<>(successMessage);
         }
         Result.Error<Void> error = (Result.Error<Void>) result;
         return new UiState.Error<>(error.message);

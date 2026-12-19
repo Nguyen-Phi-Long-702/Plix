@@ -101,12 +101,12 @@ public class CategoryManagementFragment extends Fragment {
                     viewModel.getCurrentUserId());
         }
     }
-    private void renderFormState(UiState<Void> state) {
+    private void renderFormState(UiState<String> state) {
         if (state instanceof UiState.Success) {
-            SnackbarHelper.showSuccess(this, "Đã lưu danh mục");
+            SnackbarHelper.showSuccess(this, ((UiState.Success<String>) state).data);
         } else if (state instanceof UiState.Error) {
             Snackbar.make(requireActivity().findViewById(android.R.id.content),
-                    ((UiState.Error<Void>) state).message, Snackbar.LENGTH_LONG).show();
+                    ((UiState.Error<String>) state).message, Snackbar.LENGTH_LONG).show();
         }
     }
     private void showCategoryDialog(@Nullable CategoryEntity existing) {
