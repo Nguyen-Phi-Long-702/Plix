@@ -286,7 +286,8 @@ public class AnalyticsViewModelTest {
 
         AnalyticsUiModel model = successModel();
 
-        assertEquals("Chưa tính được", model.savingsValueText);
+        assertEquals("—", model.savingsValueText);
+        assertEquals("Chưa có thu nhập trong kỳ này.", model.savingsCaptionText);
         assertTrue(!model.savingsOverspent);
     }
 
@@ -299,7 +300,7 @@ public class AnalyticsViewModelTest {
         AnalyticsUiModel model = successModel();
 
         assertEquals("Chi vượt thu", model.savingsValueText);
-        assertEquals("500.000đ — chi lớn hơn thu trong kỳ này", model.savingsCaptionText);
+        assertEquals("Chi nhiều hơn thu 500.000đ", model.savingsCaptionText);
         assertTrue(model.savingsOverspent);
     }
 

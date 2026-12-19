@@ -170,7 +170,7 @@ public class AnalyticsViewModel extends ViewModel {
     //Tỷ lệ tiết kiệm = (thu - chi) / thu. Thu = 0 thì không có mẫu số; chi vượt thu thì nói thẳng là chi vượt thu thay vì phần trăm âm (ST04)
     private static String savingsValueText(AnalyticsSummary summary) {
         if (summary.totalIncome <= 0) {
-            return "Chưa tính được";
+            return "—";
         }
         if (summary.totalExpense > summary.totalIncome) {
             return "Chi vượt thu";
@@ -180,10 +180,10 @@ public class AnalyticsViewModel extends ViewModel {
 
     private static String savingsCaptionText(AnalyticsSummary summary) {
         if (summary.totalIncome <= 0) {
-            return "Kỳ này chưa ghi nhận thu nhập nên không có mẫu số để tính tỷ lệ";
+            return "Chưa có thu nhập trong kỳ này.";
         }
         if (summary.totalExpense > summary.totalIncome) {
-            return formatCurrency(summary.totalExpense - summary.totalIncome) + " — chi lớn hơn thu trong kỳ này";
+            return "Chi nhiều hơn thu " + formatCurrency(summary.totalExpense - summary.totalIncome);
         }
         return "thu nhập được giữ lại";
     }

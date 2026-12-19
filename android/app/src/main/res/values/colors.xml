@@ -36,8 +36,8 @@
 
     <!-- Màu các lát biểu đồ tròn ở màn Thống kê (theo thứ tự lát; lát thứ 5 là màu trung tính) -->
     <color name="chart_category_1">@color/primary</color>
-    <color name="chart_category_2">@color/color_income</color>
-    <color name="chart_category_3">@color/budget_progress_warning</color>
+    <color name="chart_category_2">#E69830</color>
+    <color name="chart_category_3">#5264BC</color>
     <color name="chart_category_4">@color/color_expense</color>
-    <color name="chart_category_5">@color/text_tertiary</color>
+    <color name="chart_category_5">#798693</color>
 </resources>

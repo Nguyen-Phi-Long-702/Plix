@@ -40,7 +40,7 @@ public class AnalyticsUiModel {
     public final String centerLabel;
     public final boolean showTrendChart; //true khi khoảng đang xem có từ hai tháng trở lên (3 hoặc 6 tháng)
     public final String totalsTitleText;   //tiêu đề thẻ tổng theo kỳ đang chọn, vd "Thu vs Chi (Tháng 12)"
-    public final String savingsValueText;  //vd "90%", "Chưa tính được", "Chi vượt thu"
+    public final String savingsValueText;  //vd "90%", "—", "Chi vượt thu"
     public final String savingsCaptionText; //câu giải thích dưới giá trị
     public final boolean savingsOverspent;  //true khi chi vượt thu: giao diện tô màu chi
 

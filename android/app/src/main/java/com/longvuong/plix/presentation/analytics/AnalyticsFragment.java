@@ -473,7 +473,7 @@ public class AnalyticsFragment extends Fragment {
         }
         String text = (comparison.deltaTotal > 0 ? "Chi tăng " : "Chi giảm ") + formatCurrency(Math.abs(comparison.deltaTotal));
         if (comparison.percentTotal != null) {
-            text += " (" + Math.abs(comparison.percentTotal) + "%)";
+            text += "\u00a0(" + Math.abs(comparison.percentTotal) + "%)";
         }
         return text;
     }
