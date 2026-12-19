@@ -17,6 +17,7 @@ import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.graphics.Insets;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.core.splashscreen.SplashScreen;
@@ -50,6 +51,9 @@ public class MainActivity extends AppCompatActivity {
         SplashScreen.installSplashScreen(this); //phải gọi trước super.onCreate để đổi từ theme khởi động sang Theme.Plix
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        // Android 10 có thể giữ màu biểu tượng của splash sau khi đổi sang Theme.Plix.
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(true);
 
         View root = findViewById(R.id.rootLayout);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
