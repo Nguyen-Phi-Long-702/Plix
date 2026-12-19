@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
@@ -9,56 +10,6 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="@dimen/spacing_16">
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none">
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupRange"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:selectionRequired="true"
-                app:singleLine="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipRangeWeek"
-                    style="@style/Widget.Plix.Chip.Choice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Tuần này" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipRangeMonth"
-                    style="@style/Widget.Plix.Chip.Choice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="Tháng này" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipRange3Months"
-                    style="@style/Widget.Plix.Chip.Choice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="3 tháng" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipRange6Months"
-                    style="@style/Widget.Plix.Chip.Choice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="6 tháng" />
-            </com.google.android.material.chip.ChipGroup>
-        </HorizontalScrollView>
-
-        <TextView
-            android:id="@+id/textRangeLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
-            android:textAppearance="@style/TextAppearance.Plix.Caption" />
-
         <LinearLayout
             android:id="@+id/cardForecast"
             android:layout_width="match_parent"
@@ -210,6 +161,57 @@
                     android:textAppearance="@style/TextAppearance.Plix.Caption" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_16"
+            android:scrollbars="none">
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupRange"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRangeWeek"
+                    style="@style/Widget.Plix.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tuần này" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRangeMonth"
+                    style="@style/Widget.Plix.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Tháng này" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRange3Months"
+                    style="@style/Widget.Plix.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="3 tháng" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRange6Months"
+                    style="@style/Widget.Plix.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="6 tháng" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/textRangeLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:textAppearance="@style/TextAppearance.Plix.Caption" />
+
         <LinearLayout
             android:id="@+id/layoutAnalyticsLoading"
             android:layout_width="match_parent"
@@ -379,10 +381,11 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/textTotalsTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Thu vs Chi (tháng)"
-                            android:textAppearance="@style/TextAppearance.Plix.Label" />
+                            android:textAppearance="@style/TextAppearance.Plix.Label"
+                            tools:text="Thu vs Chi (Tháng 12)" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -475,10 +478,11 @@
                             android:textColor="@color/primary_dark" />
 
                         <TextView
+                            android:id="@+id/textSavingsCaption"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="thu nhập được giữ lại"
-                            android:textAppearance="@style/TextAppearance.Plix.Caption" />
+                            android:textAppearance="@style/TextAppearance.Plix.Caption"
+                            tools:text="thu nhập được giữ lại" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

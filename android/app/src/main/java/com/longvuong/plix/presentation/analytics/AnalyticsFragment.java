@@ -103,6 +103,8 @@ public class AnalyticsFragment extends Fragment {
     private TextView textTotalIncome;
     private TextView textTotalExpense;
     private TextView textSavingsRate;
+    private TextView textTotalsTitle;
+    private TextView textSavingsCaption;
 
     @Nullable
     @Override
@@ -157,6 +159,8 @@ public class AnalyticsFragment extends Fragment {
         textTotalIncome = view.findViewById(R.id.textTotalIncome);
         textTotalExpense = view.findViewById(R.id.textTotalExpense);
         textSavingsRate = view.findViewById(R.id.textSavingsRate);
+        textTotalsTitle = view.findViewById(R.id.textTotalsTitle);
+        textSavingsCaption = view.findViewById(R.id.textSavingsCaption);
     }
 
     private void setupRangeChips() {
@@ -254,7 +258,11 @@ public class AnalyticsFragment extends Fragment {
         }
         textTotalIncome.setText(formatCurrency(model.totalIncome));
         textTotalExpense.setText(formatCurrency(model.totalExpense));
-        textSavingsRate.setText(model.savingsRatePercent + "%");
+        textTotalsTitle.setText(model.totalsTitleText);
+        textSavingsRate.setText(model.savingsValueText);
+        textSavingsRate.setTextColor(ContextCompat.getColor(requireContext(),
+                model.savingsOverspent ? R.color.color_expense : R.color.primary_dark));
+        textSavingsCaption.setText(model.savingsCaptionText);
     }
 
     private void renderCategoryPie(AnalyticsUiModel model) {

@@ -257,6 +257,53 @@ public class AnalyticsViewModelTest {
     }
 
     @Test
+    public void success_totalsTitle_followsPreset() {
+        loadData(Collections.singletonList(transaction("t1", "expense", 100_000L, "sys_an_uong", thisMonth())));
+
+        assertEquals("Thu vs Chi (Tháng " + YearMonth.now().getMonthValue() + ")", successModel().totalsTitleText);
+
+        viewModel.setRangePreset(AnalyticsViewModel.RANGE_6_MONTHS);
+
+        assertEquals("Thu vs Chi (6 tháng)", successModel().totalsTitleText);
+    }
+
+    @Test
+    public void success_savings_normal_showsPercentAndKeptCaption() {
+        loadData(Arrays.asList(
+                transaction("t1", "income", 10_000_000L, "sys_luong", thisMonth()),
+                transaction("t2", "expense", 1_000_000L, "sys_an_uong", thisMonth())));
+
+        AnalyticsUiModel model = successModel();
+
+        assertEquals("90%", model.savingsValueText);
+        assertEquals("thu nhập được giữ lại", model.savingsCaptionText);
+        assertTrue(!model.savingsOverspent);
+    }
+
+    @Test
+    public void success_savings_noIncome_saysCannotCompute() { //ST04: thu 0, chi 145.000
+        loadData(Collections.singletonList(transaction("t1", "expense", 145_000L, "sys_an_uong", thisMonth())));
+
+        AnalyticsUiModel model = successModel();
+
+        assertEquals("Chưa tính được", model.savingsValueText);
+        assertTrue(!model.savingsOverspent);
+    }
+
+    @Test
+    public void success_savings_expenseOverIncome_saysOverspent() {
+        loadData(Arrays.asList(
+                transaction("t1", "income", 1_000_000L, "sys_luong", thisMonth()),
+                transaction("t2", "expense", 1_500_000L, "sys_an_uong", thisMonth())));
+
+        AnalyticsUiModel model = successModel();
+
+        assertEquals("Chi vượt thu", model.savingsValueText);
+        assertEquals("500.000đ — chi lớn hơn thu trong kỳ này", model.savingsCaptionText);
+        assertTrue(model.savingsOverspent);
+    }
+
+    @Test
     public void success_totalsSavingsRateAndCenterLabel() {
         loadData(Arrays.asList(
                 transaction("t1", "income", 10_000_000L, "sys_luong", thisMonth()),

@@ -17,6 +17,7 @@ import com.longvuong.plix.domain.usecase.budget.CalculateBudgetProgressUseCase;
 import com.longvuong.plix.domain.usecase.transaction.FilterTransactionsUseCase;
 import com.longvuong.plix.presentation.common.UiState;
 
+import java.text.NumberFormat;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -29,6 +30,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.inject.Inject;
@@ -117,6 +119,7 @@ public class AnalyticsViewModel extends ViewModel {
         AnalyticsSummary summary = aggregateAnalyticsUseCase.execute(filtered);
         String centerLabel = shortRangeName(selectedRangePreset, toLocalDate(range[1]));
         boolean showTrendChart = RANGE_3_MONTHS.equals(selectedRangePreset) || RANGE_6_MONTHS.equals(selectedRangePreset);
+        boolean overspent = summary.totalIncome > 0 && summary.totalExpense > summary.totalIncome;
         analyticsState.setValue(new UiState.Success<>(new AnalyticsUiModel(
                 buildCategorySlices(summary),
                 buildMonthBars(summary.monthlyTrend, range),
@@ -124,7 +127,11 @@ public class AnalyticsViewModel extends ViewModel {
                 summary.totalExpense,
                 summary.savingsRatePercent,
                 centerLabel,
-                showTrendChart)));
+                showTrendChart,
+                "Thu vs Chi (" + centerLabel + ")", //giữ chữ của thiết kế, chỉ thay "(tháng)" cố định bằng kỳ đang chọn (ST03)
+                savingsValueText(summary),
+                savingsCaptionText(summary),
+                overspent)));
     }
 
     //Gộp theo tên (danh mục không tìm thấy gộp vào "Chưa phân loại"), sắp giảm dần; quá 5 danh mục thì 4 danh mục lớn nhất + 1 lát "Còn lại"
@@ -158,6 +165,31 @@ public class AnalyticsViewModel extends ViewModel {
     private AnalyticsUiModel.CategorySlice newSlice(String label, long amount, long totalExpense, int colorIndex) {
         int percent = totalExpense > 0 ? (int) Math.round(amount * 100.0 / totalExpense) : 0;
         return new AnalyticsUiModel.CategorySlice(label, amount, percent, colorIndex);
+    }
+
+    //Tỷ lệ tiết kiệm = (thu - chi) / thu. Thu = 0 thì không có mẫu số; chi vượt thu thì nói thẳng là chi vượt thu thay vì phần trăm âm (ST04)
+    private static String savingsValueText(AnalyticsSummary summary) {
+        if (summary.totalIncome <= 0) {
+            return "Chưa tính được";
+        }
+        if (summary.totalExpense > summary.totalIncome) {
+            return "Chi vượt thu";
+        }
+        return summary.savingsRatePercent + "%";
+    }
+
+    private static String savingsCaptionText(AnalyticsSummary summary) {
+        if (summary.totalIncome <= 0) {
+            return "Kỳ này chưa ghi nhận thu nhập nên không có mẫu số để tính tỷ lệ";
+        }
+        if (summary.totalExpense > summary.totalIncome) {
+            return formatCurrency(summary.totalExpense - summary.totalIncome) + " — chi lớn hơn thu trong kỳ này";
+        }
+        return "thu nhập được giữ lại";
+    }
+
+    private static String formatCurrency(long amount) {
+        return NumberFormat.getInstance(new Locale("vi", "VN")).format(amount) + "đ";
     }
 
     //Mỗi tháng trong khoảng đang xem có đúng một cột, tháng không có giao dịch = 0 (vẫn hiện đúng vị trí) (ST02).
