@@ -281,7 +281,7 @@ public class QuickAddNlViewModelTest {
         assertFalse(low.selected);
         assertNull(low.categoryId);
         assertEquals("Chưa chọn danh mục", low.title);
-        assertEquals("Không xác định rõ danh mục — cần chọn tay", low.detail);
+        assertEquals("Chọn danh mục để lưu.", low.detail);
         assertEquals("Lưu 1 giao dịch hợp lệ", list.saveButtonText); //chỉ tính dòng đã được tick
     }
 
@@ -305,7 +305,7 @@ public class QuickAddNlViewModelTest {
         assertTrue(noAmount.needsAmount);
         assertFalse(noAmount.selected);
         assertEquals("Chưa rõ số tiền", noAmount.title);
-        assertEquals("Không nhận diện được số tiền — nhập tay riêng phần này", noAmount.detail);
+        assertEquals("Nhập số tiền để tiếp tục.", noAmount.detail);
         assertEquals("", noAmount.amountText);
         assertEquals("sys_an_uong", noAmount.categoryId); //giữ danh mục để hộp thoại sửa chọn sẵn
         assertFalse(list.items.get(0).needsAmount);
@@ -656,7 +656,7 @@ public class QuickAddNlViewModelTest {
 
         SuggestionItemUiModel first = list.items.get(0);
         assertFalse(first.selected);
-        assertEquals("Số tiền chỉ 12đ — hãy kiểm tra trước khi lưu", first.detail);
+        assertEquals("Số tiền chỉ 12đ, hãy kiểm tra trước khi lưu.", first.detail);
         assertFalse(list.canSave);
     }
 

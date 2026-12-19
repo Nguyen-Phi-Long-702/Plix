@@ -48,7 +48,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_8"
-                android:text="Miễn phí — dữ liệu của bạn luôn ở máy trước tiên"
+                android:text="@string/register_subtitle"
                 android:textAppearance="@style/TextAppearance.Plix.Caption" />
         </LinearLayout>
 

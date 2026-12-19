@@ -339,7 +339,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Gói miễn phí của Google — dữ liệu bạn nhập có thể được dùng để cải thiện dịch vụ của họ. Chỉ gửi câu chữ và tên các danh mục của bạn, không kèm lịch sử giao dịch."
+                    android:text="@string/gemini_privacy"
                     android:textAppearance="@style/TextAppearance.Plix.Caption" />
             </LinearLayout>
 
@@ -420,7 +420,7 @@
                     android:id="@+id/textRetrainHint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Đã đủ 10 lần sửa gợi ý — huấn luyện lại để AI hiểu bạn hơn"
+                    android:text="@string/retrain_ready"
                     android:textAppearance="@style/TextAppearance.Plix.Caption"
                     android:visibility="gone" />
             </LinearLayout>

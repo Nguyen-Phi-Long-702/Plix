@@ -35,9 +35,9 @@ public class QuickAddNlViewModel extends ViewModel {
     private static final String QUICK_ADD_DISABLED_MESSAGE = "Nhập nhanh đang tắt trong Cài đặt";
     private static final String OFFLINE_MESSAGE = "Không có kết nối mạng";
     private static final String NO_CATEGORY_TITLE = "Chưa chọn danh mục";
-    private static final String NO_CATEGORY_DETAIL = "Không xác định rõ danh mục — cần chọn tay";
+    private static final String NO_CATEGORY_DETAIL = "Chọn danh mục để lưu.";
     private static final String NO_AMOUNT_TITLE = "Chưa rõ số tiền";
-    private static final String NO_AMOUNT_DETAIL = "Không nhận diện được số tiền — nhập tay riêng phần này";
+    private static final String NO_AMOUNT_DETAIL = "Nhập số tiền để tiếp tục.";
     private static final String EDITED_DETAIL = "Đã chỉnh sửa";
     private static final long MIN_PLAUSIBLE_AMOUNT = 1000L; //số tiền dưới ngưỡng này (vd 2đ, 12đ) gần như chắc chắn đọc sai -> không tự tick, bắt người dùng kiểm tra
     private static final float LOW_CONFIDENCE_THRESHOLD = 0.4f; //dưới ngưỡng này không tự điền danh mục, giống quy tắc gợi ý ở màn thêm giao dịch
@@ -251,7 +251,7 @@ public class QuickAddNlViewModel extends ViewModel {
         } else if (needsCategory) {
             detail = NO_CATEGORY_DETAIL;
         } else if (draft.amount < MIN_PLAUSIBLE_AMOUNT) {
-            detail = "Số tiền chỉ " + formatCurrency(draft.amount) + " — hãy kiểm tra trước khi lưu";
+            detail = "Số tiền chỉ " + formatCurrency(draft.amount) + ", hãy kiểm tra trước khi lưu.";
         } else {
             detail = "";
         }
