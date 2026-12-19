@@ -1,8 +1,11 @@
 package com.longvuong.plix.domain.usecase.transaction;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.longvuong.plix.core.error.ErrorType;
+import com.longvuong.plix.core.error.RepositoryCallback;
 import com.longvuong.plix.core.error.Result;
 import com.longvuong.plix.data.local.entity.TransactionEntity;
 
@@ -12,6 +15,25 @@ public class DeleteTransactionUseCaseTest {
 
     private final FakeTransactionRepository fakeRepository = new FakeTransactionRepository();
     private final DeleteTransactionUseCase useCase = new DeleteTransactionUseCase(fakeRepository);
+
+    @Test
+    public void failedDeleteRestoresOriginalSyncAndVisibility() {
+        TransactionEntity row = new TransactionEntity();
+        row.updatedAt = 12345L;
+        row.syncStatus = "synced";
+        FakeTransactionRepository failing = new FakeTransactionRepository() {
+            @Override
+            public void update(TransactionEntity entity, RepositoryCallback<Void> callback) {
+                callback.onResult(new Result.Error<>(ErrorType.UNKNOWN, "Lỗi ghi", null));
+            }
+        };
+        new DeleteTransactionUseCase(failing).execute(row, result -> {
+            assertTrue(result instanceof Result.Error);
+            assertFalse(row.isDeleted);
+            assertEquals("synced", row.syncStatus);
+            assertEquals(12345L, row.updatedAt);
+        });
+    }
 
     @Test
     public void execute_marksSoftDeleteFieldsAndUpdates() {

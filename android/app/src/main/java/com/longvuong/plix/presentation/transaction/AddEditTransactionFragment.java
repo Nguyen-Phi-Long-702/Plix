@@ -151,9 +151,11 @@ public class AddEditTransactionFragment extends Fragment {
                 .setPositiveButton(R.string.delete, (dialog, which) -> viewModel.deleteCurrent())
                 .show());
 
+        buttonSave.setEnabled(false);
         viewModel.getFormReady().observe(getViewLifecycleOwner(), ready -> {
             if (Boolean.TRUE.equals(ready)) {
                 populateFormOnce();
+                buttonSave.setEnabled(true);
                 buttonDelete.setVisibility(viewModel.isEditMode() ? View.VISIBLE : View.GONE);
             }
         });
@@ -173,6 +175,7 @@ public class AddEditTransactionFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        formPopulated = false;
         dismissActiveSheet(); //tránh rò cửa sổ khi màn hình bị huỷ lúc bottom sheet đang mở
         super.onDestroyView();
     }
@@ -553,7 +556,7 @@ public class AddEditTransactionFragment extends Fragment {
             }
             SnackbarHelper.showSuccess(this, "Đã lưu giao dịch");
         } else if (state instanceof UiState.Error) {
-            buttonSave.setEnabled(true);
+            buttonSave.setEnabled(Boolean.TRUE.equals(viewModel.getFormReady().getValue()));
             String message = ((UiState.Error<Void>) state).message;
             Snackbar.make(requireActivity().findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show();
         }

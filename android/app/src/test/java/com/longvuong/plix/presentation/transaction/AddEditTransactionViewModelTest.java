@@ -465,6 +465,38 @@ public class AddEditTransactionViewModelTest {
     }
 
     @Test
+    public void restoredEditorRejectsDeletedOrForeignTransactions() {
+        TransactionEntity removed = existingTransaction("removed");
+        removed.isDeleted = true;
+        TransactionEntity foreign = existingTransaction("foreign");
+        foreign.userId = "other-user";
+        for (TransactionEntity row : new TransactionEntity[] {removed, foreign}) {
+            Map<String, Object> args = new HashMap<>();
+            args.put(AddEditTransactionViewModel.ARG_TRANSACTION_ID, row.id);
+            args.put("draft_loaded", true);
+            AddEditTransactionViewModel model = createViewModel(args);
+            assertEquals(Boolean.FALSE, model.getFormReady().getValue());
+            assertTrue(model.getSaveState().getValue() instanceof UiState.Error);
+            model.deleteCurrent();
+            assertEquals("synced", row.syncStatus);
+        }
+    }
+
+    @Test
+    public void changedSessionCannotDeleteOrSavePreviousUsersTransaction() throws Exception {
+        TransactionEntity row = existingTransaction("tx-previous-session");
+        AddEditTransactionViewModel model = createEditViewModel(row.id);
+        setFakeAccessToken(authManager, fakeJwtWithSub("user-2"));
+        model.deleteCurrent();
+        assertTrue(model.getSaveState().getValue() instanceof UiState.Error);
+        assertTrue(!row.isDeleted);
+        model.setAmount(45000);
+        model.save();
+        assertEquals(3200000L, row.amount);
+        assertEquals("synced", row.syncStatus);
+    }
+
+    @Test
     public void deleteCurrent_marksLoadedTransactionPendingAndClosesEditor() {
         TransactionEntity transaction = existingTransaction("tx-delete");
         AddEditTransactionViewModel viewModel = createEditViewModel(transaction.id);

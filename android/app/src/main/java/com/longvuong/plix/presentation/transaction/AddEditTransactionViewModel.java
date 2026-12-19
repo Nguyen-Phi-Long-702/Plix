@@ -208,7 +208,8 @@ public class AddEditTransactionViewModel extends ViewModel {
         transactionRepository.getById(id, result -> {
             if (result instanceof Result.Success) {
                 TransactionEntity entity = ((Result.Success<TransactionEntity>) result).data;
-                if (entity == null) {
+                String userId = authManager.getCurrentUserId();
+                if (entity == null || entity.isDeleted || userId == null || !userId.equals(entity.userId)) {
                     saveState.setValue(new UiState.Error<>("Không tìm thấy giao dịch cần sửa"));
                     return;
                 }
@@ -459,23 +460,27 @@ public class AddEditTransactionViewModel extends ViewModel {
                 || saveState.getValue() instanceof UiState.Success) {
             return;
         }
+        if (!loadedEntity.userId.equals(authManager.getCurrentUserId())) {
+            saveState.setValue(new UiState.Error<>("Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại"));
+            return;
+        }
         saveState.setValue(new UiState.Loading<>());
         deleteTransactionUseCase.execute(loadedEntity, result -> {
             if (result instanceof Result.Success) {
                 closeScreen.setValue(true);
             } else {
-                loadedEntity.isDeleted = false;
                 saveState.setValue(toUiState(result));
             }
         });
     }
 
     public void save() {
-        if (isEditMode() && loadedEntity == null) {
+        if (saveState.getValue() instanceof UiState.Loading || saveState.getValue() instanceof UiState.Success
+                || (isEditMode() && loadedEntity == null)) {
             return;
         }
         String userId = authManager.getCurrentUserId();
-        if (userId == null && !isEditMode()) {
+        if (userId == null || (isEditMode() && !userId.equals(loadedEntity.userId))) {
             saveState.setValue(new UiState.Error<>("Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại"));
             return;
         }
