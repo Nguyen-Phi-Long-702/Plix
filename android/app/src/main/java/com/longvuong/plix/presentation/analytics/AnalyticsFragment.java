@@ -414,6 +414,7 @@ public class AnalyticsFragment extends Fragment {
             MonthComparison comparison = ((UiState.Success<MonthComparison>) state).data;
             textComparisonRange.setText(formatComparisonRange(comparison));
             textComparisonTotal.setText(formatComparisonTotal(comparison));
+            textComparisonTotal.setTextColor(comparisonColor(comparison.deltaTotal));
             renderComparisonRows(comparison, names);
             textComparisonTotal.setVisibility(View.VISIBLE);
             layoutComparisonRows.setVisibility(View.VISIBLE);
@@ -447,6 +448,7 @@ public class AnalyticsFragment extends Fragment {
             TextView textDelta = new TextView(requireContext());
             textDelta.setTextAppearance(R.style.TextAppearance_Plix_Label);
             textDelta.setText(formatComparisonRow(item));
+            textDelta.setTextColor(comparisonColor(item.deltaAmount));
             LinearLayout.LayoutParams deltaParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             deltaParams.setMarginStart(valueMargin);
@@ -464,19 +466,28 @@ public class AnalyticsFragment extends Fragment {
                 + " đến " + COMPARISON_DAY_MONTH_FORMATTER.format(comparison.previousTo);
     }
 
-    //vd "+50.000đ (+9%)"; tháng trước không có chi (percentTotal = null) thì chỉ hiện số tiền chênh lệch
+    //vd "Chi giảm 98.000đ (98%)" / "Chi tăng 50.000đ (9%)"; tháng trước không có chi (percentTotal = null) thì không ghi phần trăm
     private String formatComparisonTotal(MonthComparison comparison) {
-        String amountText = formatSignedAmount(comparison.deltaTotal);
-        if (comparison.percentTotal == null) {
-            return amountText;
+        if (comparison.deltaTotal == 0) {
+            return "Chi không đổi so với tháng trước";
         }
-        return amountText + " (" + formatSignedPercent(comparison.percentTotal) + ")";
+        String text = (comparison.deltaTotal > 0 ? "Chi tăng " : "Chi giảm ") + formatCurrency(Math.abs(comparison.deltaTotal));
+        if (comparison.percentTotal != null) {
+            text += " (" + Math.abs(comparison.percentTotal) + "%)";
+        }
+        return text;
     }
 
-    //vd "+100.000đ (+25%)" hoặc "-50.000đ (-33%)"; danh mục chưa có chi tháng trước (percent = null) hiện "mới"
+    //Chi tăng = màu chi (đỏ), chi giảm = màu thu (xanh), không đổi = màu phụ
+    private int comparisonColor(long delta) {
+        int colorRes = delta > 0 ? R.color.color_expense : (delta < 0 ? R.color.color_income : R.color.text_secondary);
+        return ContextCompat.getColor(requireContext(), colorRes);
+    }
+
+    //vd "+100.000đ (+25%)" hoặc "-50.000đ (-33%)"; danh mục chưa có chi tháng trước (percent = null) hiện "mới · 100.000đ"
     private String formatComparisonRow(CategoryComparison item) {
         if (item.percent == null) {
-            return COMPARISON_NEW_CATEGORY;
+            return COMPARISON_NEW_CATEGORY + " · " + formatCurrency(item.currentAmount);
         }
         return formatSignedAmount(item.deltaAmount) + " (" + formatSignedPercent(item.percent) + ")";
     }

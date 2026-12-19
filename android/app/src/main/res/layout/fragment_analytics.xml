@@ -105,7 +105,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_8"
                     android:alpha="0.75"
-                    android:text="Đây là số liệu ước tính dựa trên xu hướng gần nhất, tính NET thu − chi trong phạm vi ứng dụng theo dõi — không phải số dư ngân hàng thật và không phải cam kết chính xác."
+                    android:text="Đây là số liệu ước tính dựa trên xu hướng gần nhất, tính NET thu − chi trong phạm vi ứng dụng theo dõi — không phải số dư ngân hàng thật và không phải cam kết chính xác. Nét liền: thực tế · nét đứt: dự kiến."
                     android:textAppearance="@style/TextAppearance.Plix.Hint"
                     android:textColor="@color/white" />
             </LinearLayout>
