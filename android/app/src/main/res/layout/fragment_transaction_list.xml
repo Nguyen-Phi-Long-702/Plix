@@ -159,7 +159,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_8"
                     android:gravity="center"
-                    android:text="Thử đổi từ khoá, danh mục hoặc khoảng thời gian."
+                    android:text="@string/filter_empty_help"
                     android:textAppearance="@style/TextAppearance.Plix.BodySmall"
                     android:textColor="@color/text_secondary" />
 

@@ -42,7 +42,7 @@ class FakeTransactionDao implements TransactionDao {
     }
 
     @Override
-    public LiveData<List<TransactionEntity>> searchByNote(String query) {
+    public LiveData<List<TransactionEntity>> searchByNoteOrCategoryPattern(String pattern) {
         return null;
     }
 

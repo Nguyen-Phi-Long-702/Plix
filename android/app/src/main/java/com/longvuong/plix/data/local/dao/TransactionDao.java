@@ -24,10 +24,16 @@ public interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE id = :id")
     TransactionEntity getById(String id);
 
-    @Query("SELECT * FROM transactions WHERE is_deleted = 0 AND (note LIKE '%' || :query || '%' "
+    default LiveData<List<TransactionEntity>> searchByNote(String query) {
+        // Người dùng có thể tìm ghi chú như "giảm 5%" hoặc "chuyến_1".
+        String literal = query.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        return searchByNoteOrCategoryPattern("%" + literal + "%");
+    }
+
+    @Query("SELECT * FROM transactions WHERE is_deleted = 0 AND (note LIKE :pattern ESCAPE '!' "
             + "OR category_id IN (SELECT id FROM categories WHERE is_deleted = 0 "
-            + "AND name LIKE '%' || :query || '%')) ORDER BY occurred_at DESC")
-    LiveData<List<TransactionEntity>> searchByNote(String query);
+            + "AND name LIKE :pattern ESCAPE '!')) ORDER BY occurred_at DESC")
+    LiveData<List<TransactionEntity>> searchByNoteOrCategoryPattern(String pattern);
 
     @Query("SELECT * FROM transactions WHERE is_recurring = 1 AND recurrence_parent_id IS NULL AND is_deleted = 0")
     List<TransactionEntity> getActiveRecurringTemplates();

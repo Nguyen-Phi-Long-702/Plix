@@ -90,12 +90,13 @@ public class TransactionListFragment extends Fragment {
         setupFab();
         setupSwipeRefresh(view);
 
+        // Khôi phục bộ lọc trước khi chọn giữa "chưa có giao dịch" và "không có kết quả".
+        viewModel.getFilterState().observe(getViewLifecycleOwner(), this::renderFilterState);
         viewModel.getTransactionListState().observe(getViewLifecycleOwner(), this::renderState);
         viewModel.getActiveCategories().observe(getViewLifecycleOwner(), categories -> {
             adapter.submitCategories(categories);
             buildCategoryChips(categories);
         });
-        viewModel.getFilterState().observe(getViewLifecycleOwner(), this::renderFilterState);
         viewModel.getDeleteState().observe(getViewLifecycleOwner(), this::renderDeleteState);
     }
 
@@ -171,6 +172,7 @@ public class TransactionListFragment extends Fragment {
     }
 
     private void setupCategoryChips() {
+        chipIdToCategoryId.clear();
         chipIdToCategoryId.put(chipCategoryAll.getId(), null);
         chipGroupCategory.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (syncingFilterUi || checkedIds.isEmpty()) {

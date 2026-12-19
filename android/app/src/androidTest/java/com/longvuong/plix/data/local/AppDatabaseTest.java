@@ -403,6 +403,22 @@ public class AppDatabaseTest {
     private static final long SIMILAR_DAY_END = 2_000_000L; //đầu ngày kế tiếp, không thuộc khoảng
 
     @Test
+    public void searchVietnameseIgnoresCaseAndTreatsWildcardsLiterally() throws InterruptedException {
+        TransactionEntity food = similarCandidate("food", 45000, "sys_an_uong", 10L, false);
+        food.note = "Bữa trưa [1] 5%!";
+        database.transactionDao().insert(food);
+        database.transactionDao().insert(similarCandidate("travel", 30000, "sys_di_chuyen", 11L, false));
+        for (String query : new String[] {"ăn uống", "ĂN UỐNG", "BỮA", "5%", "[1]", "%", "%!", "!"}) {
+            List<TransactionEntity> rows = getOrAwaitValue(database.transactionDao().searchByNote(query));
+            assertEquals(query, 1, rows.size());
+            assertEquals("food", rows.get(0).id);
+        }
+        for (String query : new String[] {"*", "?", "_"}) {
+            assertTrue(query, getOrAwaitValue(database.transactionDao().searchByNote(query)).isEmpty());
+        }
+    }
+
+    @Test
     public void searchMatchesActiveCategoryOrNoteWithoutDuplicates() throws InterruptedException {
         TransactionEntity food = similarCandidate("food", 45000, "sys_an_uong", 10L, false);
         food.note = "Bữa trưa";
