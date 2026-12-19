@@ -290,4 +290,59 @@ public class ReceiptTextParserTest {
 
         assertEquals(Long.valueOf(90_000L), result.totalAmount);
     }
+
+    //OCR01
+    @Test
+    public void parse_paymentCodeLine_isNotTreatedAsTotal() {
+        ReceiptParseResult result = parse("Tong cong 167.000", "Ma thanh toan 123456789");
+
+        assertEquals(Long.valueOf(167_000L), result.totalAmount);
+        assertEquals(TotalSource.KEYWORD, result.totalSource);
+    }
+
+    //OCR02
+    @Test
+    public void parse_customerPaidLine_isNotTreatedAsTotal() {
+        ReceiptParseResult result = parse("Tong cong 167.000", "Khach thanh toan 200.000", "Tien thua 33.000");
+
+        assertEquals(Long.valueOf(167_000L), result.totalAmount);
+    }
+
+    //OCR03
+    @Test
+    public void parse_paymentMethodLabelWithoutAmount_doesNotHideRealTotal() {
+        ReceiptParseResult result = parse("Thanh toan 167.000", "Phuong thuc thanh toan", "Mat hang 250.000");
+
+        assertEquals(Long.valueOf(167_000L), result.totalAmount);
+        assertEquals(TotalSource.KEYWORD, result.totalSource);
+    }
+
+    //OCR04
+    @Test
+    public void parse_bareDigitsOnNextLine_areAcceptedButPhoneNumbersAreNot() {
+        assertEquals(Long.valueOf(167_000L), parse("Tong cong", "167000").totalAmount);
+        assertNull(parse("Tong cong", "0901234567").totalAmount);
+        assertNull(parse("Tong cong", "1234567890123").totalAmount);
+    }
+
+    //OCR04
+    @Test
+    public void parse_zeroDecimals_areIgnored() {
+        assertEquals(Long.valueOf(167_000L), parse("Tong cong 167.000,00 VND").totalAmount);
+        assertEquals(Long.valueOf(167_000L), parse("Tong cong 167,000.00").totalAmount);
+        assertEquals(Long.valueOf(1_000L), parse("Tong cong 1.000").totalAmount); //"1.000" vẫn là một nghìn
+    }
+
+    //OCR05
+    @Test
+    public void parse_storeName_skipsDateLabelAndFaxLines() {
+        assertEquals("SONOCO", parse("Ngay tao 28/06/2023", "SONOCO", "Tong cong 10.000").storeName);
+        assertEquals("CUA HANG ABC", parse("EAX 028 3822 1234", "CUA HANG ABC").storeName);
+    }
+
+    //OCR05
+    @Test
+    public void parse_storeName_noReliableLine_returnsNull() {
+        assertNull(parse("Ngay tao 28/06/2023", "028 3822 1234", "Tong cong 10.000").storeName);
+    }
 }

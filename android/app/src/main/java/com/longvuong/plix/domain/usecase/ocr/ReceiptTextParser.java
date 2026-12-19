@@ -26,13 +26,18 @@ public class ReceiptTextParser {
     private static final String[] ADDRESS_WORDS = {"dc:", "dia chi"};
     private static final String[] EXCLUDED_KEYWORDS = {
             "giam gia", "chiet khau", "khuyen mai", "tien thua", "khach dua", "tam tinh", "subtotal",
-            "sub total", "change", "diem", "chua vat", "chua thue", "truoc thue"};
+            "sub total", "change", "diem", "chua vat", "chua thue", "truoc thue",
+            "khach thanh toan", "khach tra", "tien khach", //OCR02: tiền khách đưa/trả không phải tổng hoá đơn
+            "ma thanh toan", "ma giao dich", "ma tham chieu", "so tham chieu", //OCR01: mã và số tham chiếu
+            "phuong thuc", "hinh thuc"}; //OCR03: dòng mô tả phương thức/hình thức thanh toán
 
     private static final int STORE_NAME_SCAN_LINES = 5;
     private static final int MIN_STORE_NAME_LETTERS = 2;
     private static final int MIN_BARE_DIGITS = 4;
     private static final int MAX_BARE_DIGITS = 12;
     private static final int MAX_AMOUNT_DIGITS = 15; //dài hơn thì chắc chắn vượt MAX_AMOUNT, bỏ qua để không tràn kiểu long
+    private static final int MAX_NEXT_LINE_BARE_DIGITS = 9; //số trần ở dòng kế tiếp dài hơn mức này giống mã/số điện thoại hơn là tiền
+    private static final int MAX_STORE_NAME_DIGITS = 6;     //dòng có từng này chữ số trở lên là số điện thoại/fax/mã, không phải tên cửa hàng
 
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
@@ -40,6 +45,13 @@ public class ReceiptTextParser {
     //dd/MM/yyyy, dd-MM-yyyy, dd.MM.yyyy, dd/MM/yy; chạy trên dòng đã chuẩn hoá
     private static final Pattern DATE_PATTERN = Pattern.compile(
             "(?<!\\d)(\\d{1,2})[/.\\-](\\d{1,2})[/.\\-](\\d{4}|\\d{2})(?!\\d)");
+
+    //Phần thập phân bằng 0 ở cuối ("167.000,00"): bỏ đi để còn "167.000". "1.000" (ba chữ số 0) không bị ảnh hưởng
+    private static final Pattern ZERO_DECIMALS = Pattern.compile("(?<=\\d)[.,]00(?!\\d)");
+
+    //Nhãn không thể là tên cửa hàng (ngày, giờ, điện thoại, fax, website, mã số thuế, thu ngân); khớp theo từ nguyên vẹn
+    private static final Pattern NON_STORE_NAME_WORDS = Pattern.compile(
+            "(?<![a-z])(ngay|gio|fax|tel|sdt|hotline|www|mst|thu ngan|dien thoai)(?![a-z])");
 
     //nhóm 1: số (có nhóm nghìn hoặc chữ số trần); nhóm 2: hậu tố tiền tệ vnd hoặc d (chữ đ sau chuẩn hoá)
     private static final Pattern MONEY_TOKEN = Pattern.compile(
@@ -85,34 +97,39 @@ public class ReceiptTextParser {
         return containsAny(line, TOTAL_KEYWORDS_P1) || containsAny(line, TOTAL_KEYWORDS_P2);
     }
 
-    //Tổng tiền theo từ khoá: lấy mức ưu tiên cao nhất (P1 hơn P2), trong mức đó lấy dòng cuối cùng
+    //Tổng tiền theo từ khoá: thử mức ưu tiên 1 trước, không ra mới thử mức 2
     private Long findKeywordTotal(List<String> normalized) {
-        int bestLine = -1;
-        int bestPriority = 0;
-        for (int i = 0; i < normalized.size(); i++) {
+        for (int priority = 1; priority <= 2; priority++) {
+            Long amount = findTotalAtPriority(normalized, priority);
+            if (amount != null) {
+                return amount;
+            }
+        }
+        return null;
+    }
+
+    //Duyệt từ dưới lên, lấy dòng đầu tiên của mức ưu tiên này mà THỰC SỰ có số tiền (cùng dòng hoặc dòng kế tiếp).
+    //Dòng nhãn không có tiền (vd "Phuong thuc thanh toan") không còn che mất dòng tổng rõ ràng ở phía trên (OCR03)
+    private Long findTotalAtPriority(List<String> normalized, int priority) {
+        for (int i = normalized.size() - 1; i >= 0; i--) {
             String line = normalized.get(i);
             if (containsAny(line, EXCLUDED_KEYWORDS)) {
                 continue;
             }
-            int priority = containsAny(line, TOTAL_KEYWORDS_P1) ? 1 : (containsAny(line, TOTAL_KEYWORDS_P2) ? 2 : 0);
-            if (priority == 0) {
+            int linePriority = containsAny(line, TOTAL_KEYWORDS_P1) ? 1 : (containsAny(line, TOTAL_KEYWORDS_P2) ? 2 : 0);
+            if (linePriority != priority) {
                 continue;
             }
-            if (bestLine < 0 || priority <= bestPriority) { //duyệt từ trên xuống nên dấu <= chọn dòng sau khi cùng mức
-                bestLine = i;
-                bestPriority = priority;
+            List<Long> sameLine = extractAmounts(line, true);
+            if (!sameLine.isEmpty()) {
+                return sameLine.get(sameLine.size() - 1); //token tiền cuối cùng trên dòng
             }
-        }
-        if (bestLine < 0) {
-            return null;
-        }
-
-        List<Long> sameLine = extractAmounts(normalized.get(bestLine), true);
-        if (!sameLine.isEmpty()) {
-            return sameLine.get(sameLine.size() - 1); //token tiền cuối cùng trên dòng
-        }
-        if (bestLine + 1 < normalized.size()) {
-            return amountOfWholeLine(normalized.get(bestLine + 1)); //nhãn và số nằm ở 2 dòng: chỉ xét đúng một dòng kế tiếp
+            if (i + 1 < normalized.size()) {
+                Long nextLine = amountOfWholeLine(normalized.get(i + 1)); //nhãn và số nằm ở 2 dòng: chỉ xét đúng một dòng kế tiếp
+                if (nextLine != null) {
+                    return nextLine;
+                }
+            }
         }
         return null;
     }
@@ -136,7 +153,7 @@ public class ReceiptTextParser {
     //Các số tiền hợp lệ trên một dòng theo thứ tự xuất hiện; chữ số trần chỉ nhận khi allowBare (dòng có từ khoá tổng)
     private List<Long> extractAmounts(String line, boolean allowBare) {
         List<Long> amounts = new ArrayList<>();
-        Matcher matcher = MONEY_TOKEN.matcher(stripDates(line));
+        Matcher matcher = MONEY_TOKEN.matcher(prepare(line));
         while (matcher.find()) {
             Long amount = toAmount(matcher, allowBare);
             if (amount != null) {
@@ -146,18 +163,26 @@ public class ReceiptTextParser {
         return amounts;
     }
 
-    //Dòng kế tiếp chỉ được nhận khi cả dòng là một token tiền (không nhận chữ số trần)
+    //Dòng kế tiếp chỉ được nhận khi cả dòng là một token tiền. Số trần (vd "167000") được nhận nếu không giống mã:
+    //không bắt đầu bằng 0 (số điện thoại) và không quá MAX_NEXT_LINE_BARE_DIGITS chữ số
     private Long amountOfWholeLine(String line) {
-        Matcher matcher = MONEY_TOKEN.matcher(stripDates(line).trim());
+        Matcher matcher = MONEY_TOKEN.matcher(prepare(line).trim());
         if (!matcher.matches()) {
             return null;
         }
-        return toAmount(matcher, false);
+        String number = matcher.group(1);
+        boolean bare = number.indexOf('.') < 0 && number.indexOf(',') < 0 && matcher.group(2) == null;
+        if (bare && (number.startsWith("0") || number.length() > MAX_NEXT_LINE_BARE_DIGITS)) {
+            return null;
+        }
+        return toAmount(matcher, true);
     }
 
-    //Bỏ ngày khỏi dòng trước khi tìm số tiền để '2026' hay '11.202' trong ngày không bị hiểu là tiền
-    private static String stripDates(String line) {
-        return DATE_PATTERN.matcher(line).replaceAll(" ");
+    //Bỏ ngày khỏi dòng trước khi tìm số tiền để '2026' hay '11.202' trong ngày không bị hiểu là tiền,
+    //rồi bỏ phần thập phân ",00" để "167.000,00" còn "167.000"
+    private static String prepare(String line) {
+        String withoutDates = DATE_PATTERN.matcher(line).replaceAll(" ");
+        return ZERO_DECIMALS.matcher(withoutDates).replaceAll("");
     }
 
     private Long toAmount(Matcher matcher, boolean allowBare) {
@@ -208,7 +233,8 @@ public class ReceiptTextParser {
     }
 
     //Tên cửa hàng: dòng đầu tiên trong 5 dòng đầu có ít nhất 2 chữ cái (loại luôn dòng chỉ gồm số, ngày, điện thoại),
-    //không chứa từ tiêu đề, từ địa chỉ hay từ khoá tổng; giữ nguyên chữ gốc của dòng
+    //không chứa từ tiêu đề, từ địa chỉ hay từ khoá tổng; giữ nguyên chữ gốc của dòng.
+    //Loại thêm dòng có ngày, nhãn ngày/giờ/điện thoại/fax hoặc nhiều chữ số hơn chữ cái (OCR05); không còn dòng nào hợp lệ thì trả null để ghi chú để trống
     private String findStoreName(List<String> originalLines, List<String> normalized) {
         int scan = Math.min(STORE_NAME_SCAN_LINES, normalized.size());
         for (int i = 0; i < scan; i++) {
@@ -219,6 +245,13 @@ public class ReceiptTextParser {
             if (containsAny(line, TITLE_WORDS) || containsAny(line, ADDRESS_WORDS) || hasTotalKeyword(line)) {
                 continue;
             }
+            if (DATE_PATTERN.matcher(line).find() || NON_STORE_NAME_WORDS.matcher(line).find()) {
+                continue; //dòng ngày/giờ/điện thoại/fax không phải tên cửa hàng
+            }
+            int digits = countDigits(line);
+            if (digits >= MAX_STORE_NAME_DIGITS || digits > countLetters(line)) {
+                continue; //nhiều chữ số hơn chữ cái: số điện thoại, fax, mã
+            }
             return originalLines.get(i).trim();
         }
         return null;
@@ -228,6 +261,16 @@ public class ReceiptTextParser {
         int count = 0;
         for (int i = 0; i < line.length(); i++) {
             if (Character.isLetter(line.charAt(i))) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static int countDigits(String line) {
+        int count = 0;
+        for (int i = 0; i < line.length(); i++) {
+            if (Character.isDigit(line.charAt(i))) {
                 count++;
             }
         }
