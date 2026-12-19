@@ -6,6 +6,11 @@ import com.google.gson.Gson;
 import com.longvuong.plix.data.remote.dto.ErrorResponseDto;
 
 import java.io.IOException;
+import java.io.InterruptedIOException;
+import java.net.NoRouteToHostException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+import java.util.concurrent.TimeoutException;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -21,8 +26,15 @@ public class ErrorMapper {
     }
 
     public <T> Result<T> mapThrowable(Throwable throwable) {
-        if (throwable instanceof IOException) {
+        if (throwable instanceof SocketTimeoutException || throwable instanceof TimeoutException
+                || (throwable instanceof InterruptedIOException && "timeout".equalsIgnoreCase(throwable.getMessage()))) {
+            return new Result.Error<>(ErrorType.NETWORK, "Máy chủ phản hồi chậm, vui lòng thử lại sau", throwable);
+        }
+        if (throwable instanceof UnknownHostException || throwable instanceof NoRouteToHostException) {
             return new Result.Error<>(ErrorType.NETWORK, "Không có kết nối mạng", throwable);
+        }
+        if (throwable instanceof IOException) {
+            return new Result.Error<>(ErrorType.NETWORK, "Không thể hoàn tất yêu cầu, vui lòng thử lại", throwable);
         }
         return new Result.Error<>(ErrorType.UNKNOWN, "Đã xảy ra lỗi không xác định, vui lòng thử lại", throwable);
     }
@@ -56,7 +68,7 @@ public class ErrorMapper {
         if (code >= 500) {
             return new Result.Error<>(ErrorType.SERVER, "Máy chủ đang bận, thử lại sau", null);
         }
-        return new Result.Error<>(ErrorType.UNKNOWN, "Đã xảy ra lỗi không xác định (mã " + code + ")", null);
+        return new Result.Error<>(ErrorType.UNKNOWN, "Không thể hoàn tất yêu cầu, vui lòng thử lại", null);
     }
 
     //Lỗi trả về từ Supabase Auth khi đăng nhập/đăng ký: nhận diện theo error_code của Supabase; lỗi lạ dùng câu chung, không đưa mã HTTP ra giao diện

@@ -7,6 +7,8 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 
 public class ErrorMapperTest {
 
@@ -14,12 +16,27 @@ public class ErrorMapperTest {
 
     @Test
     public void mapThrowable_ioException_returnsNetworkError() {
-        Result<Object> result = errorMapper.mapThrowable(new IOException("Mất kết nối"));
+        Result<Object> result = errorMapper.mapThrowable(new UnknownHostException());
 
         assertTrue(result instanceof Result.Error);
         Result.Error<Object> error = (Result.Error<Object>) result;
         assertEquals(ErrorType.NETWORK, error.type);
         assertEquals("Không có kết nối mạng", error.message);
+    }
+
+    @Test
+    public void slowServerAndIoFailuresDoNotClaimOffline() {
+        Result.Error<Object> timeout = (Result.Error<Object>) errorMapper.mapThrowable(new SocketTimeoutException());
+        assertEquals("Máy chủ phản hồi chậm, vui lòng thử lại sau", timeout.message);
+        Result.Error<Object> io = (Result.Error<Object>) errorMapper.mapThrowable(new IOException());
+        assertFalse(io.message.contains("Không có kết nối mạng"));
+    }
+
+    @Test
+    public void unknownHttpCodeIsNotDisplayed() {
+        Result.Error<Object> error = (Result.Error<Object>) errorMapper.mapHttpCode(418);
+        assertEquals(ErrorType.UNKNOWN, error.type);
+        assertFalse(error.message.contains("418"));
     }
 
     @Test
