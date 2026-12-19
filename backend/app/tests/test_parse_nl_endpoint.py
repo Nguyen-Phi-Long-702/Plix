@@ -257,7 +257,9 @@ def test_parse_nl_keeps_original_text_and_excludes_dates(date):
     assert items[0]["category_id"] == "sys_an_uong"
 
 
-@pytest.mark.parametrize("text", ["-50k", "ăn - 50.000đ", "0đ", "1500000000000k", "5/1"])
+@pytest.mark.parametrize("text", [
+    "-50k", "ăn - 50.000đ", "0đ", "1500000000000k", "5/1", "tiền nhà tháng 12", "1tr5000"
+])
 def test_invalid_amount_or_date_cannot_be_reinterpreted_by_gemini(monkeypatch, text):
     async def fake_gemini(*args, **kwargs):
         return [ValidatedItem(50000, "sys_an_uong", 0.8)]

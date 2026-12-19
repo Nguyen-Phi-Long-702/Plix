@@ -17,16 +17,26 @@ MAX_AMOUNT = 999_999_999_999
 # Dấu phẩy nằm giữa hai chữ số (ví dụ "35,000đ", "12,5k") là một phần của số, không tách.
 _SPLIT_PATTERN = re.compile(r"(?<!\d),|,(?!\d)|\+|\b(?:và|rồi)\b", re.IGNORECASE)
 
-# Ngày dạng "16/12" hoặc "16/12/2026": các số bên trong không phải số tiền.
-_DATE_PATTERN = re.compile(r"(?<!\d)\d{1,2}\s*/\s*\d{1,2}(?:\s*/\s*\d{2,4})?(?!\d)")
+_THOUSANDS = r"k|nghìn|nghin|ngàn|ngan"
+_MILLIONS = r"triệu|trieu|tr"
+_DONG = r"đồng|dong|đ|vnd"
+_UNITS = rf"{_THOUSANDS}|{_MILLIONS}|{_DONG}"
 
-# Một số (có thể có dấu chấm/phẩy bên trong) và đơn vị đi kèm (nếu có).
-# Đơn vị: "k"/"nghìn"/"ngàn" (nhân 1.000), "triệu"/"trieu"/"tr" (nhân 1.000.000), "đ"/"vnd" (VNĐ nguyên).
-# (?!\w) ở cuối đơn vị: đơn vị phải đứng riêng, không dính vào chữ phía sau
-# (ví dụ "2 kem" không được hiểu là "2k" + "em").
+# Che ngày và các mốc lịch đơn lẻ nhưng giữ tiền trong "mỗi tháng 12 triệu".
+_DATE_PATTERN = re.compile(
+    r"(?<!\d)\d{1,2}\s*/\s*\d{1,2}(?:\s*/\s*\d{2,4})?(?!\d)"
+    r"|\b(?:ngày|ngay|tháng|thang)\s+\d{1,2}(?:\s*/\s*\d{4})?"
+    rf"(?!\d|[.,]\d|\s*(?:{_UNITS}|tr\d+)\b)"
+    r"|\b(?:năm|nam)\s+(?:19|20)\d{2}\b",
+    re.IGNORECASE,
+)
+
+# Giữ toàn bộ cụm tiền trong một match để khi bỏ tiền khỏi ghi chú không còn lẻ phần nghìn.
 _NUMBER_PATTERN = re.compile(
     r"(?P<negative>[-−]\s*)?(?P<number>\d+(?:[.,]\d+)*)"
-    r"(?:\s*(?P<unit>k|nghìn|nghin|ngàn|ngan|triệu|trieu|tr|đ|vnd)(?!\w))?",
+    rf"(?:\s*(?P<unit>{_UNITS})"
+    rf"(?:(?P<compact>\d+)|\b(?:\s+(?P<thousands>\d+)\s*(?:{_THOUSANDS})\b)?)"
+    rf"(?:\s+(?:{_DONG})\b)?(?!\w))?",
     re.IGNORECASE,
 )
 
@@ -72,6 +82,25 @@ def _number_to_amount(number: str, unit: Optional[str]) -> Optional[int]:
     return None
 
 
+def _matched_amount(match: "re.Match[str]") -> Optional[int]:
+    if match.group("negative"):
+        return None
+    number, unit, compact, thousands = match.group("number", "unit", "compact", "thousands")
+    amount = _number_to_amount(number, unit)
+    if amount is None:
+        return None
+    if compact or thousands:
+        # 1tr5 = 1,5 triệu, trong khi 1 triệu 5 nghìn = 1.005.000đ.
+        if not number.isdigit() or _UNIT_MULTIPLIER.get(unit.lower()) != MILLION_MULTIPLIER:
+            return None
+        if compact and (unit.lower() != "tr" or len(compact) > 3):
+            return None
+        if thousands and len(thousands) > 3:
+            return None
+        amount += int(compact.ljust(3, "0") if compact else thousands) * THOUSAND_MULTIPLIER
+    return amount if 1 <= amount <= MAX_AMOUNT else None
+
+
 def _find_money(text: str) -> Optional[Tuple[Optional[int], "re.Match[str]"]]:
     """Chọn số tiền của `text`. Trả (số tiền hoặc None nếu không rõ nghĩa, match của số đó),
     hoặc None nếu không có số nào là ứng viên.
@@ -85,14 +114,9 @@ def _find_money(text: str) -> Optional[Tuple[Optional[int], "re.Match[str]"]]:
         return None
     with_unit = [match for match in candidates if match.group("unit")]
     chosen = (with_unit or candidates)[0]
-    if chosen.group("negative"):
-        return None, chosen
     if not with_unit and (len(candidates) > 1 or _LETTER_AFTER_PATTERN.match(text, chosen.end())):
         return None, chosen
-    amount = _number_to_amount(chosen.group("number"), chosen.group("unit"))
-    if amount is None or not 1 <= amount <= MAX_AMOUNT:
-        return None, chosen
-    return amount, chosen
+    return _matched_amount(chosen), chosen
 
 
 def extract_money(text: str) -> Optional[int]:

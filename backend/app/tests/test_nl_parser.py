@@ -93,6 +93,39 @@ def test_extract_money_takes_first_amount_from_left():
     assert extract_money("phở 50k giảm 10k") == 50000
 
 
+@pytest.mark.parametrize("money, expected", [
+    ("12 triệu 300 nghìn", 12_300_000),
+    ("2 triệu 500 nghìn đồng", 2_500_000),
+    ("2 trieu 50 ngan", 2_050_000),
+    ("2tr 5k", 2_005_000),
+    ("1tr5", 1_500_000),
+    ("1TR05", 1_050_000),
+    ("1tr005", 1_005_000),
+    ("50.000 đồng", 50_000),
+    ("50,000 dong", 50_000),
+    ("999999 triệu 999 nghìn", 999_999_999_000),
+])
+def test_vietnamese_money_is_consumed_as_one_span(money, expected):
+    text = f"tiền trọ {money} hôm qua"
+    assert extract_money(text) == expected
+    assert remove_money(text) == "tiền trọ hôm qua"
+
+
+@pytest.mark.parametrize("text", [
+    "1tr5000", "2 triệu 1000 nghìn", "1,5 triệu 200 nghìn", "-1tr5", "1000000tr5",
+    "tiền nhà tháng 12", "tiền nhà thang 12/2026", "ăn sáng ngày 20", "học phí năm 2026",
+])
+def test_invalid_compounds_and_calendar_numbers_are_not_money(text):
+    assert extract_money(text) is None
+
+
+def test_month_marker_does_not_hide_a_real_payment():
+    assert extract_money("tiền nhà tháng 12 2500000") == 2_500_000
+    assert extract_money("lương mỗi tháng 12 triệu") == 12_000_000
+    assert extract_money("mỗi tháng 1tr5") == 1_500_000
+    assert extract_money("tháng 12.500.000đ") == 12_500_000
+
+
 def test_split_then_extract_money_for_each_part():
     parts = split_sentences("phở 50k, grab 35k")
 
