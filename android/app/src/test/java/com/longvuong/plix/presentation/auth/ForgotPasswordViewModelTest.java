@@ -30,6 +30,19 @@ public class ForgotPasswordViewModelTest {
         viewModel = new ForgotPasswordViewModel(savedStateHandle, fakeAuthManager, new FormValidator());
     }
 
+    @Test
+    public void recoveryTrimsEmailAndCodeOnlyAndClearsFieldErrors() {
+        viewModel.requestCode(" a@b.c ");
+        viewModel.resetPassword(" ", " secret ", " secret ");
+        assertEquals(AuthField.CODE, viewModel.getErrorField());
+        viewModel.clearError();
+        assertTrue(viewModel.getResetState().getValue() instanceof UiState.Empty);
+        viewModel.resetPassword(" 123456 ", " secret ", " secret ");
+        assertEquals("a@b.c", fakeAuthManager.lastEmail);
+        assertEquals("123456", fakeAuthManager.lastCode);
+        assertEquals(" secret ", fakeAuthManager.lastNewPassword);
+    }
+
     private void assertError(String expectedMessage, UiState<Void> state) {
         assertTrue(state instanceof UiState.Error);
         assertEquals(expectedMessage, ((UiState.Error<Void>) state).message);

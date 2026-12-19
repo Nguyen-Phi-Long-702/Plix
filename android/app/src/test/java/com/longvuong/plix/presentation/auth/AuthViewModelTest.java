@@ -26,6 +26,17 @@ public class AuthViewModelTest {
     }
 
     @Test
+    public void editingClearsThePreviousFieldError() {
+        viewModel.login(" ", "password");
+        assertEquals(AuthField.EMAIL, viewModel.getErrorField());
+        viewModel.clearError();
+        assertTrue(viewModel.getAuthState().getValue() instanceof UiState.Empty);
+        assertEquals(null, viewModel.getErrorField());
+        viewModel.register("a@b.com", " password ", "password");
+        assertEquals(AuthField.CONFIRM, viewModel.getErrorField());
+    }
+
+    @Test
     public void register_confirmPasswordDiffers_emitsMismatchError() {
         viewModel.register("long@gmail.com", "12345678", "12345679");
 

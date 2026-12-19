@@ -54,7 +54,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Email"
+            android:labelFor="@id/editEmail"
+            android:text="@string/email"
             android:textAppearance="@style/TextAppearance.Plix.Label" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -71,7 +72,7 @@
                 android:id="@+id/editEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="ban@email.com"
+                android:hint="@string/email_example"
                 android:inputType="textEmailAddress" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -79,7 +80,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_16"
-            android:text="Mật khẩu"
+            android:labelFor="@id/editPassword"
+            android:text="@string/password"
             android:textAppearance="@style/TextAppearance.Plix.Label" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -88,13 +90,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_8"
-            app:hintEnabled="false">
+            app:hintEnabled="false"
+            app:startIconDrawable="@drawable/ic_lock"
+            app:startIconTint="@color/text_secondary"
+            app:endIconMode="password_toggle"
+            app:endIconContentDescription="@string/password_toggle_content_description">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="••••••••"
+                android:hint="@string/password_hint"
                 android:inputType="textPassword" />
         </com.google.android.material.textfield.TextInputLayout>
         <TextView

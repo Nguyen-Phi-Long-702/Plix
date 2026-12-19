@@ -103,7 +103,7 @@ public class ForgotPasswordFragment extends Fragment {
             layoutStepCode.setVisibility(enterCode ? View.VISIBLE : View.GONE);
             if (enterCode) {
                 textStepCodeDescription.setText(
-                        "Đã gửi mã tới " + viewModel.getEmail() + ". Nhập mã và mật khẩu mới");
+                        getString(R.string.recovery_sent, viewModel.getEmail()));
                 startResendCountdown(); //cũng chạy lại khi xoay màn hình hoặc process death: thời gian còn lại tính từ lastSentAt
             }
         });
