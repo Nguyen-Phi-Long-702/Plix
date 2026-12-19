@@ -125,7 +125,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             textCategoryBadge.setTextColor(ContextCompat.getColor(context, isCustom ? R.color.primary_dark : R.color.text_secondary));
 
             boolean isOwnedByCurrentUser = isCustom && category.userId.equals(currentUserId);
-            int visibility = isOwnedByCurrentUser ? View.VISIBLE : View.GONE;
+            int visibility = isOwnedByCurrentUser ? View.VISIBLE : View.INVISIBLE;
             buttonEdit.setVisibility(visibility);
             buttonDelete.setVisibility(visibility);
             buttonEdit.setContentDescription("Sửa danh mục " + category.name);

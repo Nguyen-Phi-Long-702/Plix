@@ -118,7 +118,7 @@
                 android:layout_weight="1"
                 android:textAppearance="@style/TextAppearance.Plix.BodySmall"
                 android:textColor="@color/info_text"
-                tools:text="Danh mục này chưa có đủ giao dịch để Plix nhận diện bất thường (cần tối thiểu 5 giao dịch). Cứ tiếp tục ghi chép — tính năng sẽ tự bật khi có đủ dữ liệu." />
+                tools:text="Plix cần ít nhất 5 giao dịch trong danh mục này để phát hiện khoản chi bất thường." />
         </LinearLayout>
 
         <LinearLayout
@@ -146,7 +146,7 @@
                 android:layout_weight="1"
                 android:textAppearance="@style/TextAppearance.Plix.BodySmall"
                 android:textColor="@color/info_text"
-                tools:text="Giao dịch này được Plix tự động tạo từ giao dịch định kỳ &quot;Tiền nhà tháng 9&quot;. Sửa hoặc xoá chỉ ảnh hưởng riêng kỳ này — các kỳ khác không thay đổi." />
+                tools:text="Giao dịch này được Plix tự động tạo từ giao dịch định kỳ &quot;Tiền nhà tháng 9&quot;. Bạn chỉ sửa hoặc xoá giao dịch của kỳ này." />
         </LinearLayout>
 
         <LinearLayout
@@ -179,7 +179,7 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.Plix.BodySmall"
                     android:textColor="@color/warn_strong"
-                    tools:text="Số tiền đọc từ hóa đơn chưa chắc chắn. Hãy đối chiếu với tổng thực trả trên hóa đơn." />
+                    tools:text="Số tiền đọc từ hoá đơn chưa chắc chắn. Hãy đối chiếu với tổng thực trả trên hoá đơn." />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonReceiptWarningDismiss"
@@ -236,7 +236,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_8"
             app:hintEnabled="false"
-            app:suffixText="đ"
+            app:expandedHintEnabled="false"
+            app:suffixText="@string/currency_suffix"
             app:suffixTextAppearance="@style/TextAppearance.Plix.AmountSuffix">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -397,7 +398,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="top"
-                android:hint="vd: cà phê highlands, ăn trưa..."
+                android:hint="@string/note_example"
                 android:imeOptions="actionDone"
                 android:inputType="textCapSentences|textMultiLine"
                 android:minLines="2" />

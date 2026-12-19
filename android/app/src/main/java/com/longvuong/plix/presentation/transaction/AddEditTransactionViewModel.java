@@ -59,9 +59,9 @@ public class AddEditTransactionViewModel extends ViewModel {
     private static final String KEY_RECURRING_DAY = "draft_recurring_day";
     private static final String KEY_WARNING_DISMISSED = "draft_receipt_warning_dismissed";
     private static final String AMOUNT_UNCERTAIN_WARNING =
-            "Số tiền đọc từ hóa đơn chưa chắc chắn. Hãy đối chiếu với tổng thực trả trên hóa đơn.";
+            "Số tiền đọc từ hoá đơn chưa chắc chắn. Hãy đối chiếu với tổng thực trả trên hoá đơn.";
     private static final String DATE_ESTIMATED_WARNING =
-            "Hóa đơn không có ngày hợp lệ nên Plix điền ngày hôm nay. Hãy kiểm tra ngày.";
+            "Hoá đơn không có ngày hợp lệ nên Plix điền ngày hôm nay. Hãy kiểm tra ngày.";
     private static final String RECURRENCE_RULE_PREFIX = "MONTHLY:";
     private static final long CATEGORIZE_DEBOUNCE_MS = 500;
     private static final float LOW_CONFIDENCE_THRESHOLD = 0.4f;

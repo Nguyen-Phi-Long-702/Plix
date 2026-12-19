@@ -67,7 +67,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_8"
             app:hintEnabled="false"
-            app:suffixText="đ"
+            app:expandedHintEnabled="false"
+            app:suffixText="@string/currency_suffix"
             app:suffixTextAppearance="@style/TextAppearance.Plix.AmountSuffix">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -133,7 +134,8 @@
                 android:layout_marginTop="@dimen/spacing_8"
                 app:helperText="Cập nhật thủ công khi bạn tiết kiệm thêm."
                 app:hintEnabled="false"
-                app:suffixText="đ"
+                app:expandedHintEnabled="false"
+                app:suffixText="@string/currency_suffix"
                 app:suffixTextAppearance="@style/TextAppearance.Plix.AmountSuffix">
 
                 <com.google.android.material.textfield.TextInputEditText

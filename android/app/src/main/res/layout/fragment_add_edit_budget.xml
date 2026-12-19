@@ -150,7 +150,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_8"
             app:hintEnabled="false"
-            app:suffixText="đ"
+            app:expandedHintEnabled="false"
+            app:suffixText="@string/currency_suffix"
             app:suffixTextAppearance="@style/TextAppearance.Plix.AmountSuffix">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -220,10 +221,11 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/textBudgetHint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_8"
-            android:text="Khi chi tiêu vượt ngưỡng, thanh tiến độ sẽ đổi màu và Plix gửi thông báo nhắc bạn."
+            android:text="@string/budget_hint"
             android:textAppearance="@style/TextAppearance.Plix.Hint" />
 
         </LinearLayout>
