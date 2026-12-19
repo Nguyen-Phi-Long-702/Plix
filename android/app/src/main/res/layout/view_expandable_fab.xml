@@ -33,6 +33,7 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardFabQuickAdd"
+                android:contentDescription="@string/quick_add"
                 style="@style/Widget.Plix.Card"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -54,7 +55,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Nhập nhanh (AI)"
+                        android:text="@string/quick_add"
                         android:textAppearance="@style/TextAppearance.Plix.Label"
                         android:textColor="@color/text_primary" />
 
@@ -77,6 +78,7 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardFabAddTransaction"
+                android:contentDescription="@string/add_transaction"
                 style="@style/Widget.Plix.Card"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -98,7 +100,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Thêm giao dịch"
+                        android:text="@string/add_transaction"
                         android:textAppearance="@style/TextAppearance.Plix.Label"
                         android:textColor="@color/text_primary" />
 
@@ -168,7 +170,7 @@
             android:id="@+id/fabMain"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="Thêm"
+            android:contentDescription="@string/add"
             app:srcCompat="@drawable/ic_plus" />
     </LinearLayout>
 </merge>

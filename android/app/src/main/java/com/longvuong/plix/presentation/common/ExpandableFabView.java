@@ -2,10 +2,14 @@ package com.longvuong.plix.presentation.common;
 
 import android.content.Context;
 import android.util.AttributeSet;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.OnBackPressedDispatcherOwner;
+import androidx.activity.ViewTreeOnBackPressedDispatcherOwner;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -14,8 +18,14 @@ import com.longvuong.plix.R;
 
 //FAB mở rộng dùng chung: nút chính (+) mở menu "Nhập nhanh (AI)" / "Thêm giao dịch" / "Quét hoá đơn" kèm lớp phủ. Chỉ giữ trạng thái đóng/mở của giao diện; hành động bấm do Fragment gắn listener
 public class ExpandableFabView extends FrameLayout {
-    private static final float EXPANDED_ROTATION = 45f;
-    private static final long ROTATION_DURATION_MS = 200L;
+    private final OnBackPressedCallback closeMenu = new OnBackPressedCallback(true) {
+        @Override
+        public void handleOnBackPressed() {
+            collapse();
+        }
+    };
+    private View topShade;
+    private View bottomShade;
 
     private final View scrim;
     private final View menu;
@@ -93,9 +103,51 @@ public class ExpandableFabView extends FrameLayout {
         expanded = expand;
         scrim.setVisibility(expand ? View.VISIBLE : View.GONE);
         menu.setVisibility(expand ? View.VISIBLE : View.GONE);
-        fabMain.animate()
-                .rotation(expand ? EXPANDED_ROTATION : 0f)
-                .setDuration(ROTATION_DURATION_MS)
-                .start();
+        fabMain.setImageResource(expand ? R.drawable.ic_close : R.drawable.ic_plus);
+        fabMain.setContentDescription(getContext().getString(expand ? R.string.close_menu : R.string.add));
+        if (expand) {
+            OnBackPressedDispatcherOwner owner = ViewTreeOnBackPressedDispatcherOwner.get(this);
+            if (owner != null) {
+                owner.getOnBackPressedDispatcher().addCallback(closeMenu);
+            }
+            // Phần scrim trong Fragment không bao phủ ActionBar và thanh điều hướng.
+            if (getRootView() instanceof FrameLayout) {
+                FrameLayout root = (FrameLayout) getRootView();
+                int[] position = new int[2];
+                getLocationInWindow(position);
+                topShade = shade(root, Gravity.TOP, position[1]);
+                bottomShade = shade(root, Gravity.BOTTOM, root.getHeight() - position[1] - getHeight());
+            }
+        } else {
+            closeMenu.remove();
+            removeShade(topShade);
+            removeShade(bottomShade);
+            topShade = bottomShade = null;
+        }
+    }
+
+    private View shade(FrameLayout root, int gravity, int height) {
+        if (height <= 0) {
+            return null;
+        }
+        View shade = new View(getContext());
+        shade.setBackgroundResource(R.color.black);
+        shade.setAlpha(scrim.getAlpha());
+        shade.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        shade.setOnClickListener(v -> collapse());
+        root.addView(shade, new LayoutParams(LayoutParams.MATCH_PARENT, height, gravity));
+        return shade;
+    }
+
+    private void removeShade(View shade) {
+        if (shade != null && shade.getParent() instanceof FrameLayout) {
+            ((FrameLayout) shade.getParent()).removeView(shade);
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        collapse();
+        super.onDetachedFromWindow();
     }
 }
