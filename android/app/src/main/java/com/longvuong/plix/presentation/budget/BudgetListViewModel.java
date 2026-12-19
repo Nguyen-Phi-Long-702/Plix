@@ -3,6 +3,7 @@ package com.longvuong.plix.presentation.budget;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.longvuong.plix.core.auth.AuthManager;
@@ -35,7 +36,7 @@ public class BudgetListViewModel extends ViewModel {
     private final DeleteBudgetUseCase deleteBudgetUseCase;
     private final AuthManager authManager;
 
-    private final String currentPeriod = YearMonth.now().toString();
+    private final MutableLiveData<String> period = new MutableLiveData<>(YearMonth.now().toString());
 
     private final MediatorLiveData<UiState<List<BudgetEntity>>> budgetListState = new MediatorLiveData<>();
     private final MutableLiveData<Map<String, BudgetProgress>> progressByBudgetId = new MutableLiveData<>(new HashMap<>());
@@ -57,7 +58,7 @@ public class BudgetListViewModel extends ViewModel {
         this.authManager = authManager;
 
         budgetListState.setValue(new UiState.Loading<>());
-        budgetListState.addSource(budgetRepository.getActiveByPeriod(currentPeriod), budgets -> {
+        budgetListState.addSource(Transformations.switchMap(period, budgetRepository::getActiveByPeriod), budgets -> {
             latestBudgets = budgets != null ? budgets : new ArrayList<>();
             recomputeAndPublish();
         });
@@ -69,8 +70,8 @@ public class BudgetListViewModel extends ViewModel {
 
     private void recomputeAndPublish() {
         Map<String, BudgetProgress> progressMap = new HashMap<>();
-        long periodStart = CalculateBudgetProgressUseCase.periodStartAtMillis(currentPeriod);
-        long periodEnd = CalculateBudgetProgressUseCase.periodEndAtMillis(currentPeriod);
+        long periodStart = CalculateBudgetProgressUseCase.periodStartAtMillis(getPeriod());
+        long periodEnd = CalculateBudgetProgressUseCase.periodEndAtMillis(getPeriod());
         for (BudgetEntity budget : latestBudgets) {
             progressMap.put(budget.id,
                     calculateBudgetProgressUseCase.execute(budget, latestTransactions, periodStart, periodEnd));
@@ -80,8 +81,19 @@ public class BudgetListViewModel extends ViewModel {
                 ? new UiState.Empty<>() : new UiState.Success<>(latestBudgets));
     }
 
+    public String getPeriod() {
+        return period.getValue();
+    }
+
+    public void shiftMonth(int offset) {
+        latestBudgets = new ArrayList<>();
+        progressByBudgetId.setValue(new HashMap<>());
+        budgetListState.setValue(new UiState.Loading<>());
+        period.setValue(YearMonth.parse(getPeriod()).plusMonths(offset).toString());
+    }
+
     public String getPeriodLabel() {
-        return "Kỳ: " + BudgetDisplayName.periodLabel(currentPeriod);
+        return "Kỳ: " + BudgetDisplayName.periodLabel(getPeriod());
     }
 
     public LiveData<UiState<List<BudgetEntity>>> getBudgetListState() {

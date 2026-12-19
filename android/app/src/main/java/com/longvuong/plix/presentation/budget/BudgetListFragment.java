@@ -73,6 +73,8 @@ public class BudgetListFragment extends Fragment {
         fabAddBudget.setOnClickListener(v -> navigateToAddBudget());
         viewEmptyState.setOnActionClickListener(v -> navigateToAddBudget());
         textBudgetPeriod.setText(viewModel.getPeriodLabel());
+        view.findViewById(R.id.buttonPreviousMonth).setOnClickListener(v -> changeMonth(-1));
+        view.findViewById(R.id.buttonNextMonth).setOnClickListener(v -> changeMonth(1));
         viewModel.getBudgetListState().observe(getViewLifecycleOwner(), this::renderState);
         viewModel.getProgressByBudgetId().observe(getViewLifecycleOwner(), adapter::submitProgress);
         viewModel.getProgressByBudgetId().observe(getViewLifecycleOwner(), progress -> refreshProjection());
@@ -149,8 +151,15 @@ public class BudgetListFragment extends Fragment {
         recyclerBudgets.setAdapter(adapter);
     }
 
+    private void changeMonth(int offset) {
+        viewModel.shiftMonth(offset);
+        textBudgetPeriod.setText(viewModel.getPeriodLabel());
+    }
+
     private void navigateToAddBudget() {
-        Navigation.findNavController(requireView()).navigate(R.id.action_budgetGoalFragment_to_addEditBudgetFragment);
+        Bundle args = new Bundle();
+        args.putString(AddEditBudgetViewModel.ARG_PERIOD, viewModel.getPeriod());
+        Navigation.findNavController(requireView()).navigate(R.id.action_budgetGoalFragment_to_addEditBudgetFragment, args);
     }
 
     private void navigateToEditBudget(BudgetEntity budget) {
@@ -192,7 +201,7 @@ public class BudgetListFragment extends Fragment {
         viewEmptyState.setVisibility(state instanceof UiState.Empty ? View.VISIBLE : View.GONE);
         boolean hasData = state instanceof UiState.Success;
         recyclerBudgets.setVisibility(hasData ? View.VISIBLE : View.GONE);
-        textBudgetPeriod.setVisibility(hasData ? View.VISIBLE : View.GONE);
+        requireView().findViewById(R.id.textBudgetScope).setVisibility(hasData ? View.VISIBLE : View.GONE);
         if (hasData) {
             adapter.submitList(((UiState.Success<List<BudgetEntity>>) state).data);
         }

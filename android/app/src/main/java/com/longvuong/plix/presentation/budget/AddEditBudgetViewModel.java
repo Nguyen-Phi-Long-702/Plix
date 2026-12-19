@@ -28,6 +28,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel;
 
 @HiltViewModel
 public class AddEditBudgetViewModel extends ViewModel {
+    public static final String ARG_PERIOD = "period";
     public static final String ARG_BUDGET_ID = "budgetId";
     private final BudgetRepository budgetRepository;
     private final AddBudgetUseCase addBudgetUseCase;
@@ -67,12 +68,19 @@ public class AddEditBudgetViewModel extends ViewModel {
     }
 
     public void init(@Nullable String budgetId) {
+        init(budgetId, null);
+    }
+
+    public void init(@Nullable String budgetId, @Nullable String initialPeriod) {
         if (initialized) {
             return;
         }
         initialized = true;
         this.editingBudgetId = budgetId;
         if (budgetId == null) {
+            if (initialPeriod != null) {
+                period = initialPeriod;
+            }
             formReady.setValue(true);
         } else {
             loadExistingBudget(budgetId);

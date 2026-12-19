@@ -12,17 +12,52 @@
 
         <include layout="@layout/partial_budget_goal_tabs" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/spacing_8"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/buttonPreviousMonth"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/previous_month"
+                android:rotation="180"
+                android:src="@drawable/ic_chev_right"
+                app:tint="@color/primary" />
+
+            <TextView
+                android:id="@+id/textBudgetPeriod"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.Plix.SectionTitle"
+                tools:text="Kỳ: Tháng 10/2026" />
+
+            <ImageButton
+                android:id="@+id/buttonNextMonth"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/next_month"
+                android:src="@drawable/ic_chev_right"
+                app:tint="@color/primary" />
+        </LinearLayout>
+
         <TextView
-            android:id="@+id/textBudgetPeriod"
-            android:layout_width="wrap_content"
+            android:id="@+id/textBudgetScope"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/spacing_16"
-            android:layout_marginTop="@dimen/spacing_12"
             android:layout_marginBottom="@dimen/spacing_8"
-            android:textAppearance="@style/TextAppearance.Plix.Label"
-            android:visibility="gone"
-            tools:text="Kỳ: Tháng 10/2026"
-            tools:visibility="visible" />
+            android:text="@string/month_expense_scope"
+            android:textAppearance="@style/TextAppearance.Plix.Caption"
+            android:visibility="gone" />
 
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
             android:id="@+id/swipeRefresh"
@@ -65,7 +100,7 @@
                 android:visibility="gone"
                 app:emptyActionText="Tạo ngân sách"
                 app:emptyIcon="@drawable/ic_wallet"
-                app:emptyMessage="Tạo ngân sách đầu tiên để theo dõi chi tiêu theo tháng."
+                app:emptyMessage="@string/empty_budget_month"
                 app:emptyTitle="Chưa có ngân sách" />
         </FrameLayout>
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

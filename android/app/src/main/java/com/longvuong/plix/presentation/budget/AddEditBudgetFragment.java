@@ -81,7 +81,7 @@ public class AddEditBudgetFragment extends Fragment {
         String budgetId = getArguments() != null
                 ? getArguments().getString(AddEditBudgetViewModel.ARG_BUDGET_ID)
                 : null;
-        viewModel.init(budgetId);
+        viewModel.init(budgetId, getArguments() == null ? null : getArguments().getString(AddEditBudgetViewModel.ARG_PERIOD));
         ActionBarTitle.set(this, viewModel.isEditMode() ? "Sửa ngân sách" : "Thêm ngân sách");
         bindViews(view);
         setupScopeToggle();
@@ -212,8 +212,8 @@ public class AddEditBudgetFragment extends Fragment {
             chipUseLimitSuggestion.setVisibility(View.GONE);
             return;
         }
-        textLimitSuggestion.setText("Trung bình " + suggestion.monthsUsed + " tháng gần nhất: "
-                + AmountTextWatcher.format(suggestion.suggestedAmount) + "đ (thống kê, không phải AI)");
+        textLimitSuggestion.setText(getString(R.string.budget_average, suggestion.monthsUsed,
+                AmountTextWatcher.format(suggestion.suggestedAmount)));
         textLimitSuggestion.setVisibility(View.VISIBLE);
         chipUseLimitSuggestion.setVisibility(View.VISIBLE);
     }
@@ -221,7 +221,7 @@ public class AddEditBudgetFragment extends Fragment {
     private void setupThresholdSlider() {
         sliderThreshold.addOnChangeListener((slider, value, fromUser) -> {
             int percent = (int) value;
-            textThresholdLabel.setText("Ngưỡng cảnh báo — " + percent + "%");
+            textThresholdLabel.setText(getString(R.string.budget_threshold, percent));
             if (fromUser) {
                 viewModel.setThresholdPercent(percent);
             }
@@ -265,7 +265,7 @@ public class AddEditBudgetFragment extends Fragment {
         editPeriod.setText(formatPeriod(YearMonth.parse(viewModel.getPeriod())));
         limitAmountWatcher.setAmount(viewModel.getLimitAmount());
         sliderThreshold.setValue(viewModel.getThresholdPercent());
-        textThresholdLabel.setText("Ngưỡng cảnh báo — " + viewModel.getThresholdPercent() + "%");
+        textThresholdLabel.setText(getString(R.string.budget_threshold, viewModel.getThresholdPercent()));
         refreshCategoryChipSelection(); //danh mục có thể nạp xong trước khi ngân sách cần sửa được đọc ra
         suggestionViewModel.setScope(viewModel.getCategoryId());
         suggestionViewModel.setPeriod(YearMonth.parse(viewModel.getPeriod()));

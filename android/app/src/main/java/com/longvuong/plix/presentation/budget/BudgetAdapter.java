@@ -99,6 +99,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
         private final LinearProgressIndicator progressBudget;
         private final TextView textSpent;
         private final TextView textLimit;
+        private final TextView textRemaining;
         private final View layoutThresholdWarning;
         private final TextView textProjection;
 
@@ -112,6 +113,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
             progressBudget = itemView.findViewById(R.id.progressBudget);
             textSpent = itemView.findViewById(R.id.textSpent);
             textLimit = itemView.findViewById(R.id.textLimit);
+            textRemaining = itemView.findViewById(R.id.textRemaining);
             layoutThresholdWarning = itemView.findViewById(R.id.layoutThresholdWarning);
             textProjection = itemView.findViewById(R.id.textProjection);
         }
@@ -131,13 +133,17 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
             textPercent.setTextColor(color(percentColorRes(level)));
             progressBudget.setIndicatorColor(color(barColorRes(level)));
             progressBudget.setProgressCompat(Math.min(percent, 100), false);
-            textSpent.setText("Đã chi " + formatCurrency(spentAmount));
+            textSpent.setText(itemView.getContext().getString(R.string.budget_spent, formatCurrency(spentAmount)));
+            long remaining = budget.limitAmount - spentAmount;
+            textRemaining.setText(itemView.getContext().getString(remaining < 0
+                    ? R.string.budget_over : R.string.budget_remaining, formatCurrency(Math.abs(remaining))));
+            textRemaining.setTextColor(color(remaining < 0 ? R.color.budget_progress_danger : R.color.primary_dark));
             textLimit.setText("Hạn mức " + formatCurrency(budget.limitAmount));
             layoutThresholdWarning.setVisibility(level == BudgetProgressLevel.NORMAL ? View.GONE : View.VISIBLE);
             BudgetProjection projection = projectionByBudgetId.get(budget.id);
             if (projection != null) {
-                textProjection.setText("Dự kiến chạm hạn mức vào ngày " + projection.exhaustionDate.format(PROJECTION_DATE_FORMAT)
-                        + "\nƯớc tính theo thống kê, không phải AI");
+                textProjection.setText(itemView.getContext().getString(R.string.budget_projection,
+                        projection.exhaustionDate.format(PROJECTION_DATE_FORMAT)));
                 textProjection.setVisibility(View.VISIBLE);
             } else {
                 textProjection.setVisibility(View.GONE);
