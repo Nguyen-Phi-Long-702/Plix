@@ -86,10 +86,10 @@ public class RecentTransactionAdapter extends RecyclerView.Adapter<RecentTransac
             String date = Instant.ofEpochMilli(transaction.occurredAt)
                     .atZone(ZoneId.systemDefault())
                     .format(DATE_FORMATTER);
-            String note = transaction.note != null && !transaction.note.isEmpty()
-                    ? transaction.note : "Không có ghi chú";
-            textNoteAndDate.setText(note + " · " + date
-                    + TransactionMetaText.suffix(transaction.occurredAt, System.currentTimeMillis(), ZoneId.systemDefault()));
+            String detail = TransactionMetaText.describe(date,
+                    transaction.note, transaction.occurredAt, System.currentTimeMillis(), ZoneId.systemDefault());
+            textNoteAndDate.setText(detail);
+            textNoteAndDate.setVisibility(detail.isEmpty() ? View.GONE : View.VISIBLE);
 
             textAmount.setText((isIncome ? "+" : "-") + formatCurrency(transaction.amount));
             textAmount.setTextColor(amountColor);

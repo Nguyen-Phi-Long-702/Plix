@@ -53,7 +53,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_4"
                 android:ellipsize="end"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textAppearance="@style/TextAppearance.Plix.Caption"
                 tools:text="Ăn trưa văn phòng · Tiền mặt" />
         </LinearLayout>

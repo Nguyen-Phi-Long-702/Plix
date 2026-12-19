@@ -135,11 +135,10 @@ public class TransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             imageCategoryIcon.setImageTintList(ColorStateList.valueOf(typeColor));
 
             textCategoryName.setText(categoryLabel(transaction, categoryNamesById));
-            String note = transaction.note != null && !transaction.note.isEmpty()
-                    ? transaction.note : "Không có ghi chú";
-            String paymentMethodLabel = PaymentMethodUi.labelOf(transaction.paymentMethod);
-            String meta = paymentMethodLabel != null ? note + " · " + paymentMethodLabel : note;
-            textNoteAndMethod.setText(meta + TransactionMetaText.suffix(transaction.occurredAt, System.currentTimeMillis(), ZoneId.systemDefault()));
+            String detail = TransactionMetaText.describe(PaymentMethodUi.labelOf(transaction.paymentMethod),
+                    transaction.note, transaction.occurredAt, System.currentTimeMillis(), ZoneId.systemDefault());
+            textNoteAndMethod.setText(detail);
+            textNoteAndMethod.setVisibility(detail.isEmpty() ? View.GONE : View.VISIBLE);
 
             textAmount.setText((isIncome ? "+" : "-") + formatCurrency(transaction.amount));
             textAmount.setTextColor(typeColor);

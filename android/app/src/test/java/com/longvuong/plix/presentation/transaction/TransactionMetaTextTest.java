@@ -18,6 +18,14 @@ public class TransactionMetaTextTest {
     }
 
     @Test
+    public void describe_skipsEmptyPartsAndKeepsPlannedLabelFirst() {
+        long time = at(2026, 12, 17, 0, 0);
+        assertEquals("Tiền mặt · Dự kiến", TransactionMetaText.describe("Tiền mặt", "  ", time, NOW, ZONE));
+        assertEquals("Dự kiến", TransactionMetaText.describe(null, null, time, NOW, ZONE));
+        assertEquals("Dự kiến · Vé xe", TransactionMetaText.describe(null, "Vé xe", time, NOW, ZONE));
+    }
+
+    @Test
     public void suffix_todayWithTime_showsTimeOnly() {
         assertEquals(" · 14:30", TransactionMetaText.suffix(at(2026, 12, 16, 14, 30), NOW, ZONE));
     }

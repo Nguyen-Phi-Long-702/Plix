@@ -14,6 +14,18 @@ public final class TransactionMetaText {
     private TransactionMetaText() {
     }
 
+    // Đặt thông tin ngày/phương thức trước ghi chú để nhãn Dự kiến luôn dễ thấy.
+    public static String describe(String label, String note, long occurredAt, long nowMillis, ZoneId zone) {
+        String detail = (label == null ? "" : label) + suffix(occurredAt, nowMillis, zone);
+        if (detail.startsWith(" · ")) {
+            detail = detail.substring(3);
+        }
+        if (note == null || note.trim().isEmpty()) {
+            return detail;
+        }
+        return detail.isEmpty() ? note.trim() : detail + " · " + note.trim();
+    }
+
     //Ngày của giao dịch từ ngày mai trở đi (theo múi giờ máy) là "dự kiến"
     public static boolean isPlanned(long occurredAt, long nowMillis, ZoneId zone) {
         long startOfTomorrow = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
