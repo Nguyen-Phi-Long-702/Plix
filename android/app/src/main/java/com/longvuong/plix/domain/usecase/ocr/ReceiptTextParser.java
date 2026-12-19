@@ -32,6 +32,13 @@ public class ReceiptTextParser {
             "phuong thuc", "hinh thuc"}; //OCR03: dòng mô tả phương thức/hình thức thanh toán
 
     private static final int STORE_NAME_SCAN_LINES = 5;
+    private static final Pattern MERCHANT_LABEL = Pattern.compile(
+            "^(?:ten (?:dai ly|cua hang|don vi chap nhan the)|merchant(?: name)?)\\s*(?::|$)");
+    private static final Pattern SHOP_FOOTER = Pattern.compile(
+            "(?:mua h[àa]ng|mua s[ắa]m) t[ạa]i\\s+([\\p{L} ]{2,50})[.!]*$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern SHOP_DOMAIN = Pattern.compile(
+            "https?://(?:www\\.)?([a-z]{5,})\\.");
+    private static final Pattern ADDRESS_NUMBER = Pattern.compile("\\d+[a-z]{2,}");
     private static final int MIN_STORE_NAME_LETTERS = 2;
     private static final int MIN_BARE_DIGITS = 4;
     private static final int MAX_BARE_DIGITS = 12;
@@ -324,29 +331,87 @@ public class ReceiptTextParser {
         }
     }
 
-    //Tên cửa hàng: dòng đầu tiên trong 5 dòng đầu có ít nhất 2 chữ cái (loại luôn dòng chỉ gồm số, ngày, điện thoại),
-    //không chứa từ tiêu đề, từ địa chỉ hay từ khoá tổng; giữ nguyên chữ gốc của dòng.
-    //Loại thêm dòng có ngày, nhãn ngày/giờ/điện thoại/fax hoặc nhiều chữ số hơn chữ cái (OCR05); không còn dòng nào hợp lệ thì trả null để ghi chú để trống
+    // Trên biên lai thẻ, tên đại lý có thể nằm dưới logo ngân hàng và ngoài năm dòng đầu.
     private String findStoreName(List<String> originalLines, List<String> normalized) {
+        for (int i = 0; i < normalized.size(); i++) {
+            Matcher label = MERCHANT_LABEL.matcher(normalized.get(i));
+            if (!label.find()) {
+                continue;
+            }
+            String raw = originalLines.get(i);
+            int colon = raw.indexOf(':');
+            if (colon >= 0 && !raw.substring(colon + 1).trim().isEmpty()) {
+                String value = raw.substring(colon + 1).trim();
+                if (isStoreName(normalize(value))) {
+                    return value;
+                }
+            }
+            // ML Kit sắp xếp theo chiều cao. Giá trị bên phải có thể đứng trước nhãn.
+            for (int pos : new int[]{i + 1, i - 1}) {
+                if (pos >= 0 && pos < normalized.size() && isStoreName(normalized.get(pos))
+                        && !ADDRESS_NUMBER.matcher(normalized.get(pos)).find()) {
+                    return originalLines.get(pos).trim();
+                }
+            }
+        }
         int scan = Math.min(STORE_NAME_SCAN_LINES, normalized.size());
         for (int i = 0; i < scan; i++) {
-            String line = normalized.get(i);
-            if (countLetters(line) < MIN_STORE_NAME_LETTERS) {
-                continue;
+            if (isStoreName(normalized.get(i)) && !SHOP_FOOTER.matcher(originalLines.get(i)).find()) {
+                return reconcileBrand(originalLines.get(i).trim(), originalLines);
             }
-            if (containsAny(line, TITLE_WORDS) || containsAny(line, ADDRESS_WORDS) || hasTotalKeyword(line)) {
-                continue;
+        }
+        // Chỉ lấy tên ngắn trong câu cảm ơn khi không đọc được tiêu đề.
+        for (String line : originalLines) {
+            Matcher footer = SHOP_FOOTER.matcher(line.trim());
+            if (footer.find() && isStoreName(normalize(footer.group(1)))) {
+                return footer.group(1).trim();
             }
-            if (DATE_PATTERN.matcher(line).find() || NON_STORE_NAME_WORDS.matcher(line).find()) {
-                continue; //dòng ngày/giờ/điện thoại/fax không phải tên cửa hàng
-            }
-            int digits = countDigits(line);
-            if (digits >= MAX_STORE_NAME_DIGITS || digits > countLetters(line)) {
-                continue; //nhiều chữ số hơn chữ cái: số điện thoại, fax, mã
-            }
-            return originalLines.get(i).trim();
         }
         return null;
+    }
+
+    private static boolean isStoreName(String line) {
+        int digits = countDigits(line);
+        return countLetters(line) >= MIN_STORE_NAME_LETTERS
+                && digits < MAX_STORE_NAME_DIGITS && digits <= countLetters(line)
+                && !containsAny(line, TITLE_WORDS) && !containsAny(line, ADDRESS_WORDS)
+                && !hasTotalKeyword(line) && !MERCHANT_LABEL.matcher(line).find()
+                && !DATE_PATTERN.matcher(line).find() && !NON_STORE_NAME_WORDS.matcher(line).find()
+                && !line.startsWith("cam on") && !line.startsWith("thank you")
+                && !line.contains("://") && !line.endsWith("bank") && !line.startsWith("ngan hang");
+    }
+
+    // Chỉ hiệu chỉnh chữ đầu bị đọc sai khi cả địa chỉ web lẫn một dòng khác xác nhận tên.
+    private static String reconcileBrand(String header, List<String> lines) {
+        int space = header.indexOf(' ');
+        if (space < 5) {
+            return header;
+        }
+        String first = header.substring(0, space).toLowerCase(Locale.ROOT);
+        for (int i = 0; i < Math.min(STORE_NAME_SCAN_LINES, lines.size()); i++) {
+            Matcher domain = SHOP_DOMAIN.matcher(lines.get(i).toLowerCase(Locale.ROOT));
+            if (!domain.find() || domain.group(1).length() != first.length()) {
+                continue;
+            }
+            String brand = domain.group(1);
+            int differences = 0;
+            for (int j = 0; j < first.length(); j++) {
+                if (first.charAt(j) != brand.charAt(j)) {
+                    differences++;
+                }
+            }
+            if (differences == 0 || differences > 2) {
+                continue;
+            }
+            Pattern word = Pattern.compile("\\b" + Pattern.quote(brand) + "\\b", Pattern.CASE_INSENSITIVE);
+            for (String line : lines) {
+                Matcher match = word.matcher(line);
+                if (!line.contains("://") && match.find()) {
+                    return match.group() + header.substring(space);
+                }
+            }
+        }
+        return header;
     }
 
     private static int countLetters(String line) {

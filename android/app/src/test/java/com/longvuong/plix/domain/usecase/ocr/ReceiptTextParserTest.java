@@ -351,6 +351,30 @@ public class ReceiptTextParserTest {
         assertNull(parse("Tổng cộng 2023 06 28").totalAmount);
     }
 
+    @Test
+    public void pointOfSaleNameWinsOverBankLogoEvenAfterFiveLines() {
+        assertEquals("ZARA", parse("Vietcombank", "Biên lai", "99.000 VND", "Số lô", "123",
+                "ZARA", "TÊN ĐẠI LÝ:", "VINCOM CENTER 72LETHANH", "ĐỊA CHỈ ĐẠI LÝ:").storeName);
+        assertEquals("Quán Mộc", parse("NGÂN HÀNG", "Tên cửa hàng: Quán Mộc", "Tổng 50.000").storeName);
+        assertEquals("Market 24", parse("ABC Bank", "Merchant name:", "Market 24", "Địa chỉ: Hà Nội").storeName);
+        assertNull(parse("ABC Bank", "Tên đại lý:", "0934567899", "Tổng cộng 12.000").storeName);
+    }
+
+    @Test
+    public void onlyUseFooterWhenHeaderIsMissing() {
+        assertEquals("Fahasa", parse("HÓA ĐƠN BÁN LẺ", "Tổng tiền 69.000",
+                "Cảm ơn quý khách đã mua hàng tại Fahasa").storeName);
+        assertEquals("SHOP MỘC", parse("SHOP MỘC", "Mua hàng tại Cửa hàng khác").storeName);
+    }
+
+    @Test
+    public void brandCorrectionNeedsIndependentEvidence() {
+        assertEquals("Manwah Hoang Van Thu", parse("Kanvah Hoang Van Thu", "Web: http://manwah.com.vn",
+                "Khăn lạnh Manwah").storeName);
+        assertEquals("Kanvah Hoang Van Thu", parse("Kanvah Hoang Van Thu", "Web: http://manwah.com.vn").storeName);
+        assertEquals("Quang Minh", parse("Quang Minh", "Web: https://www.store.vn", "Store").storeName);
+    }
+
     //OCR01
     @Test
     public void parse_paymentCodeLine_isNotTreatedAsTotal() {
