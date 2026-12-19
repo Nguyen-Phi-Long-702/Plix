@@ -49,9 +49,10 @@ public class ReceiptTextParser {
     private static final Pattern GROUP_SPACING = Pattern.compile("(?<=\\d)([.,]) +(?=\\d{3}(?!\\d))");
     private static final Pattern DAMAGED_MONEY = Pattern.compile("[\\d?\\uFFFD]+(?:[., ]+[\\d?\\uFFFD]+)*");
 
-    //dd/MM/yyyy, dd-MM-yyyy, dd.MM.yyyy, dd/MM/yy; chạy trên dòng đã chuẩn hoá
+    // Nhóm 1–3 theo thứ tự ngày, tháng, năm. Nhóm 4–6 dành cho ngày in năm trước.
     private static final Pattern DATE_PATTERN = Pattern.compile(
-            "(?<!\\d)(\\d{1,2})[/.\\-](\\d{1,2})[/.\\-](\\d{4}|\\d{2})(?!\\d)");
+            "(?<!\\d)(?:(\\d{1,2})[/.\\-](\\d{1,2})[/.\\-](\\d{4}|\\d{2})"
+                    + "|(20\\d{2})[ /.\\-](\\d{1,2})[ /.\\-](\\d{1,2}))(?!\\d)");
 
     //Phần thập phân bằng 0 ở cuối ("167.000,00"): bỏ đi để còn "167.000". "1.000" (ba chữ số 0) không bị ảnh hưởng
     private static final Pattern ZERO_DECIMALS = Pattern.compile("(?<=\\d)[.,]00(?!\\d)");
@@ -300,7 +301,9 @@ public class ReceiptTextParser {
         for (String line : normalized) {
             Matcher matcher = DATE_PATTERN.matcher(line);
             while (matcher.find()) {
-                LocalDate date = toDate(matcher.group(1), matcher.group(2), matcher.group(3));
+                LocalDate date = matcher.group(4) == null
+                        ? toDate(matcher.group(1), matcher.group(2), matcher.group(3))
+                        : toDate(matcher.group(6), matcher.group(5), matcher.group(4));
                 if (date != null && !date.isBefore(min) && !date.isAfter(max)) {
                     return date;
                 }

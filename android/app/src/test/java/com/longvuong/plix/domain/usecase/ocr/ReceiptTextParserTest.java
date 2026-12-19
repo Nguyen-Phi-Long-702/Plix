@@ -338,6 +338,19 @@ public class ReceiptTextParserTest {
         assertNull(parse("Tổng cộng: 32,7??,000", "TỔNG CỘNG: 32.757.000").totalAmount);
     }
 
+    @Test
+    public void yearFirstDateSupportsPrintedSpacesAndKeepsTransactionLimits() {
+        for (String date : Arrays.asList("2023 06 28 18:15", "2023-06-28", "2023/06/28", "2023.06.28")) {
+            ReceiptParseResult result = parse(date, "Tổng thanh toán", "3,150,000");
+            assertEquals(LocalDate.of(2023, 6, 28), result.date);
+            assertEquals(Long.valueOf(3_150_000), result.totalAmount);
+        }
+        assertNull(parse("2020 06 28").date);
+        assertNull(parse("2027-01-01").date);
+        assertNull(parse("2023 02 29").date);
+        assertNull(parse("Tổng cộng 2023 06 28").totalAmount);
+    }
+
     //OCR01
     @Test
     public void parse_paymentCodeLine_isNotTreatedAsTotal() {
