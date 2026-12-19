@@ -18,6 +18,7 @@ import com.longvuong.plix.domain.usecase.transaction.AddTransactionUseCase;
 import com.longvuong.plix.domain.usecase.transaction.UpdateTransactionUseCase;
 import com.longvuong.plix.domain.validation.FormValidator;
 import com.longvuong.plix.domain.usecase.transaction.FindSimilarTransactionUseCase;
+import com.longvuong.plix.domain.usecase.transaction.DeleteTransactionUseCase;
 import com.longvuong.plix.presentation.common.UiState;
 import com.longvuong.plix.core.error.ErrorType;
 import com.longvuong.plix.core.error.Result;
@@ -36,7 +37,7 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 public class AddEditTransactionViewModelTest {
-    private static final String INSUFFICIENT_DATA_MESSAGE = "Danh mục này chưa có đủ giao dịch để Plix nhận diện bất thường (cần tối thiểu 5 giao dịch). Cứ tiếp tục ghi chép — tính năng sẽ tự bật khi có đủ dữ liệu.";
+    private static final String INSUFFICIENT_DATA_MESSAGE = "Plix cần ít nhất 5 giao dịch trong danh mục này để phát hiện khoản chi bất thường.";
     @Rule
     public InstantTaskExecutorRule instantTaskExecutorRule = new InstantTaskExecutorRule();
 
@@ -94,7 +95,8 @@ public class AddEditTransactionViewModelTest {
         return new AddEditTransactionViewModel(savedStateHandle, fakeTransactionRepository,
                 fakeCategoryRepository, addUseCase, updateUseCase, formValidator, authManager,
                 aiRepository, new CheckTransactionAnomalyUseCase(aiRepository, fakeTransactionRepository),
-                new FindSimilarTransactionUseCase(fakeTransactionRepository));
+                new FindSimilarTransactionUseCase(fakeTransactionRepository),
+                new DeleteTransactionUseCase(fakeTransactionRepository));
     }
 
     private com.longvuong.plix.domain.usecase.budget.CheckBudgetThresholdUseCase fakeCheckBudgetThresholdUseCase() {
@@ -460,6 +462,16 @@ public class AddEditTransactionViewModelTest {
         entity.isDeleted = false;
         fakeTransactionRepository.seed(entity);
         return entity;
+    }
+
+    @Test
+    public void deleteCurrent_marksLoadedTransactionPendingAndClosesEditor() {
+        TransactionEntity transaction = existingTransaction("tx-delete");
+        AddEditTransactionViewModel viewModel = createEditViewModel(transaction.id);
+        viewModel.deleteCurrent();
+        assertTrue(transaction.isDeleted);
+        assertEquals("pending", transaction.syncStatus);
+        assertEquals(Boolean.TRUE, viewModel.getCloseScreen().getValue());
     }
 
     private AddEditTransactionViewModel createEditViewModel(String transactionId) {

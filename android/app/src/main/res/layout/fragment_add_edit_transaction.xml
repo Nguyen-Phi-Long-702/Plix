@@ -302,10 +302,12 @@
             android:textAppearance="@style/TextAppearance.Plix.Label" />
 
         <HorizontalScrollView
+            android:requiresFadingEdge="horizontal"
+            android:fadingEdgeLength="@dimen/spacing_24"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_8"
-            android:scrollbars="none">
+            android:scrollbars="horizontal">
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroupCategory"
@@ -564,5 +566,15 @@
             android:text="Lưu giao dịch"
             app:icon="@drawable/ic_check"
             app:iconGravity="textStart" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonDeleteCurrent"
+            style="@style/Widget.Plix.Button.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:text="@string/delete_transaction"
+            android:textColor="@color/budget_progress_danger"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>
