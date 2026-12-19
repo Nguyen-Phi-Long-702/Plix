@@ -6,4 +6,10 @@
     <string name="logout_warning">Bạn sẽ mất %1$d thay đổi chưa đồng bộ trên máy này nếu đăng xuất. Dữ liệu đã đồng bộ vẫn được giữ lại.</string>
     <string name="logout_anyway">Vẫn đăng xuất</string>
     <string name="cancel">Huỷ</string>
+    <string name="transaction_form">Giao dịch</string>
+    <string name="budget_form">Ngân sách</string>
+    <string name="goal_form">Mục tiêu</string>
+    <string name="receipt_preview">Ảnh hoá đơn vừa chọn</string>
+    <string name="receipt_retry">Thử chụp lại cho rõ dòng tổng tiền hoặc nhập tay.</string>
+    <string name="account">Tài khoản</string>
 </resources>

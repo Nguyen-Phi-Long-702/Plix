@@ -72,7 +72,7 @@
             <fragment
                 android:id="@+id/addEditTransactionFragment"
                 android:name="com.longvuong.plix.presentation.transaction.AddEditTransactionFragment"
-                android:label="Thêm giao dịch"
+                android:label="@string/transaction_form"
                 tools:layout="@layout/fragment_add_edit_transaction">
                 <argument
                     android:name="transactionId"
@@ -176,7 +176,7 @@
             <fragment
                 android:id="@+id/addEditBudgetFragment"
                 android:name="com.longvuong.plix.presentation.budget.AddEditBudgetFragment"
-                android:label="Thêm ngân sách"
+                android:label="@string/budget_form"
                 tools:layout="@layout/fragment_add_edit_budget">
                 <argument
                     android:name="budgetId"
@@ -187,7 +187,7 @@
             <fragment
                 android:id="@+id/addEditGoalFragment"
                 android:name="com.longvuong.plix.presentation.goal.AddEditGoalFragment"
-                android:label="Thêm mục tiêu"
+                android:label="@string/goal_form"
                 tools:layout="@layout/fragment_add_edit_goal">
                 <argument
                     android:name="goalId"

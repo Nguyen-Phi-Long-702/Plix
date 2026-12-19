@@ -10,6 +10,8 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.navigation.NavController;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.navigation.NavDestination;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
@@ -78,11 +80,18 @@ public class MainActivity extends AppCompatActivity {
         bottomNavigationView = findViewById(R.id.bottomNavigationView);
         NavigationUI.setupWithNavController(bottomNavigationView, navController);
 
-        //Chỉ hiện thanh điều hướng dưới khi đang ở trong mainGraph; màn Đăng nhập không có ActionBar (theo thiết kế)
-        navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
-            updateBottomNavVisibility(destination);
-            updateActionBarVisibility(destination);
-        });
+        // NavController đổi đích trước khi FragmentManager thay view của màn đăng nhập.
+        // Chỉ hiện các thanh khi view mới đã sẵn sàng, kể cả khi khôi phục back stack.
+        navHostFragment.getChildFragmentManager().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentStarted(FragmentManager manager, Fragment fragment) {
+                        if (fragment == manager.getPrimaryNavigationFragment()) {
+                            updateNavigation(navController.getCurrentDestination());
+                        }
+                    }
+                }, false);
+        updateNavigation(navController.getCurrentDestination());
 
         SyncStatusViewModel syncStatusViewModel = new ViewModelProvider(this).get(SyncStatusViewModel.class);
         addMenuProvider(new SyncIndicatorMenuProvider(this, syncStatusViewModel, navController));
@@ -130,31 +139,22 @@ public class MainActivity extends AppCompatActivity {
         return NavigationUI.navigateUp(navController, appBarConfiguration) || super.onSupportNavigateUp();
     }
 
-    private void updateActionBarVisibility(NavDestination destination) {
-        ActionBar actionBar = getSupportActionBar();
-        if (actionBar == null) {
+    private void updateNavigation(NavDestination destination) {
+        if (destination == null) {
             return;
         }
-        if (destination.getId() == R.id.loginFragment) {
-            actionBar.hide();
-        } else {
-            actionBar.show();
-        }
-    }
-
-    private void updateBottomNavVisibility(NavDestination destination) {
-        boolean inMainGraph = isInGraph(destination, R.id.mainGraph);
-        bottomNavigationView.setVisibility(inMainGraph ? View.VISIBLE : View.GONE);
-    }
-
-    private boolean isInGraph(NavDestination destination, int graphId) {
-        NavDestination current = destination;
-        while (current != null) {
-            if (current.getId() == graphId) {
-                return true;
+        int id = destination.getId();
+        boolean tab = id == R.id.homeFragment || id == R.id.budgetGoalFragment
+                || id == R.id.goalListFragment || id == R.id.analyticsFragment
+                || id == R.id.settingsFragment;
+        bottomNavigationView.setVisibility(tab ? View.VISIBLE : View.GONE);
+        ActionBar actionBar = getSupportActionBar();
+        if (actionBar != null) {
+            if (id == R.id.loginFragment) {
+                actionBar.hide();
+            } else {
+                actionBar.show();
             }
-            current = current.getParent();
         }
-        return false;
     }
 }

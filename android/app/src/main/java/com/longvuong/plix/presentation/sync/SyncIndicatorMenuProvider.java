@@ -37,7 +37,8 @@ public class SyncIndicatorMenuProvider implements MenuProvider {
             R.id.transactionListFragment,
             R.id.budgetGoalFragment,
             R.id.goalListFragment,
-            R.id.analyticsFragment));
+            R.id.analyticsFragment,
+            R.id.settingsFragment));
 
     private SyncStatus currentStatus = SyncStatus.IDLE;
 
