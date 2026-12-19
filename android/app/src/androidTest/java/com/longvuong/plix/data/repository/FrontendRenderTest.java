@@ -7,6 +7,8 @@ import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 
 import android.app.Instrumentation;
 import android.graphics.Bitmap;
@@ -32,6 +34,7 @@ import com.longvuong.plix.data.local.entity.BudgetEntity;
 import com.longvuong.plix.data.local.entity.CategoryEntity;
 import com.longvuong.plix.data.local.entity.GoalEntity;
 import com.longvuong.plix.data.local.entity.TransactionEntity;
+import com.longvuong.plix.data.ocr.ReceiptImageStore;
 import com.longvuong.plix.domain.usecase.budget.BudgetProgress;
 import com.longvuong.plix.domain.usecase.goal.GoalProgress;
 import com.longvuong.plix.domain.usecase.goal.GoalRequiredMonthly;
@@ -39,6 +42,7 @@ import com.longvuong.plix.domain.usecase.goal.GoalStatus;
 import com.longvuong.plix.presentation.budget.BudgetAdapter;
 import com.longvuong.plix.presentation.category.CategoryAdapter;
 import com.longvuong.plix.presentation.category.CategoryGrouper;
+import com.longvuong.plix.presentation.common.ExpandableFabView;
 import com.longvuong.plix.presentation.goal.GoalAdapter;
 import com.longvuong.plix.presentation.settings.LogoutConfirmationDialog;
 import com.longvuong.plix.presentation.transaction.RecentTransactionAdapter;
@@ -61,6 +65,57 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @RunWith(AndroidJUnit4.class)
 public class FrontendRenderTest {
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+
+    @Test
+    public void backClosesFabAndRemovesWindowShades() {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            scenario.onActivity(activity -> {
+                ExpandableFabView fab = new ExpandableFabView(activity);
+                activity.addContentView(fab, new ViewGroup.LayoutParams(-1, -1));
+                fab.setId(View.generateViewId());
+                fab.setTag("review-fab");
+            });
+            instrumentation.waitForIdleSync();
+            scenario.onActivity(activity -> {
+                ViewGroup window = (ViewGroup) activity.getWindow().getDecorView();
+                ExpandableFabView fab = window.findViewWithTag("review-fab");
+                int originalChildren = window.getChildCount();
+                View main = fab.findViewById(R.id.fabMain);
+                main.performClick();
+                assertTrue(fab.isExpanded());
+                assertEquals("Đóng", main.getContentDescription());
+                assertTrue(window.getChildCount() > originalChildren);
+                activity.getOnBackPressedDispatcher().onBackPressed();
+                assertFalse(fab.isExpanded());
+                assertEquals("Thêm", main.getContentDescription());
+                assertEquals(originalChildren, window.getChildCount());
+                assertFalse(activity.isFinishing());
+            });
+        }
+    }
+
+    @Test
+    public void receiptPreviewSurvivesRemovalOfItsTemporaryFile() throws IOException {
+        ReceiptImageStore store = new ReceiptImageStore(instrumentation.getTargetContext());
+        File file = store.newCaptureFile();
+        Bitmap sample = Bitmap.createBitmap(1280, 800, Bitmap.Config.ARGB_8888);
+        try {
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                assertTrue(sample.compress(Bitmap.CompressFormat.JPEG, 85, out));
+            }
+            Bitmap preview = store.thumbnail(store.uriFor(file).toString());
+            assertNotNull(preview);
+            store.delete(file);
+            assertFalse(file.exists());
+            assertFalse(preview.isRecycled());
+            assertTrue(preview.getWidth() > 0 && preview.getWidth() <= 640);
+            assertTrue(preview.getHeight() > 0 && preview.getHeight() <= 640);
+            preview.recycle();
+        } finally {
+            sample.recycle();
+            if (file.exists()) store.delete(file);
+        }
+    }
 
     @Test
     public void logoutCanBeCancelledWithOrWithoutPendingChanges() throws IOException {
