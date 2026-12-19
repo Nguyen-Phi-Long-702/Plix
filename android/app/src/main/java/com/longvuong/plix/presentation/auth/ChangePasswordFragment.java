@@ -50,9 +50,9 @@ public class ChangePasswordFragment extends Fragment {
 
         //Cắt khoảng trắng hai đầu như màn Đăng nhập và Đăng ký, để mật khẩu hiện tại được xác minh giống lúc đăng nhập
         buttonChangePassword.setOnClickListener(v -> viewModel.changePassword(
-                editCurrentPassword.getText().toString().trim(),
-                editNewPassword.getText().toString().trim(),
-                editConfirmNewPassword.getText().toString().trim()));
+                editCurrentPassword.getText().toString(),
+                editNewPassword.getText().toString(),
+                editConfirmNewPassword.getText().toString()));
 
         viewModel.getChangeState().observe(getViewLifecycleOwner(), state -> {
             //Đang xử lý: khoá các ô nhập và nút (nội dung các ô được giữ nguyên), chữ nút nhường chỗ cho vòng xoay

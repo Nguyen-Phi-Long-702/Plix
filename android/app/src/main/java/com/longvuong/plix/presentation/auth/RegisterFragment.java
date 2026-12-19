@@ -49,8 +49,8 @@ public class RegisterFragment extends Fragment {
 
         buttonRegister.setOnClickListener(v -> {
             String email = editEmail.getText().toString().trim();
-            String password = editPassword.getText().toString().trim();
-            String confirmPassword = editConfirmPassword.getText().toString().trim();
+            String password = editPassword.getText().toString();
+            String confirmPassword = editConfirmPassword.getText().toString();
             viewModel.register(email, password, confirmPassword);
         });
 

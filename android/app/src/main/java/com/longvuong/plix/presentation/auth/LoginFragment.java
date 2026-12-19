@@ -49,7 +49,7 @@ public class LoginFragment extends Fragment {
 
         buttonLogin.setOnClickListener(v -> {
             String email = editEmail.getText().toString().trim();
-            String password = editPassword.getText().toString().trim();
+            String password = editPassword.getText().toString();
             viewModel.login(email, password);
         });
 

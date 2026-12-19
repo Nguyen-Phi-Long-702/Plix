@@ -87,8 +87,8 @@ public class ForgotPasswordFragment extends Fragment {
         //Cắt khoảng trắng hai đầu như màn Đăng nhập và Đăng ký, để mật khẩu đặt lại đăng nhập được
         buttonResetPassword.setOnClickListener(v -> viewModel.resetPassword(
                 editRecoveryCode.getText().toString().trim(),
-                editNewPassword.getText().toString().trim(),
-                editConfirmNewPassword.getText().toString().trim()));
+                editNewPassword.getText().toString(),
+                editConfirmNewPassword.getText().toString()));
 
         textBackToLogin.setOnClickListener(v -> navigateToLogin());
 
