@@ -51,6 +51,8 @@ public class AddEditBudgetFragment extends Fragment {
     private TextInputLayout inputLayoutPeriod;
     private TextInputEditText editPeriod;
     private View layoutCategoryField;
+    private TextView textScopeHint;
+    private TextView textLockedHint;
     private ChipGroup chipGroupCategory;
     private TextView textCategoryError;
     private TextInputLayout inputLayoutLimitAmount;
@@ -103,6 +105,8 @@ public class AddEditBudgetFragment extends Fragment {
         inputLayoutPeriod = view.findViewById(R.id.inputLayoutPeriod);
         editPeriod = view.findViewById(R.id.editPeriod);
         layoutCategoryField = view.findViewById(R.id.layoutCategoryField);
+        textScopeHint = view.findViewById(R.id.textScopeHint);
+        textLockedHint = view.findViewById(R.id.textLockedHint);
         chipGroupCategory = view.findViewById(R.id.chipGroupCategory);
         textCategoryError = view.findViewById(R.id.textCategoryError);
         inputLayoutLimitAmount = view.findViewById(R.id.inputLayoutLimitAmount);
@@ -120,6 +124,7 @@ public class AddEditBudgetFragment extends Fragment {
                 return;
             }
             boolean overall = checkedId == R.id.btnScopeOverall;
+            renderScopeHint(overall);
             viewModel.setOverall(overall);
             suggestionViewModel.setScope(viewModel.getCategoryId());
             layoutCategoryField.setVisibility(overall ? View.GONE : View.VISIBLE);
@@ -128,6 +133,10 @@ public class AddEditBudgetFragment extends Fragment {
                 refreshCategoryChipSelection();
             }
         });
+    }
+
+    private void renderScopeHint(boolean overall) {
+        textScopeHint.setText(BudgetScopeHint.textFor(overall));
     }
 
     private void setupPeriodField() {
@@ -252,6 +261,7 @@ public class AddEditBudgetFragment extends Fragment {
         formPopulated = true;
         toggleScope.check(viewModel.isOverall() ? R.id.btnScopeOverall : R.id.btnScopeCategory);
         layoutCategoryField.setVisibility(viewModel.isOverall() ? View.GONE : View.VISIBLE);
+        renderScopeHint(viewModel.isOverall());
         editPeriod.setText(formatPeriod(YearMonth.parse(viewModel.getPeriod())));
         limitAmountWatcher.setAmount(viewModel.getLimitAmount());
         sliderThreshold.setValue(viewModel.getThresholdPercent());
@@ -260,6 +270,7 @@ public class AddEditBudgetFragment extends Fragment {
         suggestionViewModel.setScope(viewModel.getCategoryId());
         suggestionViewModel.setPeriod(YearMonth.parse(viewModel.getPeriod()));
         if (viewModel.isEditMode()) {
+            textLockedHint.setVisibility(View.VISIBLE);
             for (int i = 0; i < toggleScope.getChildCount(); i++) {
                 toggleScope.getChildAt(i).setEnabled(false);
             }
