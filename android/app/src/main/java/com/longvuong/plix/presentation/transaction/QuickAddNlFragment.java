@@ -40,7 +40,6 @@ import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
 public class QuickAddNlFragment extends Fragment {
-    private static final String ANALYZE_LABEL = "Phân tích bằng AI";
     private static final String ANALYZING_LABEL = "Đang phân tích...";
 
     private QuickAddNlViewModel viewModel;
@@ -217,7 +216,7 @@ public class QuickAddNlFragment extends Fragment {
         boolean busy = parsing || saving;
         editQuickText.setEnabled(!busy);
         buttonAnalyze.setEnabled(!busy);
-        buttonAnalyze.setText(parsing ? ANALYZING_LABEL : ANALYZE_LABEL);
+        buttonAnalyze.setText(parsing ? ANALYZING_LABEL : getString(R.string.analyze));
         buttonSaveSuggestions.setEnabled(canSave && !busy);
         //Khung thông tin quyền riêng tư ẩn khi đang phân tích hoặc khi hiện khối "AI đang bận", theo thiết kế
         boolean aiBusy = Boolean.TRUE.equals(viewModel.getAiBusy().getValue());

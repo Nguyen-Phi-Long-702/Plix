@@ -236,7 +236,7 @@ public class QuickAddNlViewModel extends ViewModel {
         parseState.setValue(new UiState.Success<>(new SuggestionListUiModel(
                 items,
                 "Kết quả nhận diện (" + drafts.size() + ")",
-                "Lưu " + selectedCount + " giao dịch hợp lệ",
+                "Lưu " + selectedCount + " giao dịch",
                 selectedCount > 0)));
     }
 

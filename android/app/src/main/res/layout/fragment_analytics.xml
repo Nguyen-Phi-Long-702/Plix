@@ -396,7 +396,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.Plix.Label"
-                            tools:text="Thu vs Chi (Tháng 12)" />
+                            tools:text="Thu và Chi (Tháng 12)" />
 
                         <LinearLayout
                             android:layout_width="match_parent"

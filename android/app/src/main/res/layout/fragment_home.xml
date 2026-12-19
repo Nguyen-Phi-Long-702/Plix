@@ -189,9 +189,9 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="@dimen/spacing_4"
-                                android:text="Chi tiêu"
+                                android:text="@string/expense"
                                 android:textAppearance="@style/TextAppearance.Plix.Caption"
-                                android:textColor="@color/expense_on_dark" />
+                                android:textColor="@color/white" />
                         </LinearLayout>
 
                         <TextView
@@ -222,7 +222,7 @@
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
                             android:maxLines="1"
-                            android:text="Còn lại NS tổng"
+                            android:text="@string/remaining"
                             android:textAppearance="@style/TextAppearance.Plix.Caption"
                             android:textColor="@color/white" />
 

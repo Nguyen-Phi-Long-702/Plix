@@ -36,7 +36,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="top"
-                    android:hint="vd: ăn sáng 30k, đổ xăng 50k, grab 35k"
+                    android:hint="@string/quick_example"
                     android:inputType="textCapSentences|textMultiLine"
                     android:minLines="3" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -51,11 +51,12 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonAnalyze"
-                style="@style/Widget.Plix.Button.Outlined"
+                style="@style/Widget.Plix.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_16"
-                android:text="Phân tích bằng AI"
+                android:text="@string/analyze"
+                app:iconTint="@color/white"
                 app:icon="@drawable/ic_sparkle"
                 app:iconGravity="textStart"
                 app:iconSize="@dimen/inline_icon_size" />
@@ -101,7 +102,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_4"
                             android:lineSpacingMultiplier="1.3"
-                            android:text="Câu quá phức tạp để bộ phân tích tự viết xử lý, và dịch vụ dự phòng Gemini hiện đang quá tải hoặc đã hết hạn mức miễn phí trong ngày."
+                            android:text="@string/quick_busy"
                             android:textAppearance="@style/TextAppearance.Plix.Caption"
                             android:textColor="@color/warn_strong" />
                     </LinearLayout>

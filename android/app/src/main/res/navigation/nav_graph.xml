@@ -152,7 +152,7 @@
             <fragment
                 android:id="@+id/budgetGoalFragment"
                 android:name="com.longvuong.plix.presentation.budget.BudgetListFragment"
-                android:label="Ngân sách &amp; Mục tiêu"
+                android:label="@string/plans"
                 tools:layout="@layout/fragment_budget_list">
                 <action
                     android:id="@+id/action_budgetGoalFragment_to_addEditBudgetFragment"
@@ -164,7 +164,7 @@
             <fragment
                 android:id="@+id/goalListFragment"
                 android:name="com.longvuong.plix.presentation.goal.GoalListFragment"
-                android:label="Ngân sách &amp; Mục tiêu"
+                android:label="@string/plans"
                 tools:layout="@layout/fragment_goal_list">
                 <action
                     android:id="@+id/action_goalListFragment_to_budgetGoalFragment"

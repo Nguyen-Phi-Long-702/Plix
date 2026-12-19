@@ -55,7 +55,6 @@ public class AnalyticsFragment extends Fragment {
     private static final String FORECAST_INSUFFICIENT_HINT = "Cần tối thiểu 3–4 tuần có cả thu lẫn chi. Cứ tiếp tục ghi chép nhé!";
     private static final float SPARKLINE_PADDING_DP = 4f;
     private static final String COMPARISON_EMPTY_MESSAGE = "Chưa đủ dữ liệu để so sánh";
-    private static final String COMPARISON_NEW_CATEGORY = "mới";
     private static final int MAX_COMPARISON_ROWS = 5;
     private static final DateTimeFormatter COMPARISON_DAY_FORMATTER = DateTimeFormatter.ofPattern("dd");
     private static final DateTimeFormatter COMPARISON_DAY_MONTH_FORMATTER = DateTimeFormatter.ofPattern("dd/MM");
@@ -484,10 +483,10 @@ public class AnalyticsFragment extends Fragment {
         return ContextCompat.getColor(requireContext(), colorRes);
     }
 
-    //vd "+100.000đ (+25%)" hoặc "-50.000đ (-33%)"; danh mục chưa có chi tháng trước (percent = null) hiện "mới · 100.000đ"
+    //vd "+100.000đ (+25%)" hoặc "-50.000đ (-33%)"; danh mục chưa có chi tháng trước (percent = null) hiện "Mới · +100.000đ"
     private String formatComparisonRow(CategoryComparison item) {
         if (item.percent == null) {
-            return COMPARISON_NEW_CATEGORY + " · " + formatCurrency(item.currentAmount);
+            return getString(R.string.comparison_new, formatSignedAmount(item.currentAmount));
         }
         return formatSignedAmount(item.deltaAmount) + " (" + formatSignedPercent(item.percent) + ")";
     }

@@ -128,7 +128,7 @@ public class AnalyticsViewModel extends ViewModel {
                 summary.savingsRatePercent,
                 centerLabel,
                 showTrendChart,
-                "Thu vs Chi (" + centerLabel + ")", //giữ chữ của thiết kế, chỉ thay "(tháng)" cố định bằng kỳ đang chọn (ST03)
+                "Thu và Chi (" + centerLabel + ")", //giữ chữ của thiết kế, chỉ thay "(tháng)" cố định bằng kỳ đang chọn (ST03)
                 savingsValueText(summary),
                 savingsCaptionText(summary),
                 overspent)));

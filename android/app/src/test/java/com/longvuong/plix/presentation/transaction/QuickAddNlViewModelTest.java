@@ -151,7 +151,7 @@ public class QuickAddNlViewModelTest {
 
         assertEquals(2, list.items.size());
         assertEquals("Kết quả nhận diện (2)", list.titleText);
-        assertEquals("Lưu 2 giao dịch hợp lệ", list.saveButtonText);
+        assertEquals("Lưu 2 giao dịch", list.saveButtonText);
         assertTrue(list.canSave);
 
         SuggestionItemUiModel first = list.items.get(0);
@@ -282,7 +282,7 @@ public class QuickAddNlViewModelTest {
         assertNull(low.categoryId);
         assertEquals("Chưa chọn danh mục", low.title);
         assertEquals("Chọn danh mục để lưu.", low.detail);
-        assertEquals("Lưu 1 giao dịch hợp lệ", list.saveButtonText); //chỉ tính dòng đã được tick
+        assertEquals("Lưu 1 giao dịch", list.saveButtonText); //chỉ tính dòng đã được tick
     }
 
     @Test
@@ -309,7 +309,7 @@ public class QuickAddNlViewModelTest {
         assertEquals("", noAmount.amountText);
         assertEquals("sys_an_uong", noAmount.categoryId); //giữ danh mục để hộp thoại sửa chọn sẵn
         assertFalse(list.items.get(0).needsAmount);
-        assertEquals("Lưu 1 giao dịch hợp lệ", list.saveButtonText); //chỉ tính dòng đã được tick
+        assertEquals("Lưu 1 giao dịch", list.saveButtonText); //chỉ tính dòng đã được tick
     }
 
     @Test
@@ -365,7 +365,7 @@ public class QuickAddNlViewModelTest {
         SuggestionListUiModel updated = currentList();
         assertFalse(updated.items.get(0).selected);
         assertTrue(updated.items.get(1).selected);
-        assertEquals("Lưu 1 giao dịch hợp lệ", updated.saveButtonText);
+        assertEquals("Lưu 1 giao dịch", updated.saveButtonText);
         assertTrue(updated.canSave);
     }
 
@@ -406,7 +406,7 @@ public class QuickAddNlViewModelTest {
         assertEquals("Đã chỉnh sửa", edited.detail);
         assertTrue(edited.selected);
         assertFalse(edited.needsCategory);
-        assertEquals("Lưu 1 giao dịch hợp lệ", currentList().saveButtonText);
+        assertEquals("Lưu 1 giao dịch", currentList().saveButtonText);
     }
 
     @Test

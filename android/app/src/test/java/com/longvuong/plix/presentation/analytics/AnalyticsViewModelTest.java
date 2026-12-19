@@ -260,11 +260,11 @@ public class AnalyticsViewModelTest {
     public void success_totalsTitle_followsPreset() {
         loadData(Collections.singletonList(transaction("t1", "expense", 100_000L, "sys_an_uong", thisMonth())));
 
-        assertEquals("Thu vs Chi (Tháng " + YearMonth.now().getMonthValue() + ")", successModel().totalsTitleText);
+        assertEquals("Thu và Chi (Tháng " + YearMonth.now().getMonthValue() + ")", successModel().totalsTitleText);
 
         viewModel.setRangePreset(AnalyticsViewModel.RANGE_6_MONTHS);
 
-        assertEquals("Thu vs Chi (6 tháng)", successModel().totalsTitleText);
+        assertEquals("Thu và Chi (6 tháng)", successModel().totalsTitleText);
     }
 
     @Test
