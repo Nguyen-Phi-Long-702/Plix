@@ -9,12 +9,15 @@ import com.longvuong.plix.data.local.entity.TransactionEntity;
 import com.longvuong.plix.data.repository.TransactionRepository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 class FakeTransactionRepository implements TransactionRepository {
     boolean insertCalled;
     int insertCount;
     final List<String> insertedIds = new ArrayList<>();
+    final Map<String, TransactionEntity> stored = new HashMap<>();
     int failInsertAtCall; //0 = không giả lập lỗi; n = lần gọi insert thứ n trả lỗi
     boolean updateCalled;
     TransactionEntity lastInserted;
@@ -49,6 +52,7 @@ class FakeTransactionRepository implements TransactionRepository {
             callback.onResult(new Result.Error<>(ErrorType.UNKNOWN, "Lỗi lưu giả lập", null));
             return;
         }
+        stored.put(entity.id, entity);
         callback.onResult(new Result.Success<>(null));
     }
 
@@ -61,7 +65,7 @@ class FakeTransactionRepository implements TransactionRepository {
 
     @Override
     public void getById(String id, RepositoryCallback<TransactionEntity> callback) {
-        callback.onResult(new Result.Success<>(null));
+        callback.onResult(new Result.Success<>(stored.get(id)));
     }
 
     @Override

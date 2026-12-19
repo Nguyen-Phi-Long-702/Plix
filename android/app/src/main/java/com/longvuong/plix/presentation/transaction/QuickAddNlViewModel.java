@@ -274,7 +274,7 @@ public class QuickAddNlViewModel extends ViewModel {
 
     private TransactionEntity toTransactionEntity(String userId, SuggestionDraft draft, long now) {
         TransactionEntity entity = new TransactionEntity();
-        entity.id = UUID.randomUUID().toString();
+        entity.id = draft.itemId; //id cố định theo dòng đề xuất: lưu lại sau lỗi giữa chừng không tạo bản sao
         entity.userId = userId;
         entity.amount = draft.amount;
         entity.type = draft.category.type;

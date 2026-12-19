@@ -34,4 +34,15 @@ public class AddTransactionUseCase {
             }
         });
     }
+
+    //Lưu nếu id này chưa có trong cơ sở dữ liệu. Id đã có = lần lưu trước đã ghi dòng này rồi -> coi là thành công, không ghi lại (tránh trùng khi thử lại)
+    public void executeIfAbsent(TransactionEntity entity, RepositoryCallback<Void> callback) {
+        transactionRepository.getById(entity.id, existing -> {
+            if (existing instanceof Result.Success && ((Result.Success<TransactionEntity>) existing).data != null) {
+                callback.onResult(new Result.Success<>(null));
+                return;
+            }
+            execute(entity, callback);
+        });
+    }
 }

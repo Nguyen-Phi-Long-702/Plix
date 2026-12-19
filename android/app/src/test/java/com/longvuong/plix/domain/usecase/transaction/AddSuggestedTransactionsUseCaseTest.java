@@ -95,4 +95,21 @@ public class AddSuggestedTransactionsUseCaseTest {
         assertTrue(results.get(0) instanceof Result.Error);
         assertEquals(2, fakeRepository.insertCount); //dừng ngay sau lần lỗi, không lưu tx-3
     }
+
+    @Test
+    public void execute_retryAfterPartialFailure_doesNotInsertSavedRowsAgain() {
+        fakeRepository.failInsertAtCall = 2; //tx-1 lưu được, tx-2 lỗi
+        List<TransactionEntity> batch = Arrays.asList(entity("tx-1", 50_000L), entity("tx-2", 35_000L));
+        useCase.execute(batch, result -> { });
+        assertEquals(2, fakeRepository.insertCount);
+
+        fakeRepository.failInsertAtCall = 0; //lần thử lại không lỗi nữa
+        List<Result<Integer>> results = new ArrayList<>();
+        useCase.execute(batch, results::add);
+
+        assertTrue(results.get(0) instanceof Result.Success);
+        assertEquals(3, fakeRepository.insertCount); //chỉ tx-2 được ghi thêm, tx-1 bị bỏ qua vì đã có
+        assertEquals(1, java.util.Collections.frequency(fakeRepository.insertedIds, "tx-1"));
+        assertEquals(2, fakeRepository.stored.size());
+    }
 }

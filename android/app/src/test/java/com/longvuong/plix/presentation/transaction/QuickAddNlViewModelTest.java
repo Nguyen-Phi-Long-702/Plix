@@ -656,4 +656,14 @@ public class QuickAddNlViewModelTest {
         assertEquals("Đã chỉnh sửa", edited.detail);
         assertTrue(currentList().canSave);
     }
+
+    @Test
+    public void saveSelected_calledTwice_doesNotCreateDuplicates() {
+        submitAndGetList(twoItemsResult());
+
+        viewModel.saveSelected();
+        viewModel.saveSelected(); //giả lập người dùng bấm lưu lại
+
+        assertEquals(2, fakeTransactionRepository.insertedEntities.size());
+    }
 }

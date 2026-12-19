@@ -10,8 +10,8 @@ import java.util.List;
 
 import javax.inject.Inject;
 
-//Lưu nhiều giao dịch đề xuất từ câu nhập nhanh: kiểm tra hợp lệ TẤT CẢ trước, hợp lệ hết mới bắt đầu lưu,
-//để không xảy ra tình huống lưu dở dang (vài giao dịch đã lưu, vài giao dịch bị từ chối) làm người dùng bấm lưu lại bị trùng
+//Lưu nhiều giao dịch đề xuất từ câu nhập nhanh: kiểm tra hợp lệ TẤT CẢ trước, hợp lệ hết mới bắt đầu lưu.
+//Dòng nào đã có sẵn trong cơ sở dữ liệu (id trùng) thì bỏ qua, nên bấm lưu lại sau lỗi giữa chừng không tạo bản sao
 public class AddSuggestedTransactionsUseCase {
     private final AddTransactionUseCase addTransactionUseCase;
     private final FormValidator formValidator;
@@ -40,7 +40,7 @@ public class AddSuggestedTransactionsUseCase {
             callback.onResult(new Result.Success<>(entities.size()));
             return;
         }
-        addTransactionUseCase.execute(entities.get(index), result -> {
+        addTransactionUseCase.executeIfAbsent(entities.get(index), result -> {
             if (result instanceof Result.Error) {
                 Result.Error<Void> error = (Result.Error<Void>) result;
                 callback.onResult(new Result.Error<>(error.type, error.message, error.cause));
