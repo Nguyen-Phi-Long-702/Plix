@@ -148,6 +148,24 @@ def test_extract_money_million_unit_and_decimal_formats(text, expected):
     assert extract_money(text) == expected
 
 
+@pytest.mark.parametrize("text, expected", [
+    ("nhận lương 10tr", 10000000), ("1.5tr", 1500000), ("1,5 triệu", 1500000),
+    ("50 nghìn", 50000), ("70 ngàn", 70000), ("cafe 45k", 45000),
+    ("16/12 ăn trưa 45k", 45000), ("5/1 ăn trưa 45000", 45000),
+    ("1đ", 1), ("999.999.999.999đ", 999999999999), ("1000000000000", None),
+    ("-50k", None), ("chi - 50.000đ", None), ("−50k", None), ("0đ", None),
+    ("1500000000000k", None), ("9" * 5000 + "k", None),
+])
+def test_quick_add_amount_boundaries(text, expected):
+    assert extract_money(text) == expected
+
+
+def test_unrecognized_words_reduce_confidence():
+    category, confidence = match_category("xyz phở abc")
+    assert category == "Ăn uống"
+    assert 0 < confidence < 0.4
+
+
 @pytest.mark.parametrize(
     "text, expected",
     [

@@ -13,7 +13,7 @@ import asyncpg
 
 from app.core.config import DATABASE_URL
 from app.services.ai.naive_bayes import NaiveBayesClassifier
-from app.services.ai.tfidf import TfidfVectorizer
+from app.services.ai.tfidf import TfidfVectorizer, TokenIndex
 
 CSV_PATH = Path(__file__).resolve().parents[3] / "data" / "seed_categorization.csv"
 
@@ -95,11 +95,13 @@ async def load_model_params(pool: asyncpg.Pool, user_id: str) -> Optional[ModelP
     vectorizer = TfidfVectorizer()
     vectorizer._idf = idf
     vectorizer._vocabulary = vocabulary
+    vectorizer._index = TokenIndex(vocabulary)
 
     classifier = NaiveBayesClassifier()
     classifier._log_prior = class_priors
     classifier._log_likelihood = likelihoods
     classifier._vocabulary = vocabulary
+    classifier._index = vectorizer._index
 
     return ModelParams(
         vectorizer=vectorizer,

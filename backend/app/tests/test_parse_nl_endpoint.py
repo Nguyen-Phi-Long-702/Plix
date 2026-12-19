@@ -1,9 +1,12 @@
+import json
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.core.security import verify_jwt
 from app.routers import parse_nl
+from app.services.ai import gemini_fallback
 from app.services.ai.gemini_fallback import GeminiUnavailableError
 from app.services.validation_service import ValidatedItem
 
@@ -95,7 +98,7 @@ COMPLEX_SENTENCE = "tuần trước mình tặng quà sinh nhật bạn hết ha
 
 
 def test_parse_nl_calls_gemini_when_whole_sentence_has_low_confidence(monkeypatch):
-    async def fake_parse_with_gemini(pool, user_id, text):
+    async def fake_parse_with_gemini(pool, user_id, text, transaction_type=None):
         assert (user_id, text) == ("user-1", COMPLEX_SENTENCE)
         return [ValidatedItem(2000000, "sys_an_uong", 0.8)]
 
@@ -112,7 +115,7 @@ def test_parse_nl_calls_gemini_when_whole_sentence_has_low_confidence(monkeypatc
                 "category_id": "sys_an_uong",
                 "confidence": 0.8,
                 "source": "gemini",
-                "text": None,
+                "text": COMPLEX_SENTENCE,
             }
         ]
     }
@@ -132,7 +135,7 @@ def test_parse_nl_does_not_call_gemini_when_rule_parser_is_confident(monkeypatch
 
 
 def test_parse_nl_returns_ai_busy_when_gemini_is_unavailable(monkeypatch):
-    async def fake_parse_with_gemini(pool, user_id, text):
+    async def fake_parse_with_gemini(pool, user_id, text, transaction_type=None):
         raise GeminiUnavailableError("http_429")
 
     monkeypatch.setattr(parse_nl, "parse_with_gemini", fake_parse_with_gemini)
@@ -145,7 +148,7 @@ def test_parse_nl_returns_ai_busy_when_gemini_is_unavailable(monkeypatch):
 
 
 def test_parse_nl_keeps_rule_result_when_gemini_returns_no_valid_item(monkeypatch):
-    async def fake_parse_with_gemini(pool, user_id, text):
+    async def fake_parse_with_gemini(pool, user_id, text, transaction_type=None):
         return []
 
     monkeypatch.setattr(parse_nl, "parse_with_gemini", fake_parse_with_gemini)
@@ -243,3 +246,75 @@ def test_parse_nl_quick_add_hint_sentence_returns_right_amounts():
     items = response.json()["items"]
     assert [item["amount"] for item in items] == [30000, 50000, 12000000]
     assert [item["text"] for item in items] == ["ăn sáng 30k", "đổ xăng 50 nghìn", "lương tháng này 12 triệu"]
+
+
+@pytest.mark.parametrize("date", ["16/12", "16/12/2026", "5/1", "5 / 1 / 2026"])
+def test_parse_nl_keeps_original_text_and_excludes_dates(date):
+    client = TestClient(_build_test_app(FakeCategoryPool(WHITELIST)))
+    text = f"{date} ăn trưa 45k"
+    items = client.post("/api/v1/parse-nl", json={"text": f"{text}, {date}"}).json()["items"]
+    assert [(i["text"], i["amount"]) for i in items] == [(text, 45000), (date, None)]
+    assert items[0]["category_id"] == "sys_an_uong"
+
+
+@pytest.mark.parametrize("text", ["-50k", "ăn - 50.000đ", "0đ", "1500000000000k", "5/1"])
+def test_invalid_amount_or_date_cannot_be_reinterpreted_by_gemini(monkeypatch, text):
+    async def fake_gemini(*args, **kwargs):
+        return [ValidatedItem(50000, "sys_an_uong", 0.8)]
+
+    monkeypatch.setattr(parse_nl, "parse_with_gemini", fake_gemini)
+    client = TestClient(_build_test_app(FakeCategoryPool(WHITELIST)))
+    response = client.post("/api/v1/parse-nl", json={"text": text, "allow_gemini": True})
+    assert response.json()["items"] == [
+        {"amount": None, "category_id": None, "confidence": 0.0, "source": "rule", "text": text}
+    ]
+
+
+@pytest.mark.parametrize("amounts", [[16], [16, 45000], [45000, 12]])
+def test_gemini_cannot_turn_day_or_month_into_a_transaction(monkeypatch, amounts):
+    async def fake_call(*args):
+        return json.dumps({"items": [
+            {"amount": amount, "category": "Ăn uống", "confidence": 0.9, "text": "16/12 xyz 45k"}
+            for amount in amounts
+        ]})
+
+    monkeypatch.setattr(gemini_fallback, "call_gemini", fake_call)
+    client = TestClient(_build_test_app(FakeCategoryPool(WHITELIST)))
+    response = client.post("/api/v1/parse-nl", json={"text": "16/12 xyz 45k", "allow_gemini": True})
+    item, = response.json()["items"]
+    assert (item["amount"], item["text"]) == (45000, "16/12 xyz 45k")
+
+
+def test_gemini_can_still_handle_quantity_with_amount_in_words(monkeypatch):
+    async def fake_call(*args):
+        return '{"items":[{"amount":30000,"category":"Ăn uống","confidence":0.9,"text":"2 ly hết ba chục"}]}'
+
+    monkeypatch.setattr(gemini_fallback, "call_gemini", fake_call)
+    client = TestClient(_build_test_app(FakeCategoryPool(WHITELIST)))
+    response = client.post("/api/v1/parse-nl", json={"text": "2 ly hết ba chục", "allow_gemini": True})
+    item, = response.json()["items"]
+    assert (item["amount"], item["source"]) == (30000, "gemini")
+
+
+@pytest.mark.parametrize(
+    "text, snippets, expected",
+    [
+        ("một ly, hai tô", ["hai tô"], ["hai tô"]),
+        ("một ly hai tô", ["một ly", "hai tô"], ["một ly", "hai tô"]),
+        ("một ly, hai tô", ["bịa", None], ["một ly", "hai tô"]),
+        ("một ly, hai tô", [None], ["một ly, hai tô"]),
+    ],
+)
+def test_gemini_uses_only_original_text_even_if_item_counts_differ(monkeypatch, text, snippets, expected):
+    async def fake_call(*args):
+        return json.dumps({"items": [
+            {"amount": 50000, "category": "Ăn uống", "confidence": 0.8, "text": snippet}
+            for snippet in snippets
+        ]})
+
+    monkeypatch.setattr(gemini_fallback, "call_gemini", fake_call)
+    client = TestClient(_build_test_app(FakeCategoryPool(WHITELIST)))
+    response = client.post("/api/v1/parse-nl", json={"text": text, "allow_gemini": True})
+    assert [(i["source"], i["text"]) for i in response.json()["items"]] == [
+        ("gemini", snippet) for snippet in expected
+    ]

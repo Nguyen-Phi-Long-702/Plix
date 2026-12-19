@@ -7,7 +7,7 @@ import asyncpg
 import httpx
 
 from app.core.config import GEMINI_API_KEY
-from app.services.ai.nl_parser import load_category_id_by_name
+from app.services.ai.nl_parser import MAX_AMOUNT, load_category_id_by_name
 from app.services.validation_service import ValidatedItem, validate_gemini_items
 
 logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ GEMINI_TIMEOUT_SECONDS = 8.0
 # 0.4 = cùng ngưỡng "độ tin cậy thấp" mà app Android đang dùng (không tự điền category khi < 0.4).
 RULE_CONFIDENCE_THRESHOLD = 0.4
 
-# Schema cố định Gemini phải trả về: {"items": [{"amount", "category", "confidence"}]}
+# Yêu cầu Gemini trích nguyên văn từng khoản để đối chiếu với câu gốc.
 RESPONSE_SCHEMA = {
     "type": "OBJECT",
     "properties": {
@@ -40,8 +40,9 @@ RESPONSE_SCHEMA = {
                     "amount": {"type": "INTEGER"},
                     "category": {"type": "STRING"},
                     "confidence": {"type": "NUMBER"},
+                    "text": {"type": "STRING"},
                 },
-                "required": ["amount", "category", "confidence"],
+                "required": ["amount", "category", "confidence", "text"],
             },
         }
     },
@@ -68,11 +69,13 @@ def build_prompt(text: str, category_names: Sequence[str]) -> str:
         "Hãy tách câu của người dùng thành các giao dịch riêng lẻ.\n"
         "Quy tắc:\n"
         '- Chỉ trả về giao dịch có số tiền rõ ràng. amount là số nguyên VNĐ (ví dụ "50k" = 50000).\n'
+        f"- Chỉ nhận khoản từ 1 đến {MAX_AMOUNT} đồng. Không lấy ngày tháng làm số tiền.\n"
+        "- text phải chép nguyên văn đoạn câu tương ứng gồm cả số tiền, giữ thứ tự các khoản.\n"
         "- category chỉ được chọn đúng 1 tên trong danh sách danh mục bên dưới, giữ nguyên chữ.\n"
         "- confidence là số từ 0 đến 1: mức chắc chắn của bạn về category đã chọn.\n"
         "- Không có giao dịch nào rõ ràng thì trả items là danh sách rỗng.\n"
         f"Danh sách danh mục:\n{categories}\n"
-        'Ví dụ định dạng kết quả: {"items": [{"amount": 50000, "category": "<tên danh mục>", "confidence": 0.9}]}\n'
+        'Ví dụ: {"items": [{"text": "phở 50k", "amount": 50000, "category": "<tên danh mục>", "confidence": 0.9}]}\n'
         f"Câu của người dùng:\n{text}"
     )
 
@@ -127,10 +130,12 @@ async def call_gemini(text: str, category_names: Sequence[str]) -> Optional[str]
     return extract_response_text(payload)
 
 
-async def parse_with_gemini(pool: asyncpg.Pool, user_id: str, text: str) -> List[ValidatedItem]:
+async def parse_with_gemini(
+    pool: asyncpg.Pool, user_id: str, text: str, transaction_type: Optional[str] = None
+) -> List[ValidatedItem]:
     """Nhờ Gemini parse câu, rồi chỉ giữ item hợp lệ (đúng schema + category trong whitelist của user).
     Chỉ gửi câu người dùng nhập và tên category của họ lên Gemini, không gửi lịch sử giao dịch.
     Raise GeminiUnavailableError khi Gemini không dùng được."""
-    category_id_by_name = await load_category_id_by_name(pool, user_id)
+    category_id_by_name = await load_category_id_by_name(pool, user_id, transaction_type)
     raw_text = await call_gemini(text, list(category_id_by_name))
     return validate_gemini_items(raw_text, category_id_by_name)

@@ -1,5 +1,6 @@
 from datetime import datetime
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -155,3 +156,35 @@ def test_export_endpoint_rejects_second_export_within_cooldown(monkeypatch):
     assert second.status_code == 429
     assert "giây" in second.json()["detail"]
     assert len(pool.fetch_calls) == 1  # lần bị chặn không chạm DB
+
+
+def test_failed_fetch_allows_immediate_retry_then_enforces_cooldown(monkeypatch):
+    class FlakyPool(FakeExportPool):
+        async def fetch(self, query, *args):
+            rows = await super().fetch(query, *args)
+            if len(self.fetch_calls) == 1:
+                raise RuntimeError("fetch failed")
+            return rows
+
+    client = _build_client(FlakyPool([]), monkeypatch)
+    with pytest.raises(RuntimeError, match="fetch failed"):
+        client.get("/api/v1/export/csv")
+    assert client.get("/api/v1/export/csv").status_code == 200
+    assert client.get("/api/v1/export/csv").status_code == 429
+
+
+def test_late_failure_does_not_cancel_a_newer_export(monkeypatch):
+    clock = FakeClock(1000.0)
+    monkeypatch.setattr(rate_limit_module, "time", clock)
+    monkeypatch.setattr(rate_limit_module, "EXPORT_COOLDOWN_SECONDS", 60)
+
+    class SlowPool(FakeExportPool):
+        async def fetch(self, query, user_id):
+            clock.now += 61
+            check_export_cooldown(user_id)
+            raise RuntimeError("late failure")
+
+    client = _build_client(SlowPool([]), monkeypatch)
+    with pytest.raises(RuntimeError, match="late failure"):
+        client.get("/api/v1/export/csv")
+    assert client.get("/api/v1/export/csv").status_code == 429
