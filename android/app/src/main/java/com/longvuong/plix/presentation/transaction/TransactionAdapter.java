@@ -20,6 +20,7 @@ import com.longvuong.plix.presentation.common.CategoryIconMapper;
 import com.longvuong.plix.presentation.common.PaymentMethodUi;
 
 import java.text.NumberFormat;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -137,7 +138,8 @@ public class TransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             String note = transaction.note != null && !transaction.note.isEmpty()
                     ? transaction.note : "Không có ghi chú";
             String paymentMethodLabel = PaymentMethodUi.labelOf(transaction.paymentMethod);
-            textNoteAndMethod.setText(paymentMethodLabel != null ? note + " · " + paymentMethodLabel : note);
+            String meta = paymentMethodLabel != null ? note + " · " + paymentMethodLabel : note;
+            textNoteAndMethod.setText(meta + TransactionMetaText.suffix(transaction.occurredAt, System.currentTimeMillis(), ZoneId.systemDefault()));
 
             textAmount.setText((isIncome ? "+" : "-") + formatCurrency(transaction.amount));
             textAmount.setTextColor(typeColor);

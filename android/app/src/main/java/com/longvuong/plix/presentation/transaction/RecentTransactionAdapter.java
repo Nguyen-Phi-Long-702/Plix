@@ -88,7 +88,8 @@ public class RecentTransactionAdapter extends RecyclerView.Adapter<RecentTransac
                     .format(DATE_FORMATTER);
             String note = transaction.note != null && !transaction.note.isEmpty()
                     ? transaction.note : "Không có ghi chú";
-            textNoteAndDate.setText(note + " · " + date);
+            textNoteAndDate.setText(note + " · " + date
+                    + TransactionMetaText.suffix(transaction.occurredAt, System.currentTimeMillis(), ZoneId.systemDefault()));
 
             textAmount.setText((isIncome ? "+" : "-") + formatCurrency(transaction.amount));
             textAmount.setTextColor(amountColor);
