@@ -36,6 +36,15 @@ public class SuggestedTransactionAdapter extends RecyclerView.Adapter<SuggestedT
         this.actionListener = actionListener;
     }
 
+    private boolean saving;
+
+    public void setSaving(boolean saving) {
+        if (this.saving != saving) {
+            this.saving = saving;
+            notifyItemRangeChanged(0, items.size());
+        }
+    }
+
     public void submitList(List<SuggestionItemUiModel> newItems) {
         this.items = newItems != null ? newItems : new ArrayList<>();
         notifyDataSetChanged();
@@ -51,7 +60,7 @@ public class SuggestedTransactionAdapter extends RecyclerView.Adapter<SuggestedT
 
     @Override
     public void onBindViewHolder(@NonNull SuggestionViewHolder holder, int position) {
-        holder.bind(items.get(position), actionListener);
+        holder.bind(items.get(position), actionListener, saving);
     }
 
     @Override
@@ -87,7 +96,7 @@ public class SuggestedTransactionAdapter extends RecyclerView.Adapter<SuggestedT
             buttonEdit = itemView.findViewById(R.id.buttonEditSuggestion);
         }
 
-        void bind(SuggestionItemUiModel item, OnSuggestionActionListener actionListener) {
+        void bind(SuggestionItemUiModel item, OnSuggestionActionListener actionListener, boolean saving) {
             Context context = itemView.getContext();
             //3 kiểu dòng: bình thường / cần chọn danh mục (nền cảnh báo) / thiếu số tiền (nền xám, mờ). Thiếu số tiền được ưu tiên hơn thiếu danh mục
             boolean needsAmount = item.needsAmount;
@@ -126,15 +135,17 @@ public class SuggestedTransactionAdapter extends RecyclerView.Adapter<SuggestedT
             chipEnterAmount.setVisibility(needsAmount ? View.VISIBLE : View.GONE);
             chipEnterAmount.setOnClickListener(v -> actionListener.onEditSuggestion(item));
             buttonEdit.setVisibility(needsAmount ? View.GONE : View.VISIBLE);
-            String suggestionLabel = (item.title + " " + item.amountText).trim(); //dòng thiếu số tiền có amountText rỗng
-            buttonEdit.setContentDescription("Sửa giao dịch đề xuất " + suggestionLabel);
-            checkSelected.setContentDescription("Chọn giao dịch " + suggestionLabel + " để lưu");
+            String suggestionLabel = (item.text + " " + item.title + " " + item.amountText).trim();
+            buttonEdit.setContentDescription(context.getString(R.string.suggestion_edit_label, suggestionLabel));
+            checkSelected.setContentDescription(context.getString(R.string.suggestion_select, suggestionLabel));
             buttonEdit.setOnClickListener(v -> actionListener.onEditSuggestion(item));
 
             //Gỡ listener cũ trước khi đặt trạng thái tick, tránh việc setChecked của dòng được tái sử dụng lại gọi ngược về ViewModel
             checkSelected.setOnCheckedChangeListener(null);
             checkSelected.setChecked(item.selected);
-            checkSelected.setEnabled(!item.needsCategory && !item.needsAmount);
+            checkSelected.setEnabled(!saving && item.canSelect());
+            buttonEdit.setEnabled(!saving);
+            chipEnterAmount.setEnabled(!saving);
             checkSelected.setOnCheckedChangeListener((button, checked) -> actionListener.onSelectionChanged(item.itemId, checked));
         }
     }

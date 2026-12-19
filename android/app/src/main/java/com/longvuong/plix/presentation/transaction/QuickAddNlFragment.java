@@ -199,6 +199,7 @@ public class QuickAddNlFragment extends Fragment {
 
     private void renderSaveState(@Nullable UiState<Integer> state) {
         saving = state instanceof UiState.Loading;
+        adapter.setSaving(saving);
         if (state instanceof UiState.Success) {
             int savedCount = ((UiState.Success<Integer>) state).data;
             SnackbarHelper.showSuccess(this, "Đã lưu " + savedCount + " giao dịch");
@@ -228,6 +229,9 @@ public class QuickAddNlFragment extends Fragment {
                 .inflate(R.layout.dialog_edit_suggestion, null, false);
         TextInputLayout inputLayoutAmount = dialogView.findViewById(R.id.inputLayoutSuggestionAmount);
         TextInputEditText editAmount = dialogView.findViewById(R.id.editSuggestionAmount);
+        TextInputLayout inputNote = dialogView.findViewById(R.id.inputSuggestionNote);
+        TextInputEditText editNote = dialogView.findViewById(R.id.editSuggestionNote);
+        editNote.setText(item.text);
         TextInputLayout inputLayoutCategory = dialogView.findViewById(R.id.inputLayoutSuggestionCategory);
         MaterialAutoCompleteTextView editCategory = dialogView.findViewById(R.id.editSuggestionCategory);
 
@@ -255,7 +259,7 @@ public class QuickAddNlFragment extends Fragment {
         }
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Sửa giao dịch đề xuất")
+                .setTitle(R.string.suggestion_edit)
                 .setView(dialogView)
                 .setNegativeButton("Huỷ", null)
                 .setPositiveButton("Lưu", null)
@@ -279,10 +283,18 @@ public class QuickAddNlFragment extends Fragment {
                     valid = false;
                 }
 
+                String note = editNote.getText() == null ? "" : editNote.getText().toString().trim();
+                Result<Void> noteValidation = viewModel.validateNoteField(note);
+                if (noteValidation instanceof Result.Error) {
+                    inputNote.setError(((Result.Error<Void>) noteValidation).message);
+                    valid = false;
+                } else {
+                    inputNote.setError(null);
+                }
                 if (!valid) {
                     return;
                 }
-                viewModel.updateItem(item.itemId, amount, selectedCategory[0]);
+                viewModel.updateItem(item.itemId, amount, selectedCategory[0], note);
                 dialog.dismiss();
             });
         });

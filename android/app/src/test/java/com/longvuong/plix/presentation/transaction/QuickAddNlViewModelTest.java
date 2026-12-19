@@ -170,6 +170,39 @@ public class QuickAddNlViewModelTest {
     }
 
     @Test
+    public void shorteningNoteEnablesSavingTheEditedText() {
+        char[] chars = new char[FormValidator.MAX_NOTE_LENGTH + 1];
+        Arrays.fill(chars, 'a');
+        SuggestionListUiModel list = submitAndGetList(new Result.Success<>(Arrays.asList(
+                new ParseNlItem(40000L, anUong, 1f, new String(chars)))));
+        SuggestionItemUiModel item = list.items.get(0);
+        assertFalse(item.canSelect());
+        viewModel.updateItem(item.itemId, item.amount, anUong, "Ăn trưa");
+        assertTrue(currentList().items.get(0).canSelect());
+        assertTrue(currentList().canSave);
+        viewModel.saveSelected();
+        assertEquals("Ăn trưa", fakeTransactionRepository.insertedEntities.get(0).note);
+    }
+
+    @Test
+    public void oversizedNoteDoesNotBlockOtherSuggestionsOrLoseOriginalText() {
+        char[] chars = new char[FormValidator.MAX_NOTE_LENGTH + 1];
+        Arrays.fill(chars, 'a');
+        String note = new String(chars);
+        SuggestionListUiModel list = submitAndGetList(new Result.Success<>(Arrays.asList(
+                new ParseNlItem(40000L, anUong, 1f, note),
+                new ParseNlItem(20000L, diChuyen, 1f, "Grab"))));
+        SuggestionItemUiModel longItem = list.items.get(0);
+        assertEquals(note, longItem.text);
+        assertFalse(longItem.selected);
+        viewModel.setItemSelected(longItem.itemId, true);
+        assertFalse(currentList().items.get(0).selected);
+        viewModel.saveSelected();
+        assertEquals(1, fakeTransactionRepository.insertedEntities.size());
+        assertEquals("Grab", fakeTransactionRepository.insertedEntities.get(0).note);
+    }
+
+    @Test
     public void submit_keepsEachSegmentThroughEditingAndFallsBackForBlankText() {
         List<ParseNlItem> items = new ArrayList<>();
         items.add(new ParseNlItem(30_000L, diChuyen, 1f, "  an sang 30k "));

@@ -99,6 +99,10 @@ public class QuickAddNlViewModel extends ViewModel {
         return categoryRepository.getActiveCategories();
     }
 
+    public Result<Void> validateNoteField(String note) {
+        return formValidator.validateNote(note);
+    }
+
     public Result<Void> validateAmountField(long amount) {
         return formValidator.validateAmount(amount);
     }
@@ -149,7 +153,8 @@ public class QuickAddNlViewModel extends ViewModel {
     //Tick/bỏ tick một dòng. Dòng chưa có danh mục thì không cho tick (phải sửa và chọn danh mục trước)
     public void setItemSelected(String itemId, boolean selected) {
         SuggestionDraft draft = findDraft(itemId);
-        if (draft == null || draft.category == null || draft.amount <= 0) {
+        if (isBusy() || draft == null || draft.category == null || draft.amount <= 0
+                || draft.text.length() > FormValidator.MAX_NOTE_LENGTH) {
             return;
         }
         draft.selected = selected;
@@ -159,9 +164,17 @@ public class QuickAddNlViewModel extends ViewModel {
     //Người dùng sửa 1 dòng: cập nhật số tiền + danh mục, tự động tick dòng đó (đã được người dùng xác nhận)
     public void updateItem(String itemId, long amount, CategoryEntity category) {
         SuggestionDraft draft = findDraft(itemId);
-        if (draft == null) {
+        if (draft != null) {
+            updateItem(itemId, amount, category, draft.text);
+        }
+    }
+
+    public void updateItem(String itemId, long amount, CategoryEntity category, String note) {
+        SuggestionDraft draft = findDraft(itemId);
+        if (isBusy() || draft == null || validateNoteField(note) instanceof Result.Error) {
             return;
         }
+        draft.text = note;
         draft.amount = amount;
         draft.category = category;
         draft.selected = true;
@@ -215,7 +228,8 @@ public class QuickAddNlViewModel extends ViewModel {
             boolean hasAmount = item.amount > 0; //Repository đổi amount null (câu không có số tiền) thành 0
             boolean plausibleAmount = item.amount >= MIN_PLAUSIBLE_AMOUNT;
             drafts.add(new SuggestionDraft(UUID.randomUUID().toString(), item.amount,
-                    confident ? item.category : null, item.text, confident && hasAmount && plausibleAmount));
+                    confident ? item.category : null, item.text,
+                    confident && hasAmount && plausibleAmount && item.text.length() <= FormValidator.MAX_NOTE_LENGTH));
         }
         if (drafts.isEmpty()) {
             parseState.setValue(new UiState.Empty<>());
@@ -258,6 +272,9 @@ public class QuickAddNlViewModel extends ViewModel {
         if (needsAmount) {
             title = NO_AMOUNT_TITLE; //thiếu số tiền được ưu tiên hơn thiếu danh mục: phải nhập số tiền trước
             detail = NO_AMOUNT_DETAIL;
+        }
+        if (draft.text.length() > FormValidator.MAX_NOTE_LENGTH) {
+            detail = "Rút gọn ghi chú còn tối đa " + FormValidator.MAX_NOTE_LENGTH + " ký tự để lưu.";
         }
         return new SuggestionItemUiModel(
                 draft.itemId,
@@ -317,7 +334,7 @@ public class QuickAddNlViewModel extends ViewModel {
         long amount;
         @Nullable
         CategoryEntity category;
-        final String text;
+        String text;
         boolean selected;
         boolean edited;
 
