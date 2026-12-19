@@ -173,8 +173,7 @@ public class HomeFragment extends Fragment {
             return;
         }
         setText(view, R.id.textBudgetName, budget.name);
-        setText(view, R.id.textBudgetPercent, budget.percent + "%");
-        setText(view, R.id.textBudgetSpent, "Đã chi " + formatCurrency(budget.spentAmount));
+        setText(view, R.id.textBudgetSpent, "Đã chi " + formatCurrency(budget.spentAmount) + " (" + budget.percent + "%)");
         setText(view, R.id.textBudgetLimit, "Hạn mức " + formatCurrency(budget.limitAmount));
         LinearProgressIndicator progressBudget = view.findViewById(R.id.progressBudget);
         progressBudget.setIndicatorColor(ContextCompat.getColor(requireContext(), budgetColorRes(budget.level)));

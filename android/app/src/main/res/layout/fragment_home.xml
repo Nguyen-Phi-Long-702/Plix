@@ -331,13 +331,6 @@
                                 android:ellipsize="end"
                                 android:maxLines="1"
                                 android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
-
-                            <TextView
-                                android:id="@+id/textBudgetPercent"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/spacing_12"
-                                android:textAppearance="@style/TextAppearance.Plix.Caption" />
                         </LinearLayout>
 
                         <com.google.android.material.progressindicator.LinearProgressIndicator
