@@ -147,6 +147,48 @@
                 tools:text="Giao dịch này được Plix tự động tạo từ giao dịch định kỳ &quot;Tiền nhà tháng 9&quot;. Sửa hoặc xoá chỉ ảnh hưởng riêng kỳ này — các kỳ khác không thay đổi." />
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/layoutReceiptWarning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_16"
+            android:background="@drawable/bg_anomaly_banner"
+            android:orientation="horizontal"
+            android:padding="@dimen/spacing_12"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="@dimen/banner_icon_size"
+                android:layout_height="@dimen/banner_icon_size"
+                android:layout_marginEnd="@dimen/spacing_12"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_info"
+                app:tint="@color/warn_strong" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textReceiptWarning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Plix.BodySmall"
+                    android:textColor="@color/warn_strong"
+                    tools:text="Số tiền đọc từ hóa đơn chưa chắc chắn. Hãy đối chiếu với tổng thực trả trên hóa đơn." />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonReceiptWarningDismiss"
+                    style="@style/Widget.Plix.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:text="Đã kiểm tra" />
+            </LinearLayout>
+        </LinearLayout>
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

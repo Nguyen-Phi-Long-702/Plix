@@ -793,4 +793,27 @@ public class AddEditTransactionViewModelTest {
         assertEquals(1, aiRepository.categorizeCallCount);
         assertEquals("HIGHLANDS COFFEE", aiRepository.lastCategorizeNote);
     }
+
+    @Test
+    public void addMode_withReceiptFlags_exposesWarningUntilDismissed() {
+        Map<String, Object> args = new HashMap<>();
+        args.put(TransactionPrefillArgs.KEY_AMOUNT_UNCERTAIN, true);
+        args.put(TransactionPrefillArgs.KEY_DATE_ESTIMATED, true);
+        AddEditTransactionViewModel viewModel = createViewModel(args);
+
+        String warning = viewModel.getReceiptWarning().getValue();
+        assertTrue(warning.contains("Số tiền"));
+        assertTrue(warning.contains("ngày hôm nay"));
+
+        viewModel.dismissReceiptWarning();
+
+        assertNull(viewModel.getReceiptWarning().getValue());
+    }
+
+    @Test
+    public void addMode_withoutReceiptFlags_hasNoWarning() {
+        AddEditTransactionViewModel viewModel = createViewModel(new HashMap<>());
+
+        assertNull(viewModel.getReceiptWarning().getValue());
+    }
 }
