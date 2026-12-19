@@ -248,7 +248,7 @@ public class AddEditGoalFragment extends Fragment {
     }
 
     private void updatePreview() {
-        textGoalInfo.setText(viewModel.getRequiredMonthlyText() + " (tính lại tự động mỗi lần mở màn hình)");
+        textGoalInfo.setText(viewModel.getRequiredMonthlyText());
     }
 
     private void renderSaveState(UiState<Void> state) {

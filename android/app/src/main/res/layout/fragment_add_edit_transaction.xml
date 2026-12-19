@@ -233,7 +233,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_8"
-            app:helperText="Số tiền phải lớn hơn 0, tối đa 999.999.999.999đ (999 tỷ — tránh tràn số)."
             app:hintEnabled="false"
             app:suffixText="đ"
             app:suffixTextAppearance="@style/TextAppearance.Plix.AmountSuffix">
@@ -331,7 +330,6 @@
             app:endIconDrawable="@drawable/ic_chev_down"
             app:endIconMode="custom"
             app:endIconTint="@color/text_tertiary"
-            app:helperText="Không chọn quá xa tương lai (tối đa cuối năm nay) hoặc quá khứ (không quá 5 năm trước)."
             app:hintEnabled="false"
             app:startIconDrawable="@drawable/ic_calendar"
             app:startIconTint="@color/text_tertiary">
