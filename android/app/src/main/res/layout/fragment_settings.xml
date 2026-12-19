@@ -12,7 +12,17 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Dòng tài khoản -->
+        <!-- Nhóm Tài khoản -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/spacing_16"
+            android:paddingTop="@dimen/spacing_16"
+            android:paddingBottom="@dimen/spacing_4"
+            android:text="@string/account"
+            android:textAllCaps="true"
+            android:textAppearance="@style/TextAppearance.Plix.Label"
+            android:textColor="@color/text_tertiary" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -57,6 +67,95 @@
                     android:text="Đã đăng nhập"
                     android:textAppearance="@style/TextAppearance.Plix.Caption" />
             </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rowChangePassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/surface"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/spacing_16"
+            android:paddingVertical="@dimen/spacing_12">
+
+            <FrameLayout
+                android:layout_width="@dimen/sheet_option_icon_box_size"
+                android:layout_height="@dimen/sheet_option_icon_box_size"
+                android:background="@drawable/bg_sheet_option_icon">
+
+                <ImageView
+                    android:layout_width="@dimen/sheet_option_icon_size"
+                    android:layout_height="@dimen/sheet_option_icon_size"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_lock"
+                    app:tint="@color/text_secondary" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_12"
+                android:layout_weight="1"
+                android:text="Đổi mật khẩu"
+                android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
+
+            <ImageView
+                android:layout_width="@dimen/inline_icon_size"
+                android:layout_height="@dimen/inline_icon_size"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chev_right"
+                app:tint="@color/text_tertiary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rowLogout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/surface"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/spacing_16"
+            android:paddingVertical="@dimen/spacing_12">
+
+            <FrameLayout
+                android:layout_width="@dimen/sheet_option_icon_box_size"
+                android:layout_height="@dimen/sheet_option_icon_box_size"
+                android:background="@drawable/bg_settings_icon_danger">
+
+                <ImageView
+                    android:layout_width="@dimen/sheet_option_icon_size"
+                    android:layout_height="@dimen/sheet_option_icon_size"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_logout"
+                    app:tint="@color/budget_progress_danger" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_12"
+                android:layout_weight="1"
+                android:text="@string/logout"
+                android:textAppearance="@style/TextAppearance.Plix.SectionTitle"
+                android:textColor="@color/budget_progress_danger" />
+
+            <ProgressBar
+                android:id="@+id/progressLogout"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="@dimen/inline_icon_size"
+                android:layout_height="@dimen/inline_icon_size"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Nhóm Danh mục -->
@@ -742,95 +841,6 @@
                 android:src="@drawable/ic_chev_right"
                 app:tint="@color/text_tertiary" />
         </LinearLayout>
-        <LinearLayout
-            android:id="@+id/rowChangePassword"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/surface"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="@dimen/touch_target_min"
-            android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/spacing_16"
-            android:paddingVertical="@dimen/spacing_12">
-
-            <FrameLayout
-                android:layout_width="@dimen/sheet_option_icon_box_size"
-                android:layout_height="@dimen/sheet_option_icon_box_size"
-                android:background="@drawable/bg_sheet_option_icon">
-
-                <ImageView
-                    android:layout_width="@dimen/sheet_option_icon_size"
-                    android:layout_height="@dimen/sheet_option_icon_size"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_user"
-                    app:tint="@color/text_secondary" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_12"
-                android:layout_weight="1"
-                android:text="Đổi mật khẩu"
-                android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
-
-            <ImageView
-                android:layout_width="@dimen/inline_icon_size"
-                android:layout_height="@dimen/inline_icon_size"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_chev_right"
-                app:tint="@color/text_tertiary" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/rowLogout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/surface"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="@dimen/touch_target_min"
-            android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/spacing_16"
-            android:paddingVertical="@dimen/spacing_12">
-
-            <FrameLayout
-                android:layout_width="@dimen/sheet_option_icon_box_size"
-                android:layout_height="@dimen/sheet_option_icon_box_size"
-                android:background="@drawable/bg_settings_icon_danger">
-
-                <ImageView
-                    android:layout_width="@dimen/sheet_option_icon_size"
-                    android:layout_height="@dimen/sheet_option_icon_size"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_logout"
-                    app:tint="@color/budget_progress_danger" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_12"
-                android:layout_weight="1"
-                android:text="Đăng xuất"
-                android:textAppearance="@style/TextAppearance.Plix.SectionTitle"
-                android:textColor="@color/budget_progress_danger" />
-
-            <ProgressBar
-                android:id="@+id/progressLogout"
-                style="?android:attr/progressBarStyleSmall"
-                android:layout_width="@dimen/inline_icon_size"
-                android:layout_height="@dimen/inline_icon_size"
-                android:visibility="gone" />
-        </LinearLayout>
-
         <TextView
             android:id="@+id/textAppVersion"
             android:layout_width="match_parent"
