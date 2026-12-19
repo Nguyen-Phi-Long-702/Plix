@@ -236,4 +236,18 @@ public class FormValidatorTest {
         assertTrue(tooLong instanceof Result.Error);
         assertEquals("Mã gồm 6 chữ số", ((Result.Error<Void>) tooLong).message);
     }
+
+    @Test
+    public void validateAuthEmail_blank_returnsError() {
+        assertTrue(formValidator.validateAuthEmail("  ") instanceof Result.Error);
+        assertTrue(formValidator.validateAuthEmail(null) instanceof Result.Error);
+        assertTrue(formValidator.validateAuthEmail("long@gmail.com") instanceof Result.Success);
+    }
+
+    @Test
+    public void validateAuthPassword_empty_returnsError() {
+        assertTrue(formValidator.validateAuthPassword("") instanceof Result.Error);
+        assertTrue(formValidator.validateAuthPassword(null) instanceof Result.Error);
+        assertTrue(formValidator.validateAuthPassword("12345678") instanceof Result.Success);
+    }
 }

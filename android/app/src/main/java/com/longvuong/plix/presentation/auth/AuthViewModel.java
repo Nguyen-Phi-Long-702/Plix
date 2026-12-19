@@ -5,8 +5,10 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.longvuong.plix.core.auth.AuthManager;
+import com.longvuong.plix.core.error.Result;
 import com.longvuong.plix.data.remote.dto.AuthResponseDto;
 import com.longvuong.plix.data.repository.SyncRepository;
+import com.longvuong.plix.domain.validation.FormValidator;
 import com.longvuong.plix.presentation.common.UiState;
 
 import javax.inject.Inject;
@@ -19,12 +21,14 @@ public class AuthViewModel extends ViewModel {
 
     private final AuthManager authManager;
     private final SyncRepository syncRepository;
+    private final FormValidator formValidator;
     private final MutableLiveData<UiState<Void>> authState = new MutableLiveData<>();
 
     @Inject
-    public AuthViewModel(AuthManager authManager, SyncRepository syncRepository) {
+    public AuthViewModel(AuthManager authManager, SyncRepository syncRepository, FormValidator formValidator) {
         this.authManager = authManager;
         this.syncRepository = syncRepository;
+        this.formValidator = formValidator;
     }
 
     public LiveData<UiState<Void>> getAuthState() {
@@ -32,6 +36,9 @@ public class AuthViewModel extends ViewModel {
     }
 
     public void login(String email, String password) {
+        if (!validateRequired(email, password)) {
+            return;
+        }
         authState.setValue(new UiState.Loading<>());
         authManager.login(email, password, new AuthManager.AuthCallback() {
             @Override
@@ -48,6 +55,9 @@ public class AuthViewModel extends ViewModel {
     }
 
     public void register(String email, String password, String confirmPassword) {
+        if (!validateRequired(email, password)) {
+            return;
+        }
         if (!password.equals(confirmPassword)) {
             authState.setValue(new UiState.Error<>(PASSWORD_MISMATCH_MESSAGE));
             return;
@@ -64,5 +74,20 @@ public class AuthViewModel extends ViewModel {
                 authState.postValue(new UiState.Error<>(message));
             }
         });
+    }
+
+    //Báo ô thiếu đầu tiên (email trước, mật khẩu sau) và dừng, không gọi mạng; trả true khi cả hai ô đã có nội dung
+    private boolean validateRequired(String email, String password) {
+        Result<Void> emailResult = formValidator.validateAuthEmail(email);
+        if (emailResult instanceof Result.Error) {
+            authState.setValue(new UiState.Error<>(((Result.Error<Void>) emailResult).message));
+            return false;
+        }
+        Result<Void> passwordResult = formValidator.validateAuthPassword(password);
+        if (passwordResult instanceof Result.Error) {
+            authState.setValue(new UiState.Error<>(((Result.Error<Void>) passwordResult).message));
+            return false;
+        }
+        return true;
     }
 }

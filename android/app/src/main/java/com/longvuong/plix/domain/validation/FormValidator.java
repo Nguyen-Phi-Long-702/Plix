@@ -145,6 +145,22 @@ public class FormValidator {
         return new Result.Success<>(null);
     }
 
+    //Đăng nhập/đăng ký: ô bắt buộc không được để trống, chặn trước khi gọi mạng (TK01)
+    public Result<Void> validateAuthEmail(String email) {
+        String trimmed = email != null ? email.trim() : "";
+        if (trimmed.isEmpty()) {
+            return new Result.Error<>(ErrorType.VALIDATION, "Vui lòng nhập email", null);
+        }
+        return new Result.Success<>(null);
+    }
+
+    public Result<Void> validateAuthPassword(String password) {
+        if (password == null || password.isEmpty()) {
+            return new Result.Error<>(ErrorType.VALIDATION, "Vui lòng nhập mật khẩu", null);
+        }
+        return new Result.Success<>(null);
+    }
+
     public Result<Void> validateRecoveryEmail(String email) {
         String trimmed = email != null ? email.trim() : "";
         if (trimmed.isEmpty()) {
