@@ -55,33 +55,25 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/textGoalName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textAppearance="@style/TextAppearance.Plix.SectionTitle"
+                    tools:text="Mua laptop mới" />
 
-                    <TextView
-                        android:id="@+id/textGoalName"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="2"
-                        android:textAppearance="@style/TextAppearance.Plix.SectionTitle"
-                        tools:text="Mua laptop mới" />
-
-                    <TextView
-                        android:id="@+id/textGoalStatusBadge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_8"
-                        android:background="@drawable/bg_badge_pill"
-                        android:paddingHorizontal="@dimen/spacing_8"
-                        android:paddingVertical="@dimen/spacing_4"
-                        android:textAppearance="@style/TextAppearance.Plix.Label"
-                        tools:text="Đang thực hiện" />
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/textGoalStatusBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:background="@drawable/bg_badge_pill"
+                    android:paddingHorizontal="@dimen/spacing_8"
+                    android:paddingVertical="@dimen/spacing_4"
+                    android:textAppearance="@style/TextAppearance.Plix.Label"
+                    tools:text="Đang thực hiện" />
 
                 <TextView
                     android:id="@+id/textGoalAmount"

@@ -35,7 +35,7 @@ public final class GoalDisplayText {
                 return R.color.budget_progress_danger;
             case ACTIVE:
             default:
-                return R.color.color_income;
+                return R.color.warn_strong;
         }
     }
 
@@ -48,7 +48,7 @@ public final class GoalDisplayText {
                 return R.color.danger_tint;
             case ACTIVE:
             default:
-                return R.color.income_tint;
+                return R.color.warn_tint;
         }
     }
 
@@ -56,13 +56,13 @@ public final class GoalDisplayText {
                                              long currentAmount, long targetAmount) {
         switch (requiredMonthly.caseType) {
             case ACHIEVED:
-                return "Đã hoàn thành mục tiêu — không cần thêm!";
+                return "Bạn đã đạt mục tiêu!";
             case EXCEEDED:
                 return "Đã vượt mục tiêu " + formatCurrency(currentAmount - targetAmount) + "!";
             case DUE_NOW:
                 return (status == GoalStatus.EXPIRED
-                        ? "Đã quá hạn — cần bổ sung ngay "
-                        : "Đến hạn trong tháng này — cần bổ sung ngay ")
+                        ? "Đã quá hạn, cần bổ sung "
+                        : "Đến hạn tháng này, cần bổ sung ")
                         + formatCurrency(requiredMonthly.monthlyAmount);
             case NORMAL:
             default:

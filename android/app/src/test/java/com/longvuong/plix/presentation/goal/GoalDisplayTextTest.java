@@ -18,8 +18,8 @@ public class GoalDisplayTextTest {
 
     @Test
     public void statusColors_matchStatus() {
-        assertEquals(R.color.color_income, GoalDisplayText.statusTextColorRes(GoalStatus.ACTIVE));
-        assertEquals(R.color.income_tint, GoalDisplayText.statusBackgroundColorRes(GoalStatus.ACTIVE));
+        assertEquals(R.color.warn_strong, GoalDisplayText.statusTextColorRes(GoalStatus.ACTIVE));
+        assertEquals(R.color.warn_tint, GoalDisplayText.statusBackgroundColorRes(GoalStatus.ACTIVE));
         assertEquals(R.color.primary_dark, GoalDisplayText.statusTextColorRes(GoalStatus.ACHIEVED));
         assertEquals(R.color.primary_tint, GoalDisplayText.statusBackgroundColorRes(GoalStatus.ACHIEVED));
         assertEquals(R.color.budget_progress_danger, GoalDisplayText.statusTextColorRes(GoalStatus.EXPIRED));
@@ -39,7 +39,7 @@ public class GoalDisplayTextTest {
     public void requiredMonthlyText_achieved_showsDoneMessage() {
         GoalRequiredMonthly monthly = new GoalRequiredMonthly(GoalRequiredMonthly.Case.ACHIEVED, 0L);
 
-        assertEquals("Đã hoàn thành mục tiêu — không cần thêm!",
+        assertEquals("Bạn đã đạt mục tiêu!",
                 GoalDisplayText.requiredMonthlyText(GoalStatus.ACHIEVED, monthly, 5000000L, 5000000L));
         assertEquals(R.color.primary_dark, GoalDisplayText.requiredMonthlyColorRes(GoalStatus.ACHIEVED, monthly));
     }
@@ -56,7 +56,7 @@ public class GoalDisplayTextTest {
     public void requiredMonthlyText_dueNowActive_isWarning() {
         GoalRequiredMonthly monthly = new GoalRequiredMonthly(GoalRequiredMonthly.Case.DUE_NOW, 2000000L);
 
-        assertEquals("Đến hạn trong tháng này — cần bổ sung ngay 2.000.000đ",
+        assertEquals("Đến hạn tháng này, cần bổ sung 2.000.000đ",
                 GoalDisplayText.requiredMonthlyText(GoalStatus.ACTIVE, monthly, 1000000L, 3000000L));
         assertEquals(R.color.warn_strong, GoalDisplayText.requiredMonthlyColorRes(GoalStatus.ACTIVE, monthly));
     }
@@ -65,7 +65,7 @@ public class GoalDisplayTextTest {
     public void requiredMonthlyText_dueNowExpired_isDanger() {
         GoalRequiredMonthly monthly = new GoalRequiredMonthly(GoalRequiredMonthly.Case.DUE_NOW, 2200000L);
 
-        assertEquals("Đã quá hạn — cần bổ sung ngay 2.200.000đ",
+        assertEquals("Đã quá hạn, cần bổ sung 2.200.000đ",
                 GoalDisplayText.requiredMonthlyText(GoalStatus.EXPIRED, monthly, 800000L, 3000000L));
         assertEquals(R.color.budget_progress_danger, GoalDisplayText.requiredMonthlyColorRes(GoalStatus.EXPIRED, monthly));
     }
