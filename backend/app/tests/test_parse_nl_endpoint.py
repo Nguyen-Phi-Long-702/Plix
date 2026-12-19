@@ -35,6 +35,17 @@ def _build_test_app(pool: FakeCategoryPool) -> FastAPI:
     return test_app
 
 
+def test_parse_nl_keeps_each_note_with_its_own_amount_and_category():
+    client = TestClient(_build_test_app(FakeCategoryPool(WHITELIST)))
+    text = "ăn trưa 35k cà phê 15k; đổ xăng 50.000 đồng"
+    items = client.post("/api/v1/parse-nl", json={"text": text}).json()["items"]
+    assert [(i["text"], i["amount"], i["category_id"]) for i in items] == [
+        ("ăn trưa 35k", 35000, "sys_an_uong"),
+        ("cà phê 15k", 15000, "sys_an_uong"),
+        ("đổ xăng 50.000 đồng", 50000, "sys_di_chuyen"),
+    ]
+
+
 def test_parse_nl_example_sentence_returns_two_items():
     pool = FakeCategoryPool(WHITELIST)
     client = TestClient(_build_test_app(pool))

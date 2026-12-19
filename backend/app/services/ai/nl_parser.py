@@ -13,9 +13,9 @@ MILLION_MULTIPLIER = 1000000
 # Cùng giới hạn VNĐ với FormValidator.MAX_AMOUNT của Android.
 MAX_AMOUNT = 999_999_999_999
 
-# Tách theo dấu phẩy, dấu cộng và các liên từ phổ biến "và", "rồi" (chỉ khi đứng riêng thành 1 từ).
+# Ưu tiên dấu phân cách rõ ràng trước khi tìm các khoản viết liền trong từng phần.
 # Dấu phẩy nằm giữa hai chữ số (ví dụ "35,000đ", "12,5k") là một phần của số, không tách.
-_SPLIT_PATTERN = re.compile(r"(?<!\d),|,(?!\d)|\+|\b(?:và|rồi)\b", re.IGNORECASE)
+_SPLIT_PATTERN = re.compile(r"(?<!\d),|,(?!\d)|[+;\r\n]|\b(?:và|rồi)\b", re.IGNORECASE)
 
 _THOUSANDS = r"k|nghìn|nghin|ngàn|ngan"
 _MILLIONS = r"triệu|trieu|tr"
@@ -55,12 +55,37 @@ _UNIT_MULTIPLIER = {
 }
 
 
+# Không tách giảm giá, tổng kết hoặc phần còn lại của cùng một khoản thành giao dịch mới.
+_ADJUSTMENT = re.compile(
+    r"^(?:giảm|giam|bớt|bot|còn|con|tổng|tong|hết|het|trả lại|tra lai|"
+    r"thối|thoi|tiền thừa|tien thua|chiết khấu|chiet khau|hoàn|hoan|"
+    r"thành tiền|thanh tien|thanh toán|thanh toan|từ|tu|đến|den|cộng|cong)\b",
+    re.IGNORECASE,
+)
+
+
+def _split_adjacent_payments(part: str) -> List[str]:
+    # Chỉ suy ra ranh giới khi cả hai khoản đều có đơn vị và có mô tả ở giữa.
+    start = 0
+    previous = None
+    segments = []
+    for match in _NUMBER_PATTERN.finditer(part):
+        if not match.group("unit") or _matched_amount(match) is None:
+            continue
+        if previous is not None:
+            note = part[previous.end():match.start()].strip()
+            if any(c.isalpha() for c in note) and not _ADJUSTMENT.match(note):
+                segments.append(part[start:previous.end()].strip())
+                start = previous.end()
+        previous = match
+    segments.append(part[start:].strip())
+    return segments
+
+
 def split_sentences(text: str) -> List[str]:
-    """Tách câu nhập nhanh thành các phần; mỗi phần là 1 giao dịch ứng viên.
-    Tách theo dấu phẩy (trừ dấu phẩy nằm giữa hai chữ số), dấu cộng và liên từ "và", "rồi";
-    bỏ khoảng trắng thừa và phần rỗng."""
+    """Giữ nguyên nội dung gốc của mỗi giao dịch để trả về cho ứng dụng."""
     parts = (part.strip() for part in _SPLIT_PATTERN.split(text))
-    return [part for part in parts if part]
+    return [segment for part in parts if part for segment in _split_adjacent_payments(part)]
 
 
 def _number_to_amount(number: str, unit: Optional[str]) -> Optional[int]:

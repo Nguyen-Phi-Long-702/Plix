@@ -223,6 +223,30 @@ def test_split_comma_next_to_non_digit_still_separates():
     assert split_sentences("phở 50, grab 35k") == ["phở 50", "grab 35k"]
 
 
+@pytest.mark.parametrize("text, parts", [
+    ("ăn trưa 35k nước 15k", ["ăn trưa 35k", "nước 15k"]),
+    ("ăn 45k; xăng 50k", ["ăn 45k", "xăng 50k"]),
+    ("ăn 45k\nxăng 50k", ["ăn 45k", "xăng 50k"]),
+    ("ăn 45k 2 ly cà phê 50k grab 20k", ["ăn 45k", "2 ly cà phê 50k", "grab 20k"]),
+    ("lương 12 triệu 300 nghìn trọ 1tr5", ["lương 12 triệu 300 nghìn", "trọ 1tr5"]),
+])
+def test_split_adjacent_payment_descriptions(text, parts):
+    assert split_sentences(text) == parts
+
+
+@pytest.mark.parametrize("text", [
+    "phở 50k giảm 10k", "cà phê 35k còn 30k", "mua sách 50k tổng cộng 50k",
+    "phở 50k thối lại 5k", "giá từ 50k đến 100k", "2 ly trà 35k", "trọ 2 triệu 500 nghìn",
+])
+def test_dont_split_one_payment_or_discount(text):
+    assert split_sentences(text) == [text]
+
+
+def test_ambiguous_category_does_not_drop_a_payment():
+    items = parse_text("ăn trưa 35k nước 15k")
+    assert [item.amount for item in items] == [35_000, 15_000]
+
+
 def test_split_by_plus_sign():
     assert split_sentences("ăn 50k + cà phê 25k") == ["ăn 50k", "cà phê 25k"]
 
