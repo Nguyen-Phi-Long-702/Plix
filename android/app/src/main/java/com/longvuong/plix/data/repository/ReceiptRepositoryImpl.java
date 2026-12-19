@@ -8,7 +8,10 @@ import com.longvuong.plix.data.ocr.ReceiptImageStore;
 import com.longvuong.plix.data.ocr.ReceiptOcrEngine;
 
 import java.io.File;
+import android.graphics.Bitmap;
+
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -55,9 +58,11 @@ public class ReceiptRepositoryImpl implements ReceiptRepository {
     }
 
     @Override
-    public void recognize(String uriString, RepositoryCallback<List<String>> callback) {
+    public void recognize(String uriString, Consumer<Bitmap> preview, RepositoryCallback<List<String>> callback) {
         appExecutors.diskIO().execute(() -> {
             try {
+                Bitmap thumbnail = imageStore.thumbnail(uriString);
+                appExecutors.mainThread().execute(() -> preview.accept(thumbnail));
                 //engine trả kết quả bất đồng bộ; luôn chuyển về luồng chính trước khi báo cho ViewModel
                 ocrEngine.recognize(uriString, result -> appExecutors.mainThread().execute(() -> callback.onResult(result)));
             } catch (Exception e) {

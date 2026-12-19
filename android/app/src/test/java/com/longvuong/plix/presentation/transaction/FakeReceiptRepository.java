@@ -7,7 +7,10 @@ import com.longvuong.plix.data.repository.ReceiptRepository;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import android.graphics.Bitmap;
+
 import java.util.List;
+import java.util.function.Consumer;
 
 //Bản giả của ReceiptRepository cho test ViewModel quét hoá đơn: trả ngay kết quả đã đặt sẵn và ghi lại các token đã bị xoá
 class FakeReceiptRepository implements ReceiptRepository {
@@ -27,7 +30,7 @@ class FakeReceiptRepository implements ReceiptRepository {
     }
 
     @Override
-    public void recognize(String uriString, RepositoryCallback<List<String>> callback) {
+    public void recognize(String uriString, Consumer<Bitmap> preview, RepositoryCallback<List<String>> callback) {
         callback.onResult(recognizeResult);
     }
 

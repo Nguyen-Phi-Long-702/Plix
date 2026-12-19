@@ -1,6 +1,8 @@
 package com.longvuong.plix.presentation.transaction;
 
 import androidx.annotation.Nullable;
+import android.graphics.Bitmap;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -38,6 +40,11 @@ public class ReceiptScanViewModel extends ViewModel {
     //token của ảnh chụp đang giữ (chưa xoá); null = không giữ ảnh nào. Ảnh chọn từ thư viện không có token nên không bao giờ bị xoá
     @Nullable
     private String heldCaptureToken;
+    private Bitmap thumbnail;
+
+    public Bitmap getThumbnail() {
+        return thumbnail;
+    }
 
     @Inject
     public ReceiptScanViewModel(ReceiptRepository receiptRepository, ReceiptTextParser receiptTextParser) {
@@ -84,6 +91,7 @@ public class ReceiptScanViewModel extends ViewModel {
 
     private void onCreateCaptureResult(Result<ReceiptCaptureTarget> result) {
         if (result instanceof Result.Error) {
+            thumbnail = null;
             scanState.setValue(new UiState.Error<>(((Result.Error<ReceiptCaptureTarget>) result).message));
             return;
         }
@@ -94,7 +102,8 @@ public class ReceiptScanViewModel extends ViewModel {
 
     private void recognize(String uriString) {
         scanState.setValue(new UiState.Loading<>());
-        receiptRepository.recognize(uriString, this::onRecognizeResult);
+        thumbnail = null;
+        receiptRepository.recognize(uriString, bitmap -> thumbnail = bitmap, this::onRecognizeResult);
     }
 
     private void onRecognizeResult(Result<List<String>> result) {
@@ -116,6 +125,7 @@ public class ReceiptScanViewModel extends ViewModel {
         long occurredAt = date.atStartOfDay(zone).toInstant().toEpochMilli();
         boolean amountUncertain = parsed.totalSource == ReceiptParseResult.TotalSource.FALLBACK_MAX
                 || parsed.hasLargerAmount; //OCR07: không có dòng tổng, hoặc còn số lớn hơn số đã chọn
+        thumbnail = null;
         scanState.setValue(new UiState.Success<>(new ReceiptPrefill(
                 parsed.totalAmount, TYPE_EXPENSE, occurredAt, parsed.storeName, amountUncertain, dateEstimated)));
     }

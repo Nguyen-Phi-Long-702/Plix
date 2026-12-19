@@ -76,6 +76,15 @@
             android:orientation="vertical"
             android:visibility="gone">
 
+            <ImageView
+                android:id="@+id/imageScanPreview"
+                android:layout_width="match_parent"
+                android:layout_height="144dp"
+                android:layout_marginBottom="@dimen/spacing_12"
+                android:contentDescription="@string/receipt_preview"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/textScanError"
                 android:layout_width="match_parent"
@@ -83,9 +92,16 @@
                 android:textAppearance="@style/TextAppearance.Plix.Caption"
                 android:textColor="?attr/colorError" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:text="@string/receipt_retry"
+                android:textAppearance="@style/TextAppearance.Plix.BodySmall" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonEnterManually"
-                style="@style/Widget.Plix.Button.Text"
+                style="@style/Widget.Plix.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_8"

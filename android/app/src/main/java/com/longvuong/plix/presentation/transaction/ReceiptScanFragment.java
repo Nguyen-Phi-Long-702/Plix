@@ -2,6 +2,7 @@ package com.longvuong.plix.presentation.transaction;
 
 import android.content.ActivityNotFoundException;
 import android.net.Uri;
+import android.widget.ImageView;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -156,6 +157,9 @@ public class ReceiptScanFragment extends Fragment {
         boolean error = state instanceof UiState.Error;
         layoutScanLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
         layoutScanError.setVisibility(error ? View.VISIBLE : View.GONE);
+        ImageView preview = requireView().findViewById(R.id.imageScanPreview);
+        preview.setImageBitmap(error ? viewModel.getThumbnail() : null);
+        preview.setVisibility(error && viewModel.getThumbnail() != null ? View.VISIBLE : View.GONE);
         buttonCapture.setEnabled(!loading);
         buttonPickGallery.setEnabled(!loading);
 
