@@ -51,6 +51,7 @@ public class TransactionListFragment extends Fragment {
     private RecyclerView recyclerTransactions;
     private View layoutStateLoading;
     private View viewEmptyState;
+    private View layoutFilterEmpty;
     private ExpandableFabView fabExpandable;
     private ChipGroup chipGroupCategory;
     private Chip chipCategoryAll;
@@ -92,6 +93,8 @@ public class TransactionListFragment extends Fragment {
         recyclerTransactions = view.findViewById(R.id.recyclerTransactions);
         layoutStateLoading = view.findViewById(R.id.layoutStateLoading);
         viewEmptyState = view.findViewById(R.id.viewEmptyState);
+        layoutFilterEmpty = view.findViewById(R.id.layoutFilterEmpty);
+        view.findViewById(R.id.buttonClearFilters).setOnClickListener(v -> viewModel.clearFilters());
         fabExpandable = view.findViewById(R.id.fabExpandable);
         chipGroupCategory = view.findViewById(R.id.chipGroupCategory);
         chipCategoryAll = view.findViewById(R.id.chipCategoryAll);
@@ -322,8 +325,11 @@ public class TransactionListFragment extends Fragment {
     }
 
     private void renderState(UiState<List<TransactionListItem>> state) {
+        boolean empty = state instanceof UiState.Empty;
+        boolean filtering = currentFilter.isActive(); //rỗng do bộ lọc khác với tài khoản chưa có giao dịch (GD08)
         layoutStateLoading.setVisibility(state instanceof UiState.Loading ? View.VISIBLE : View.GONE);
-        viewEmptyState.setVisibility(state instanceof UiState.Empty ? View.VISIBLE : View.GONE);
+        viewEmptyState.setVisibility(empty && !filtering ? View.VISIBLE : View.GONE);
+        layoutFilterEmpty.setVisibility(empty && filtering ? View.VISIBLE : View.GONE);
         recyclerTransactions.setVisibility(state instanceof UiState.Success ? View.VISIBLE : View.GONE);
 
         if (state instanceof UiState.Success) {

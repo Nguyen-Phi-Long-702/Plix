@@ -105,6 +105,40 @@
                 app:emptyIcon="@drawable/ic_list"
                 app:emptyMessage="Nhấn nút + để bắt đầu ghi chép thu chi."
                 app:emptyTitle="Chưa có giao dịch nào" />
+
+            <LinearLayout
+                android:id="@+id/layoutFilterEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_24"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Không có giao dịch phù hợp"
+                    android:textAppearance="@style/TextAppearance.Plix.SectionTitle" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8"
+                    android:gravity="center"
+                    android:text="Thử đổi từ khóa, danh mục hoặc khoảng thời gian."
+                    android:textAppearance="@style/TextAppearance.Plix.BodySmall"
+                    android:textColor="@color/text_secondary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonClearFilters"
+                    style="@style/Widget.Plix.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8"
+                    android:text="Xoá bộ lọc" />
+            </LinearLayout>
         </FrameLayout>
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
     </LinearLayout>
