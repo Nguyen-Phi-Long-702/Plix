@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Plix</string>
+    <string name="logout">Đăng xuất</string>
+    <string name="logout_question">Bạn muốn đăng xuất khỏi Plix?</string>
+    <string name="logout_pending">Còn dữ liệu chưa đồng bộ</string>
+    <string name="logout_warning">Bạn sẽ mất %1$d thay đổi chưa đồng bộ trên máy này nếu đăng xuất. Dữ liệu đã đồng bộ vẫn được giữ lại.</string>
+    <string name="logout_anyway">Vẫn đăng xuất</string>
+    <string name="cancel">Huỷ</string>
 </resources>

@@ -16,22 +16,15 @@ public class LogoutUseCase {
     }
 
     //Bước 2-3: kiểm tra pending (5 bảng) -> huỷ/chờ SyncWorker -> thử đồng bộ lần cuối (bỏ qua nếu mất mạng)
-    //Không còn pending thì đăng xuất luôn, còn thì trả về kết quả "cần xác nhận" kèm số bản ghi còn lại; không tự xoá âm thầm
     public LogoutOutcome start() {
         if (logoutRepository.countPendingChanges() == 0) {
-            logoutRepository.clearLocalSession();
-            return LogoutOutcome.loggedOut();
+            return LogoutOutcome.needsConfirmation(0);
         }
         logoutRepository.cancelRunningSync();
         if (logoutRepository.isOnline()) {
             logoutRepository.pushAllPending(FINAL_SYNC_TIMEOUT_MILLIS);
         }
-        int remaining = logoutRepository.countPendingChanges();
-        if (remaining == 0) {
-            logoutRepository.clearLocalSession();
-            return LogoutOutcome.loggedOut();
-        }
-        return LogoutOutcome.needsConfirmation(remaining);
+        return LogoutOutcome.needsConfirmation(logoutRepository.countPendingChanges());
     }
 
     //Bước 4: người dùng chọn "Vẫn đăng xuất (mất thay đổi chưa đồng bộ)"

@@ -1,6 +1,6 @@
 package com.longvuong.plix.domain.usecase.auth;
 
-//Kết quả của bước kiểm tra + đồng bộ lần cuối: hoặc đã đăng xuất xong, hoặc cần người dùng xác nhận vì còn dữ liệu chưa đồng bộ
+// Chỉ đánh dấu đã đăng xuất sau khi người dùng xác nhận.
 public final class LogoutOutcome {
     public final boolean isLoggedOut;
     public final int pendingCount;

@@ -2,7 +2,6 @@ package com.longvuong.plix.domain.usecase.auth;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -20,28 +19,30 @@ public class LogoutUseCaseTest {
         useCase = new LogoutUseCase(fakeRepository);
     }
 
-    //Nhánh 1: không có dữ liệu chờ đồng bộ -> đăng xuất ngay, không thử đồng bộ
+    //Nhánh 1: không có dữ liệu chờ đồng bộ -> hỏi xác nhận, không thử đồng bộ
     @Test
-    public void start_noPending_logsOutImmediatelyWithoutFinalSync() {
+    public void start_noPending_asksConfirmationWithoutFinalSync() {
         fakeRepository.pendingCount = 0;
 
         LogoutOutcome outcome = useCase.start();
 
-        assertTrue(outcome.isLoggedOut);
-        assertEquals(Collections.singletonList("clear"), fakeRepository.calls);
+        assertFalse(outcome.isLoggedOut);
+        assertEquals(0, outcome.pendingCount);
+        assertEquals(Collections.emptyList(), fakeRepository.calls);
     }
 
-    //Nhánh 2: còn pending + có mạng + đẩy lần cuối thành công -> đăng xuất; huỷ SyncWorker trước khi đẩy, đẩy trước khi xoá
+    //Nhánh 2: còn pending + có mạng + đẩy lần cuối thành công -> vẫn chờ xác nhận
     @Test
-    public void start_pendingOnlineAndFinalSyncSucceeds_logsOutAfterCancelAndPush() {
+    public void start_pendingOnlineAndFinalSyncSucceeds_asksConfirmationAfterCancelAndPush() {
         fakeRepository.pendingCount = 3;
         fakeRepository.online = true;
         fakeRepository.pendingCountAfterPush = 0;
 
         LogoutOutcome outcome = useCase.start();
 
-        assertTrue(outcome.isLoggedOut);
-        assertEquals(Arrays.asList("cancel", "push:" + LogoutUseCase.FINAL_SYNC_TIMEOUT_MILLIS, "clear"), fakeRepository.calls);
+        assertFalse(outcome.isLoggedOut);
+        assertEquals(0, outcome.pendingCount);
+        assertEquals(Arrays.asList("cancel", "push:" + LogoutUseCase.FINAL_SYNC_TIMEOUT_MILLIS), fakeRepository.calls);
     }
 
     //Nhánh 3: còn pending + mất mạng -> bỏ qua bước đẩy, hỏi xác nhận, chưa xoá gì
